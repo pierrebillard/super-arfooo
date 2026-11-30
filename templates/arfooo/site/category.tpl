@@ -1,0 +1,64 @@
+{* Page d'une catégorie : sous-catégories, description, sites de la catégorie *}
+{capture assign="headData"}
+<script type="text/javascript">
+setting.categoryId = {$category.categoryId};
+</script>
+{/capture}
+
+{* Titre et description de la page : ceux saisis dans l'administration, sinon les modèles de la langue *}
+{if $category.title}
+	{assign var="pageTitle" value=$category.title}
+{else}
+	{assign var="pageTitle" value=$categorySeoTitle}
+{/if}
+{if $category.metaDescription}
+	{assign var="metaDescription" value=$category.metaDescription}
+{elseif $category.description}
+	{assign var="metaDescription" value=$category.description|htmlspecialchars_decode|strip_tags|regex_replace:"#\r?\n#":" "|utf8_substr:0:160|htmlspecialchars}
+{else}
+	{assign var="metaDescription" value=$categorySeoMeta}
+{/if}
+{if $pageNavigation.currentPage > 1}
+	{assign var="pageTitle" value=$pageTitle|cat:" - {'page'|lang} "|cat:$pageNavigation.currentPage}
+	{assign var="metaDescription" value=$metaDescription|cat:" - {'page'|lang} "|cat:$pageNavigation.currentPage}
+{/if}
+
+{capture assign="crumbs"}{foreach from=$categoryParentsData value=categoryParent}
+&gt; <a href="{$categoryParent|objurl:'category'}" class="link_showarbo"> {if !empty($categoryParent.navigationName)}{$categoryParent.navigationName}{else}{$categoryParent.name}{/if} </a>
+{/foreach}{/capture}
+{capture assign="h1"}{if !empty($category.headerDescription)}{$category.headerDescription}{else}{$categorySeoH1}{/if}{/capture}
+{capture assign="titleExtra"}{if $setting.rssCategoriesEnabled && isset($display.categoryRssHref)}
+<a href="{$display.categoryRssHref}" ><img src="{"/templates/$assetTemplateName/images/rss.gif"|resurl}" class="rss_image" alt="{'siteCategory_rss'|lang} {$category.name}" /></a>
+{/if}{/capture}
+{include file="includes/pageTop.tpl" title=$pageTitle searchEngine=1 adPlace="overSubcategories"}
+{* Fil d'Ariane en données structurées (SiteController::buildCategoryJsonLd) *}
+{if !empty($categoryJsonLd)}
+<script type="application/ld+json">
+{$categoryJsonLd|htmlspecialchars_decode}
+</script>
+{/if}
+
+{"category/list"|action}
+
+{if !empty($category.description)}
+{displayAd place="overDescription"}
+<div class="column_in">
+{$category.description|htmlspecialchars_decode|nl2br}
+</div>
+{/if}
+
+{sponsored slot="categorySponsor" category=$category.categoryId}
+{sponsored slot="category"}
+{displayAd place="overSitesList"}
+
+{include file="site/item.tpl" sites=$sitesInCategory}
+
+{* Catégorie sans site : invitation à inscrire le premier *}
+{if !$categoryHasSites && $pageNavigation.currentPage <= 1}
+<div class="category-empty">
+<p>{'categoryPage_empty'|lang}</p>
+<a href="{'/webmaster/submitWebsite'|url}" class="btn btn-primary">{'categoryPage_empty_cta'|lang}</a>
+</div>
+{/if}
+
+{include file="includes/footer.tpl"}

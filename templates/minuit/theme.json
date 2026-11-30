@@ -1,0 +1,10 @@
+{
+  "name": "Minuit",
+  "version": "1.0.0",
+  "author": "Super Webmaster",
+  "parent": "arfooo",
+  "mode": "dark",
+  "description": "Thème de nuit : fond bleu nuit, jaune vif pour l'action, menu latéral fixe sur grand écran. Le mode clair reste disponible pour le visiteur.",
+  "accent": "#2450d8",
+  "accentDark": "#ffc53d"
+}

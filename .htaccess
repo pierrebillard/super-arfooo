@@ -1,0 +1,44 @@
+Options All -Indexes
+
+# Notes de conception (PRODUCT.md, DESIGN.md, dossier .impeccable) : jamais servies
+RedirectMatch 404 (?i)/(\.impeccable(/|$)|PRODUCT\.md$|DESIGN\.md$)
+
+# Fichiers envoyés compressés : une feuille de style de 155 Ko n'en pèse plus qu'une trentaine sur le réseau.
+# Sans effet (et sans erreur) si le module n'est pas chargé par l'hébergeur.
+<IfModule mod_brotli.c>
+AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/javascript application/javascript application/json application/xml text/xml image/svg+xml
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/xml text/xml image/svg+xml
+</IfModule>
+
+# Fichiers gardés par le navigateur. Les feuilles de style et les scripts sont appelés avec leur date (?v=...) :
+# une nouvelle version change leur adresse. Un mois, et non un an, pour le cas d'un fichier appelé sans sa date.
+# Les polices ne changent pas : un an. Les images de l'annuaire (captures, logos) peuvent être refaites sous le
+# même nom : une semaine.
+<IfModule mod_headers.c>
+<FilesMatch "\.(css|js)$">
+Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
+<FilesMatch "\.woff2$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.(png|jpe?g|gif|webp|svg|ico)$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+</IfModule>
+
+# Certains hébergeurs demandent la ligne suivante (retirer le # du début)
+#Options +FollowSymlinks
+
+RewriteEngine On
+
+# Annuaire installé dans un sous-dossier : indiquer ce dossier si les adresses lisibles ne répondent pas
+#RewriteBase /
+
+# Vos redirections (vers www, vers https, depuis un ancien site) se placent ici, avant les règles ci-dessous
+
+# Toute adresse qui n'est ni un fichier ni un dossier est traitée par index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)$ index.php

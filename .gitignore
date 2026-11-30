@@ -1,0 +1,65 @@
+# Fichiers de configuration
+config/db.php
+
+# Cache et fichiers compilés
+cache/*
+!cache/.htaccess
+compiled/*
+!compiled/.htaccess
+
+# Uploads : la structure des dossiers est versionnée, pas les fichiers envoyés
+uploads/*
+!uploads/.htaccess
+!uploads/index.html
+!uploads/*/
+uploads/*/*
+!uploads/*/index.html
+
+# Sauvegardes
+save/*
+!save/.htaccess
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+*.log
+error_log
+
+# Temporaires
+*.tmp
+*.bak
+*.swp
+*~
+
+# Composer (pour la v3)
+vendor/
+composer.lock
+
+# NPM (pour la v3)
+node_modules/
+package-lock.json
+
+# Environment
+.env
+.env.local
+
+# Fichiers de travail de conception (captures, pages de choix)
+.impeccable/review/
+.impeccable/questions/
+
+# Notes internes de conception (restent sur le poste, hors du depot public)
+DESIGN.md
+PRODUCT.md
+.impeccable/
+_deploy/
+# Plan du site genere par l administration
+/sitemap.xml

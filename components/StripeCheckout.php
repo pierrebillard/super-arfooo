@@ -1,0 +1,201 @@
+<?php
+/**
+ * Super Arfooo - Paiement par carte avec Stripe Checkout
+ *
+ * Le webmaster est envoyé sur la page de paiement hébergée par Stripe ;
+ * aucun numéro de carte ne passe par l'annuaire. Le paiement est vérifié
+ * auprès de Stripe au retour, et par le webhook « checkout.session.completed »
+ * si le webmaster ferme la page avant de revenir.
+ */
+class StripeCheckout
+{
+    const API = 'https://api.stripe.com/v1/';
+
+    private $secretKey;
+    private $webhookSecret;
+    private $testMode;
+
+    public function __construct($processor)
+    {
+        $this->secretKey = trim((string) $processor->secretKey);
+        $this->webhookSecret = trim((string) $processor->webhookSecret);
+        $this->testMode = (string) $processor->testMode === '1';
+    }
+
+    /**
+     * Garde-fou : en mode test, seule une clé de test (sk_test_ ou rk_test_) est acceptée,
+     * et une clé réelle seulement quand le mode test est coupé dans l'administration.
+     */
+    public function isConfigured()
+    {
+        if ($this->secretKey === '') {
+            return false;
+        }
+        $isTestKey = (bool) preg_match('#^(sk|rk)_test_#', $this->secretKey);
+        $isLiveKey = (bool) preg_match('#^(sk|rk)_live_#', $this->secretKey);
+        return $this->testMode ? $isTestKey : $isLiveKey;
+    }
+
+    /**
+     * Crée la page de paiement. Retourne array('id' => ..., 'url' => ...)
+     */
+    /**
+     * $details (facultatif) habille la page de paiement et le tableau de bord de Stripe :
+     *   name         nom de l'article affiché (sinon la description du paiement) ;
+     *   description  une ou deux phrases sous le nom ;
+     *   image        adresse publique d'une image (PaymentVisual::url) ;
+     *   metadata     repères pour retrouver la vente dans Stripe (type d'achat, emplacement, durée...).
+     */
+    public function createSession($payment, $package, $successUrl, $cancelUrl, $customerEmail = '', array $details = array())
+    {
+        $params = array(
+            'mode' => 'payment',
+            'success_url' => $successUrl,
+            'cancel_url' => $cancelUrl,
+            'client_reference_id' => (string) $payment->paymentId,
+            'metadata[paymentId]' => (string) $payment->paymentId,
+            'payment_intent_data[metadata][paymentId]' => (string) $payment->paymentId,
+            'line_items[0][quantity]' => 1,
+            'line_items[0][price_data][currency]' => strtolower($payment->currency),
+            'line_items[0][price_data][unit_amount]' => self::toCents($payment->amount),
+            'line_items[0][price_data][product_data][name]' => !empty($details['name']) ? $details['name'] : $payment->description,
+            'payment_intent_data[description]' => $payment->description,
+            // Prix affiché et payé dans la devise de l'annuaire : sans cela, Stripe propose d'abord la devise du
+            // pays du visiteur, avec des frais de conversion à sa charge
+            'adaptive_pricing[enabled]' => 'false',
+            'locale' => Config::get('language') === 'en' ? 'en' : 'fr',
+        );
+        // Page de paiement à durée limitée (publicité : elle expire avant la fin de la réservation de l'emplacement)
+        if (!empty($details['expiresInMinutes'])) {
+            $params['expires_at'] = time() + max(30, min(1440, (int) $details['expiresInMinutes'])) * 60;
+        }
+        if (!empty($details['description'])) {
+            $params['line_items[0][price_data][product_data][description]'] = mb_substr((string) $details['description'], 0, 400);
+        }
+        if (!empty($details['image'])) {
+            $params['line_items[0][price_data][product_data][images][0]'] = $details['image'];
+        }
+        // Mêmes repères sur la session et sur le paiement : ils se retrouvent dans les exports de Stripe
+        foreach (isset($details['metadata']) ? (array) $details['metadata'] : array() as $key => $value) {
+            $key = preg_replace('/[^A-Za-z0-9_]/', '', (string) $key);
+            if ($key === '' || $key === 'paymentId' || $value === '' || $value === null) {
+                continue;
+            }
+            $params['metadata[' . $key . ']'] = mb_substr((string) $value, 0, 200);
+            $params['payment_intent_data[metadata][' . $key . ']'] = mb_substr((string) $value, 0, 200);
+        }
+        if ($customerEmail && filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
+            $params['customer_email'] = $customerEmail;
+        }
+
+        $session = $this->request('POST', 'checkout/sessions', $params);
+        if (empty($session['id']) || empty($session['url'])) {
+            throw new RuntimeException('Stripe : réponse inattendue à la création du paiement');
+        }
+        return array('id' => $session['id'], 'url' => $session['url']);
+    }
+
+    /**
+     * Relit la session chez Stripe : payée, et pour le bon montant ?
+     */
+    public function isSessionPaid($sessionId, $payment)
+    {
+        if (!preg_match('#^cs_(test|live)_[A-Za-z0-9]+$#', (string) $sessionId)) {
+            return false;
+        }
+        $session = $this->request('GET', 'checkout/sessions/' . $sessionId);
+        return self::sessionMatches($session, $payment);
+    }
+
+    public static function sessionMatches($session, $payment)
+    {
+        return is_array($session)
+            && isset($session['payment_status']) && $session['payment_status'] === 'paid'
+            && (string) ($session['client_reference_id'] ?? '') === (string) $payment->paymentId
+            && (int) ($session['amount_total'] ?? -1) === self::toCents($payment->amount)
+            && strtolower((string) ($session['currency'] ?? '')) === strtolower($payment->currency);
+    }
+
+    /**
+     * Vérifie la signature d'un webhook Stripe et retourne l'événement décodé, ou null.
+     * Signature : HMAC-SHA256 de "horodatage.corps" avec le secret du webhook, 5 minutes de tolérance.
+     */
+    public function parseWebhook($payload, $signatureHeader)
+    {
+        if ($this->webhookSecret === '' || !is_string($signatureHeader)) {
+            return null;
+        }
+        $timestamp = null;
+        $signatures = array();
+        foreach (explode(',', $signatureHeader) as $part) {
+            $kv = explode('=', trim($part), 2);
+            if (count($kv) !== 2) {
+                continue;
+            }
+            if ($kv[0] === 't') {
+                $timestamp = (int) $kv[1];
+            } elseif ($kv[0] === 'v1') {
+                $signatures[] = $kv[1];
+            }
+        }
+        if (!$timestamp || !$signatures || abs(time() - $timestamp) > 300) {
+            return null;
+        }
+        $expected = hash_hmac('sha256', $timestamp . '.' . $payload, $this->webhookSecret);
+        foreach ($signatures as $sig) {
+            if (hash_equals($expected, $sig)) {
+                $event = json_decode($payload, true);
+                return is_array($event) ? $event : null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Rembourse intégralement le paiement d'une session Checkout. Retourne true si Stripe l'accepte.
+     */
+    public function refundSession($sessionId)
+    {
+        if (!preg_match('#^cs_(test|live)_[A-Za-z0-9]+$#', (string) $sessionId)) {
+            return false;
+        }
+        $session = $this->request('GET', 'checkout/sessions/' . $sessionId);
+        if (empty($session['payment_intent'])) {
+            return false;
+        }
+        $refund = $this->request('POST', 'refunds', array('payment_intent' => $session['payment_intent']));
+        return !empty($refund['id']) && in_array($refund['status'] ?? '', array('succeeded', 'pending'), true);
+    }
+
+    public static function toCents($amount)
+    {
+        return (int) round(((float) $amount) * 100);
+    }
+
+    private function request($method, $path, $params = array())
+    {
+        $ch = curl_init(self::API . $path . ($method === 'GET' && $params ? '?' . http_build_query($params) : ''));
+        curl_setopt_array($ch, array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_HTTPHEADER => array('Authorization: Bearer ' . $this->secretKey),
+        ));
+        if ($method === 'POST') {
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
+        }
+        $body = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $error = curl_error($ch);
+
+        if ($body === false) {
+            throw new RuntimeException('Stripe injoignable : ' . $error);
+        }
+        $data = json_decode($body, true);
+        if ($code >= 400 || !is_array($data)) {
+            $msg = is_array($data) && isset($data['error']['message']) ? $data['error']['message'] : 'HTTP ' . $code;
+            throw new RuntimeException('Stripe a refusé la demande : ' . $msg);
+        }
+        return $data;
+    }
+}

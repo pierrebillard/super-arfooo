@@ -1,0 +1,146 @@
+<?php
+/**
+ * Super Arfooo - administration : partenaires (Annuaire > Partenaires)
+ *
+ * Écrit en novembre 2026. Les annuairistes inscrivent leur annuaire chez d'autres, qui demandent souvent un lien
+ * retour : ils les rangent ici, avec les sites amis. La page publique /partenaires.html et le lien du pied de page
+ * n'apparaissent qu'avec au moins un partenaire visible (controllers/PartnerController.php).
+ * Les envois passent par un formulaire avec le jeton de l'administration (validAdminPost).
+ */
+
+class Admin_PartnerController extends AppController
+{
+    function init()
+    {
+        $this->requireRole("administrator", "/admin/main/login");
+    }
+
+    /** Liste, avec le formulaire d'ajout */
+    function indexAction()
+    {
+        $this->set("partners", $this->partner->getAllForAdmin());
+        $this->set("token", $this->adminFormToken());
+        $this->set("notice", (string) ($_GET['notice'] ?? ''));
+        $this->set("form", array('name' => '', 'url' => '', 'description' => '', 'imageSrc' => '', 'nofollow' => 0,
+            'active' => 1, 'position' => $this->nextPosition()));
+    }
+
+    function editAction($partnerId)
+    {
+        $partner = $this->partner->findByPk((int) $partnerId);
+        if (empty($partner)) {
+            return $this->return404();
+        }
+        $this->set("form", $partner->toArray());
+        $this->set("partnerId", (int) $partnerId);
+        $this->set("token", $this->adminFormToken());
+        $this->set("notice", (string) ($_GET['notice'] ?? ''));
+    }
+
+    function saveNewAction()
+    {
+        if (!$this->validAdminPost()) {
+            $this->redirect($this->moduleLink() . "?notice=token");
+        }
+        $data = $this->readForm();
+        if (is_string($data)) {
+            $this->redirect($this->moduleLink() . "?notice=" . $data);
+        }
+        $data['createDate'] = date("Y-m-d H:i:s");
+        $this->partner->insert($data);
+        $this->redirect($this->moduleLink() . "?notice=added");
+    }
+
+    function saveEditAction($partnerId)
+    {
+        $partnerId = (int) $partnerId;
+        if (!$this->validAdminPost() || !$this->partner->findByPk($partnerId)) {
+            $this->redirect($this->moduleLink() . "?notice=token");
+        }
+        $data = $this->readForm();
+        if (is_string($data)) {
+            $this->redirect($this->moduleLink("edit/" . $partnerId) . "?notice=" . $data);
+        }
+        $this->partner->updateByPk($data, $partnerId);
+        $this->redirect($this->moduleLink() . "?notice=saved");
+    }
+
+    function deleteAction($partnerId)
+    {
+        if ($this->validAdminPost()) {
+            $this->partner->delByPk((int) $partnerId);
+            $this->redirect($this->moduleLink() . "?notice=deleted");
+        }
+        $this->redirect($this->moduleLink() . "?notice=token");
+    }
+
+    /** Afficher ou masquer d'un clic, depuis la liste */
+    function toggleAction($partnerId)
+    {
+        $partner = $this->validAdminPost() ? $this->partner->findByPk((int) $partnerId) : false;
+        if ($partner) {
+            $this->partner->updateByPk(array("active" => $partner->active ? 0 : 1), (int) $partnerId);
+        }
+        $this->redirect($this->moduleLink());
+    }
+
+    /**
+     * Champs du formulaire, vérifiés ; une chaîne en cas d'erreur (clé de l'avis à afficher)
+     * @return array|string
+     */
+    private function readForm()
+    {
+        $name = trim(preg_replace('/\s+/u', ' ', (string) $this->request->name));
+        $url = self::normalizeUrl((string) $this->request->url);
+        $image = trim((string) $this->request->imageSrc);
+        if ($name === '' || mb_strlen($name) > 100) {
+            return "name";
+        }
+        if ($url === '') {
+            return "url";
+        }
+        if ($image !== '') {
+            $image = self::normalizeUrl($image);
+            if ($image === '') {
+                return "image";
+            }
+        }
+        $description = trim(preg_replace('/\s+/u', ' ', (string) $this->request->description));
+        return array(
+            "name" => $name,
+            "url" => $url,
+            "description" => mb_substr($description, 0, 300),
+            "imageSrc" => $image,
+            "nofollow" => $this->request->nofollow ? 1 : 0,
+            "active" => $this->request->active ? 1 : 0,
+            "position" => max(0, min(65535, (int) $this->request->position)),
+        );
+    }
+
+    /** Adresse http(s) complète, « https:// » ajouté s'il manque ; chaîne vide si elle n'est pas valable */
+    private static function normalizeUrl($url)
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return '';
+        }
+        if (!preg_match('#^https?://#i', $url)) {
+            $url = "https://" . ltrim($url, "/");
+        }
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!filter_var($url, FILTER_VALIDATE_URL) || !$host || strpos($host, ".") === false || strlen($url) > 255) {
+            return '';
+        }
+        return $url;
+    }
+
+    /** Place proposée pour un nouveau partenaire : après le dernier */
+    private function nextPosition()
+    {
+        $max = 0;
+        foreach ($this->partner->getAllForAdmin() as $p) {
+            $max = max($max, (int) $p['position']);
+        }
+        return $max + 10;
+    }
+}

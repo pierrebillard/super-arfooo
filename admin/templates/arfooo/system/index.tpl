@@ -1,0 +1,72 @@
+{capture assign="crumbs"}<a href="{'/admin/system'|url}">{'menuMenuHeader_system'|lang}</a> &gt; <a href="{'/admin/system'|url}">{'menuLeftSystem_check_updates'|lang}</a>{/capture}
+{capture assign="h1"}{'systemIndex_h1'|lang}{/capture}
+{include file='includes/pageTop.tpl' page="system" menu="system" title="{'systemIndex_html_title'|lang}"}
+
+<div class="column_in">
+{'systemIndex_desc'|lang}.
+</div>
+
+{* Clé de licence : absente, ou refusée par Super Webmaster à son dernier passage *}
+{if !$licenceLinked}
+<div class="column_in_bad_version">{'licence_missing'|lang} <a href="{'/admin/system/account'|url}">{'licence_open'|lang}</a></div>
+{/if}
+{if $licenceLinked && $licenceState == 401}
+<div class="column_in_bad_version">{'licence_refused'|lang} <a href="{'/admin/system/account'|url}">{'licence_open'|lang}</a></div>
+{/if}
+{if $licenceLinked && $licenceState == 409}
+<div class="column_in_bad_version">{'licence_used'|lang} <a href="{'/admin/system/account'|url}">{'licence_open'|lang}</a></div>
+{/if}
+
+{* Nouvelle version : annonce, puis mise à jour en un clic ou raisons qui l'empêchent *}
+{if $newVersionAvailable}
+{include file='system/updateBanner.tpl'}
+<div class="column_in self-update">
+<h2>{'selfUpdate_title'|lang}</h2>
+{if $canSelfUpdate}
+<p>{'selfUpdate_help'|lang}</p>
+<form action="{'/admin/system/selfUpdate'|url}" method="post" onsubmit="if(!confirm(this.getAttribute('data-confirm')))return false;this.querySelector('[type=submit]').disabled=true;" data-confirm="{'selfUpdate_confirm'|lang}">
+<input type="hidden" name="token" value="{$token}" />
+<input type="submit" class="button" value="{'selfUpdate_button'|lang} ({$latestUpdate.version})" />
+</form>
+{else}
+<p>{'selfUpdate_unavailable'|lang}</p>
+<ul>
+{foreach from=$updateObstacles item=obstacle}
+{assign var="obstacleKey" value="selfUpdate_obstacle_"|cat:$obstacle}
+<li>{$obstacleKey|t}</li>
+{/foreach}
+</ul>
+<p><small>{'selfUpdate_manual'|lang}</small></p>
+{/if}
+</div>
+{else}
+<div class="column_in_good_version">
+{'systemIndex_desc1'|lang}
+</div>
+{/if}
+
+<div class="column_in_table2">
+<table class="table2" cellspacing="1">
+<col class="col3" /><col class="col4" />
+<tbody>
+{capture assign="rowField"}<strong>{$currentVersion}</strong>{/capture}
+{include file='includes/row.tpl' rowKey="systemIndex_current"}
+{capture assign="rowField"}<strong>{$lastVersion}</strong>{/capture}
+{include file='includes/row.tpl' rowKey="systemIndex_last"}
+</tbody>
+</table>
+</div>
+
+{if $pendingMigrationsCount}{include file='system/migrationBanner.tpl'}{/if}
+
+{* Recherche automatique des nouvelles versions *}
+<div class="column_in">
+<form action="{'/admin/system/saveUpdateCheck'|url}" method="post">
+<input type="hidden" name="token" value="{$token}" />
+<label><input type="checkbox" name="updateCheckEnabled" value="1"{if $updateCheckEnabled} checked="checked"{/if} /> {'update_check_label'|lang}</label>
+<input type="submit" class="button" value="{'button_save'|lang}" />
+<br /><small>{'update_check_help'|lang}</small>
+</form>
+</div>
+
+{include file='includes/footer.tpl'}

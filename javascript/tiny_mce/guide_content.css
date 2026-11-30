@@ -1,0 +1,15 @@
+/* Texte d'un guide dans l'éditeur de l'administration (javascript/tiny_mce/guide_config.js) : proche de la page
+   publique, pour juger de la longueur des paragraphes et de la place des intertitres */
+body { margin: 12px 16px; max-width: 70ch; font: 15px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1c1917; background: #fff; }
+h2 { margin: 1.6em 0 .5em; font-size: 1.4em; line-height: 1.3; }
+h3 { margin: 1.4em 0 .4em; font-size: 1.18em; line-height: 1.35; }
+h4 { margin: 1.2em 0 .4em; font-size: 1.02em; }
+p { margin: 0 0 .9em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.5em; }
+li { margin: .25em 0; }
+a { color: #1259d1; }
+blockquote { margin: 1.2em 0; padding: .6em 1em; border-left: 4px solid #dc3626; background: #f7f9fd; }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { padding: .4em .7em; border: 1px solid #d6dbe4; text-align: left; vertical-align: top; font-size: 1em; }
+th { background: #f1f4f9; font-weight: 700; }
+img { max-width: 100%; height: auto; }

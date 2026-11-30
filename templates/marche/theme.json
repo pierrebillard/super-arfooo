@@ -1,0 +1,9 @@
+{
+  "name": "Marché",
+  "version": "1.0.0",
+  "author": "Super Webmaster",
+  "parent": "arfooo",
+  "description": "Les formes des sites de petites annonces (recherche dans l'en-tête, cartes arrondies) aux couleurs vives du logo d'Arfooo : bleu franc, orange soleil, vert.",
+  "accent": "#1463e6",
+  "accentDark": "#6ea8ff"
+}

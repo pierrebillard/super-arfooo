@@ -1,0 +1,889 @@
+/* ============================================================
+   Thème « Minuit » (enfant du thème arfooo)
+   Un annuaire de nuit : fond bleu nuit, jaune vif pour l'action, titres très gras, encarts à bord fin et,
+   sur grand écran, un menu latéral fixe à gauche. Le thème s'ouvre en mode sombre (theme.json : "mode") ;
+   le visiteur peut passer en clair, où le menu latéral et le bandeau de l'accueil restent de nuit.
+   Chargé après css/style.css du thème parent et avant les réglages d'Apparence, qui gardent le dernier mot
+   (couleur d'accent, police, arrondis, logo, illustrations).
+
+   Couleurs :
+     - nuit (--night, --night-2, --night-3) pour les fonds, blanc bleuté pour le texte ;
+     - jaune soleil (--sun) pour l'action : il porte du texte presque noir, jamais du blanc ;
+     - bleu vif (--sky) pour la marque et les graphiques ; vert pour dire qu'une fiche est validée ;
+     - les cinq couleurs du logo (--petal-1 à 5) en pastilles devant les catégories.
+   Titres : --font-display, en Lilita One (une seule graisse, déclarée pour toute la plage des gras afin que
+   le navigateur ne l'épaississe pas), puis Nunito Sans très gras le temps du chargement.
+   ============================================================ */
+
+/* Police : Nunito Sans, servie par l'annuaire (licence OFL, voir fonts/LICENCE.txt) */
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../fonts/nunito-sans.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Titres : Lilita One, servie par l'annuaire (licence OFL, voir fonts/LICENCE-lilita-one.txt) */
+@font-face {
+  font-family: "Lilita One";
+  src: url("../fonts/lilita-one.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* La nuit, la même dans les deux modes : menu latéral, bandeau de l'accueil */
+  --night: #0b1220;
+  --night-2: #0f1829;
+  --night-3: #121b2e;
+  --night-line: #26324e;
+  --night-ink: #eef2f8;
+  --night-ink-2: #c7d1e3;
+  --night-muted: #a9b6cc;
+  --sun: #ffc53d;
+  --sun-strong: #ffb300;
+  --sun-edge: #d99a14;
+  --on-sun: #1a1206;
+  --sky: #5b8cff;
+  --rail-w: 240px;
+
+  /* Mode clair */
+  --ink: #0b1220;
+  --ink-2: #36425a;
+  --paper: #ffffff;
+  --paper-2: #f4f6fb;
+  --paper-3: #eef1f8;
+  --line: #dfe5f0;
+  --line-strong: #a9b6cc;
+  --accent: #2450d8;
+  --accent-strong: #1b3fb4;
+  --accent-link: #2450d8;
+  --accent-soft: #e9eeff;
+  --accent-vivid: #3d6bff;
+  --on-accent: #ffffff;
+  --action: var(--sun);
+  --action-strong: var(--sun-strong);
+  --on-action: var(--on-sun);
+  --valid: #0a7d45;
+  --valid-soft: #dcf5e7;
+  --petal-1: #ff5247;
+  --petal-2: #ffa600;
+  --petal-3: #1fc16b;
+  --petal-4: #3d6bff;
+  --petal-5: #8b5cf6;
+  --color-primary-light: #d5deff;
+  --color-text-muted: #5a6781;
+
+  --font-family: "Nunito Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Lilita One", "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --shadow: 0 1px 3px rgba(11, 18, 32, 0.12);
+  --shadow-md: 0 8px 22px rgba(11, 18, 32, 0.14);
+  --shadow-lg: 0 18px 44px rgba(11, 18, 32, 0.22);
+  --shadow-card: none;
+  --wrap: 1180px;
+}
+
+[data-theme="dark"] {
+  --ink: #eef2f8;
+  --ink-2: #c7d1e3;
+  --paper: #0b1220;
+  --paper-2: #0f1829;
+  --paper-3: #121b2e;
+  --line: #1f2b45;
+  --line-strong: #4a5f8f;
+  --accent: #ffc53d;
+  --accent-strong: #ffd466;
+  --accent-link: #ffd466;
+  --accent-soft: #2a2413;
+  --accent-vivid: #5b8cff;
+  --on-accent: #1a1206;
+  --valid: #3ddc97;
+  --valid-soft: #10301f;
+  --color-primary-light: #4a3c0f;
+  --color-text-muted: #a9b6cc;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Ce que le navigateur dessine lui-même ---------- */
+::selection {
+  background: var(--color-primary-light);
+  color: var(--ink);
+}
+
+html {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+input,
+textarea {
+  caret-color: var(--accent-vivid);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-vivid);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+[data-theme="dark"] :focus-visible {
+  outline-color: var(--sun);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* Une lueur bleue en haut de la page, la nuit seulement */
+[data-theme="dark"] body {
+  background:
+    radial-gradient(900px 520px at 18% -8%, rgba(61, 107, 255, 0.16), rgba(61, 107, 255, 0) 62%),
+    var(--paper);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+.section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* ---------- Barre du haut ---------- */
+#top1.site-header {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, rgba(255, 197, 61, 0), rgba(255, 197, 61, 0.6) 30%, rgba(91, 140, 255, 0.45) 70%, rgba(91, 140, 255, 0)) 1;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.brand-name b {
+  font-weight: 900;
+  color: var(--accent-vivid);
+}
+
+.head-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+  height: 46px;
+  padding: 0 5px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-3);
+  transition: border-color var(--transition);
+}
+
+.head-search:focus-within {
+  border-color: var(--accent-vivid);
+}
+
+.head-search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.head-search-icon {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-muted);
+}
+
+.head-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15.5px;
+  color: var(--ink);
+  outline: none;
+}
+
+.head-search-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.head-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* Mode sombre : la règle générale des champs (thème de base) leur donne un fond et, au clic, un halo. Ici la
+   pastille entière est le champ : ses deux zones de saisie restent transparentes, seul le trait qui les sépare
+   se voit. Le sélecteur est doublé pour passer devant la règle générale, plus précise que celle du thème. */
+[data-theme="dark"] form.head-search input.head-search-input.head-search-input[name],
+[data-theme="dark"] form.head-search input.head-search-input.head-search-input[name]:focus {
+  background-color: transparent;
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+.head-search-go {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--on-action);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color var(--transition), transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.head-search-go:hover {
+  background: var(--action-strong);
+}
+
+.head-search-go:active {
+  transform: scale(0.96);
+}
+
+.head-account,
+.head-account:link,
+.head-account:visited {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 15.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.head-account:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.theme-toggle-btn {
+  border-color: var(--line-strong);
+}
+
+/* ---------- Menu latéral (grand écran) ---------- */
+.rail {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  body {
+    padding-left: var(--rail-w);
+  }
+
+  .rail {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    width: var(--rail-w);
+    padding: 22px 18px 18px;
+    border-right: 1px solid var(--night-line);
+    background: #0a101e;
+    color: var(--night-muted);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--night-line) transparent;
+  }
+
+  .header-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0 20px;
+  }
+
+  .head-search {
+    justify-self: center;
+  }
+
+  /* Le menu habituel est repris par le menu latéral */
+  #top2.header-nav {
+    display: none;
+  }
+
+  /* La grande recherche est celle de l'accueil ; ailleurs, celle de la barre du haut suffit */
+  .page-home .head-search {
+    visibility: hidden;
+  }
+
+  body:not(.page-home) #top3 {
+    display: none;
+  }
+}
+
+@media (max-width: 1279px) {
+  .head-search,
+  .head-account,
+  .head-account:link,
+  .head-account:visited {
+    display: none;
+  }
+}
+
+.rail-cta,
+.rail-cta:link,
+.rail-cta:visited {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 0 0 auto;
+  height: 44px;
+  margin-bottom: 20px;
+  padding: 0 14px 0 18px;
+  border-radius: 999px;
+  background: var(--action);
+  box-shadow: 0 3px 0 var(--sun-edge), 0 12px 24px rgba(255, 197, 61, 0.2);
+  color: var(--on-action);
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--transition), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.14s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.rail-cta:hover {
+  background: var(--action-strong);
+  color: var(--on-action);
+}
+
+.rail-cta:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sun-edge), 0 6px 14px rgba(255, 197, 61, 0.18);
+}
+
+.rail-cta svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.rail-links {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail-link,
+.rail-link:link,
+.rail-link:visited,
+.rail-account,
+.rail-account:link,
+.rail-account:visited {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 4px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--night-muted);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.rail-pic {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border: 1px solid var(--night-line);
+  border-radius: 9px;
+  background: var(--night-3);
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.rail-pic svg {
+  width: 16px;
+  height: 16px;
+}
+
+.rail-link:hover,
+.rail-account:hover,
+.page-home .rail-links li:first-child .rail-link {
+  color: #ffffff;
+}
+
+.rail-link:hover .rail-pic,
+.rail-account:hover .rail-pic,
+.page-home .rail-links li:first-child .rail-pic {
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+.rail :focus-visible {
+  outline-color: var(--sun);
+}
+
+.rail-cats {
+  flex: 0 0 auto;
+  margin: 18px 0;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--night-line);
+  border-radius: 14px;
+  background: #0e1626;
+}
+
+.rail-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sun);
+}
+
+.rail .head-cats-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail .head-cats-list a,
+.rail .head-cats-list a:link,
+.rail .head-cats-list a:visited {
+  display: block;
+  padding: 5px 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--night-ink-2);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.rail .head-cats-list a:hover {
+  color: #ffffff;
+}
+
+.rail .head-cats-all a,
+.rail .head-cats-all a:link,
+.rail .head-cats-all a:visited {
+  font-weight: 800;
+  color: var(--sun);
+}
+
+.rail-account,
+.rail-account:link,
+.rail-account:visited {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 197, 61, 0.34);
+  border-radius: 12px;
+  background: rgba(255, 197, 61, 0.07);
+  font-weight: 800;
+  color: var(--night-ink-2);
+}
+
+/* ---------- Boutons : des pastilles, le jaune pour l'action ---------- */
+.btn {
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.btn,
+.search-submit {
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.14s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited,
+.search-submit {
+  background: var(--action);
+  box-shadow: 0 3px 0 var(--sun-edge);
+  color: var(--on-action);
+}
+
+.btn-primary:hover,
+.search-submit:hover {
+  background: var(--action-strong);
+  color: var(--on-action);
+}
+
+.btn-primary:active,
+.search-submit:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sun-edge);
+}
+
+.btn-ghost,
+.btn-ghost:link,
+.btn-ghost:visited {
+  border: 1.5px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+
+input.button,
+button.button {
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+/* ---------- Accueil : le bandeau reste de nuit dans les deux modes ---------- */
+.home-hero,
+.page-home .home-hero {
+  --ink: var(--night-ink);
+  --ink-2: var(--night-ink-2);
+  --paper: var(--night-2);
+  --paper-3: #1c2742;
+  --line: var(--night-line);
+  --color-text: var(--night-ink);
+  --color-text-secondary: var(--night-ink-2);
+  --color-text-muted: var(--night-muted);
+  --color-border: var(--night-line);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--night-line);
+  border-radius: 28px;
+  background:
+    radial-gradient(90% 130% at 0% 0%, rgba(45, 91, 220, 0.5), rgba(45, 91, 220, 0) 62%),
+    radial-gradient(60% 90% at 100% 100%, rgba(255, 197, 61, 0.16), rgba(255, 197, 61, 0) 70%),
+    var(--night);
+}
+
+/* Le titre en deux temps : première ligne blanche, la suite en jaune */
+.home-hero h1,
+.page-home .home-hero h1 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1.1;
+  color: var(--sun);
+}
+
+.home-hero h1::first-line {
+  color: #ffffff;
+}
+
+.home-hero-lead {
+  color: var(--night-ink-2);
+}
+
+.home-hero-facts {
+  color: var(--night-ink);
+}
+
+.home-hero-facts li {
+  font-weight: 700;
+}
+
+.home-hero-facts svg {
+  color: #3ddc97;
+}
+
+.home-hero .btn-ghost,
+.home-hero .btn-ghost:link,
+.home-hero .btn-ghost:visited {
+  border-color: #4a5f8f;
+  color: var(--night-ink);
+}
+
+.home-hero .btn-ghost:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.home-hero :focus-visible {
+  outline-color: var(--sun);
+}
+
+.ladder {
+  min-width: 0;
+  padding: 26px 22px 22px;
+  border: 2px solid var(--night-ink);
+  border-radius: 24px;
+  background: var(--night-2);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Avec le menu latéral, la colonne du graphique est étroite : ses quatre marches se partagent la largeur */
+@media (min-width: 1025px) {
+  .page-home .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(312px, 0.72fr);
+  }
+
+  .ladder-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ladder-label {
+    font-size: 12.5px;
+  }
+}
+
+.ladder-step:nth-child(1) .ladder-bar {
+  background: #1c2742;
+}
+
+.ladder-step:nth-child(2) .ladder-bar,
+[data-theme="dark"] .ladder-step:nth-child(2) .ladder-bar {
+  background: #2b4a9a;
+}
+
+.ladder-step:nth-child(3) .ladder-bar,
+[data-theme="dark"] .ladder-step:nth-child(3) .ladder-bar {
+  background: var(--sky);
+}
+
+.ladder-step:nth-child(4) .ladder-bar {
+  background: var(--sun);
+}
+
+#top3,
+.page-home #top3 {
+  border-bottom: 0;
+}
+
+.search-bar {
+  min-height: 64px;
+  border-color: var(--line-strong);
+  border-radius: 22px;
+  background: var(--paper-3);
+  box-shadow: none;
+}
+
+.search-bar:focus-within {
+  border-color: var(--accent-vivid);
+  box-shadow: none;
+}
+
+.search-field-label {
+  font-weight: 800;
+}
+
+.search-submit {
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+#search {
+  border-radius: 22px;
+}
+
+/* ---------- Titres de section ---------- */
+.section-link,
+.section-link:link,
+.section-link:visited {
+  color: var(--accent-link);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.section-link:hover {
+  color: var(--ink);
+}
+
+/* ---------- Cartes des derniers sites : un encart à bord fin, l'image en haut ---------- */
+.latest-grid {
+  gap: 20px;
+}
+
+.latest-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper-3);
+  overflow: hidden;
+  transition: border-color var(--transition), transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.latest-card:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .latest-card:hover {
+    border-color: var(--action);
+    transform: translateY(-3px);
+  }
+}
+
+.latest-thumb {
+  aspect-ratio: 16 / 10;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.latest-title {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.latest-cat {
+  font-weight: 700;
+}
+
+/* ---------- Catégories : les cinq couleurs du logo, en pastilles rondes ---------- */
+.cat-block-title {
+  font-weight: 800;
+}
+
+.cat-block-title::before {
+  border-radius: 50%;
+}
+
+.cat-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* ---------- Colonne : des encarts à bord fin ---------- */
+#right .menuright,
+#right .menuleft,
+#left .menuright,
+#left .menuleft {
+  margin: 0 0 16px;
+  padding: 6px 20px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper-3);
+}
+
+#right .menuright li.header,
+#right .menuleft li.header,
+#left .menuright li.header,
+#left .menuleft li.header {
+  padding: 14px 0 8px;
+  border: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+#right .menuright li,
+#right .menuleft li,
+#left .menuright li,
+#left .menuleft li {
+  border-color: var(--line);
+}
+
+#right .menuright li a:hover,
+#right .menuleft li a:hover {
+  color: var(--accent-link);
+}
+
+/* ---------- Fiche d'un site ---------- */
+.hero-visit-btn,
+.hero-vote-btn {
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+/* ---------- Carte de France ---------- */
+.france-map {
+  --map-fill: #3d6bff;
+  --map-fill-strong: #2450d8;
+  --map-line: #101c4a;
+  --map-hover: #ffb300;
+}
+
+[data-theme="dark"] .france-map {
+  --map-fill: #3d6bff;
+  --map-fill-strong: #86a5ff;
+  --map-line: var(--paper);
+  --map-hover: var(--sun);
+}
+
+/* ---------- Pied de page ---------- */
+#bottom {
+  border-top: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+
+.footer-grid {
+  border-bottom-color: var(--line);
+}
+
+.footer-brand .brand-name,
+.footer-title {
+  color: var(--ink);
+}
+
+.footer-pitch,
+.footer-copy {
+  color: var(--ink-2);
+}
+
+#bottom a,
+#bottom a:link,
+#bottom a:visited {
+  color: var(--ink-2);
+}
+
+#bottom a:hover {
+  color: var(--ink);
+}
+
+/* Sur téléphone, les deux champs de la grande recherche s'empilent */
+@media (max-width: 640px) {
+  .search-submit {
+    min-height: 48px;
+    margin: 8px 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .latest-card,
+  .rail-cta,
+  .btn,
+  .search-submit,
+  .head-search-go {
+    transition: none;
+  }
+}

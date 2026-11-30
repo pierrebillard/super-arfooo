@@ -1,0 +1,244 @@
+<?php
+/**
+ * Super Arfooo - point d'entrée de chaque page : réglages, langue, puis contrôleur et action d'après l'adresse
+ *
+ * Réécrit en novembre 2026.
+ * Adresse /controleur/action/param1/param2 (après réécriture des adresses lisibles) ; préfixe admin/ ou
+ * moderation/ pour ces parties du site. Contrôleur, action ou paramètre obligatoire manquant : page
+ * « introuvable » (l'ancien code tombait en erreur quand un paramètre manquait, par exemple
+ * /admin/category/edit sans numéro).
+ */
+#[AllowDynamicProperties]
+class FrontController extends Controller
+{
+    private static $instance = null;
+    /** @var Router */
+    private $router;
+    private $executeDir = "";
+    /** Dossier de l'annuaire sur le serveur (« /arfooo »), vide à la racine */
+    private $websiteDir = "";
+    private $lastUrl;
+    /** Contrôleurs déjà créés pendant la page */
+    private $controllers = array();
+
+    /** @return FrontController */
+    public static function getInstance()
+    {
+        return self::$instance ?? (self::$instance = new self());
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->localDir = "";
+        $this->loadSettings();
+        $path = (string) parse_url((string) Config::get("siteRootUrl"), PHP_URL_PATH);
+        $path = rtrim($path, "/");
+        $this->websiteDir = $path !== "" ? "/" . ltrim($path, "/") : "";
+    }
+
+    public function setRouter($router)
+    {
+        $router->setWebsiteDir($this->websiteDir);
+        $this->router = $router;
+    }
+
+    /**
+     * Réglages de l'annuaire (table settings, gardés en cache) dans Config, gestion des erreurs, langue
+     */
+    public function loadSettings()
+    {
+        $cache = Cacher::getInstance();
+        $settings = $cache->load("settings");
+        if (!is_array($settings)) {
+            $settings = array();
+            foreach ($this->setting->findAll(new Criteria(), "`key`, `value`") as $row) {
+                $settings[$row['key']] = $row['value'];
+            }
+            $cache->save($settings, "settings", true, array("setting"));
+        }
+        foreach ($settings as $key => $value) {
+            Config::set($key, $value);
+        }
+
+        $root = parse_url((string) Config::get("siteRootUrl"));
+        Config::set("siteDomainUrl", (isset($root['scheme']) ? $root['scheme'] : "http") . "://" . (isset($root['host']) ? $root['host'] : ""));
+
+        $errorHandler = ErrorHandler::getInstance();
+        if (!Config::get('errorHandlerSaveToFileEnabled')) {
+            $errorHandler->setOption('saveToFile', false);
+        }
+        $errorHandler->setOption('displayError', (bool) Config::get('errorHandlerDisplayErrorEnabled'));
+
+        $this->applyLanguage();
+    }
+
+    /**
+     * Langue de l'annuaire : celle du réglage de l'administration, pour tout le monde. Un annuaire est en
+     * français ou en anglais, pas les deux : il n'y a plus de sélecteur de langue. Une ancienne adresse en
+     * ?setlang=... est renvoyée pour de bon vers la même page sans ce paramètre, et le choix qu'un visiteur
+     * avait fait avec l'ancien sélecteur (session, témoin) est oublié.
+     */
+    private function applyLanguage()
+    {
+        // Plus de session ouverte ici pour tout le monde : voir core/Session.php
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            unset($_SESSION['arfooo_lang']);
+        }
+        if (isset($_COOKIE['arfooo_lang'])) {
+            setcookie('arfooo_lang', '', array('expires' => time() - 3600, 'path' => '/',
+                                               'secure' => Response::isHttps(), 'samesite' => 'Lax'));
+        }
+
+        if (isset($_GET['setlang'])) {
+            $query = $_GET;
+            unset($query['setlang']);
+            $qs = http_build_query($query);
+            // Une seule barre en tête : « //autre-site » serait lu par le navigateur comme une adresse externe
+            $path = '/' . ltrim((string) strtok((string) $_SERVER['REQUEST_URI'], '?'), '/\\');
+            $this->redirect($path . ($qs !== '' ? '?' . $qs : ''), 301);
+        }
+    }
+
+    /** Partie de l'adresse qui désigne le contrôleur et l'action (sans dossier ni paramètres GET) */
+    private function getUrlParams()
+    {
+        $url = (string) $_SERVER["REQUEST_URI"];
+        if ($this->websiteDir !== "" && strncmp($url, $this->websiteDir, strlen($this->websiteDir)) === 0) {
+            $url = substr($url, strlen($this->websiteDir));
+        }
+        $url = (string) strtok($url, '?');
+
+        // L'accueil n'a qu'une adresse : /index.php et /index.html y renvoient pour de bon
+        if ($url == "/index.php" || $url == "/index.html") {
+            $this->redirect(Config::get("siteRootUrl"), 301);
+        }
+        $this->redirectLegacyAddress($url);
+        $url = preg_replace("#^/index\.php#", "", $url);
+        return $this->router->getControllerActionUrl($url);
+    }
+
+    /**
+     * Annuaire repris d'Arfooo Ultimate (réglage legacyUrlStyle, posé par la mise à jour 043) : ses pages
+     * finissaient par « / » là où celles de Super Arfooo finissent par « .html » (/mon-site-s12/ pour
+     * /mon-site-s12.html, /nouveautes/ pour /nouveautes.html). L'ancienne adresse renvoie pour de bon vers
+     * la nouvelle : les liens reçus et les pages connues des moteurs de recherche continuent d'arriver.
+     * Seule une adresse dont la forme en « .html » est connue du routeur est renvoyée : /ma-categorie/
+     * reste l'adresse d'une catégorie.
+     */
+    private function redirectLegacyAddress($url)
+    {
+        if (Config::get("legacyUrlStyle") !== "ultimate" || !preg_match('#^/[^/]+/$#', $url)
+            || !in_array(isset($_SERVER["REQUEST_METHOD"]) ? $_SERVER["REQUEST_METHOD"] : "GET", array("GET", "HEAD"), true)) {
+            return;
+        }
+        if ($url === "/index/") {
+            $this->redirect(Config::get("siteRootUrl"), 301);
+        }
+        $target = substr($url, 0, -1) . ".html";
+        if ($this->router->getControllerActionUrl($target) === $target) {
+            return;
+        }
+        $mark = strpos((string) $_SERVER["REQUEST_URI"], "?");
+        $this->redirect($this->websiteDir . $target . ($mark === false ? "" : substr((string) $_SERVER["REQUEST_URI"], $mark)), 301);
+    }
+
+    public function setExecuteDir($dir)
+    {
+        $this->executeDir = $dir;
+    }
+
+    /** Partie du site en cours : '' (pages publiques), « admin » ou « moderation » */
+    public function getExecuteDir()
+    {
+        return $this->executeDir;
+    }
+
+    /** Adresse interne de la page en cours (contrôleur/action/paramètres), telle que le routeur l'a comprise */
+    public function getLastUrl()
+    {
+        return (string) $this->lastUrl;
+    }
+
+    /** Contrôleur ou action introuvable : adresse spéciale du routeur, sinon page « introuvable » */
+    protected function throwError($msg)
+    {
+        $this->setLastError($msg);
+        if (!$this->router->defaultHandler($this->lastUrl)) {
+            $this->return404();
+        }
+        return false;
+    }
+
+    /**
+     * Lance le contrôleur et l'action de l'adresse, et affiche la page
+     * ($return ou action qui renvoie une valeur : la page est renvoyée au lieu d'être affichée)
+     */
+    public function dispatch($url = false, $return = false)
+    {
+        empty($this->router) && $this->setRouter(new Router());
+        // Sans adresse donnée : celle de la requête en cours
+        $url = trim($url ?: $this->getUrlParams(), "/");
+        $route = $this->router->getRoute($url);
+        $dir = isset($route['executeDir']) ? $route['executeDir'] : "";
+        if ($dir !== "") {
+            $url = preg_replace("#^" . preg_quote($dir, "#") . "/?#", "", $url);
+        }
+        $this->lastUrl = $url;
+        $this->setExecuteDir($dir);
+        $path = $dir !== "" ? $dir . "/" : "";
+        Config::set("LANGUAGES_PATH", $path . "languages/");
+
+        $params = explode("/", $url);
+        $controllerName = empty($params[0]) ? "" : basename($params[0]);
+        $actionName = empty($params[1]) ? "" : basename($params[1]);
+        if ($controllerName === "" && $actionName !== "") {
+            $this->return404();
+        }
+        if ($controllerName === "") {
+            $controllerName = "Main";
+        }
+        if ($actionName === "") {
+            $actionName = "index";
+        }
+        if (!preg_match('/^[A-Za-z0-9_]+$/', $controllerName) || !preg_match('/^[A-Za-z0-9_]+$/', $actionName)) {
+            return $this->throwError("Adresse invalide");
+        }
+
+        $className = NameTool::getControllerClassName($controllerName, $dir);
+        if (!isset($this->controllers[$className])) {
+            $file = CODE_ROOT_DIR . $path . "controllers/" . NameTool::getControllerFileName($controllerName);
+            if (!is_file($file)) {
+                return $this->throwError("Contrôleur introuvable : $file");
+            }
+            require_once($file);
+            if (!class_exists($className, false)) {
+                return $this->throwError("Classe introuvable : $className");
+            }
+            $this->controllers[$className] = new $className($this);
+        }
+        $controller = $this->controllers[$className];
+        $controller->action = $actionName;
+        $controller->localDir = $path;
+
+        $method = $actionName . "Action";
+        if (!is_callable(array($controller, $method))) {
+            return $this->throwError("Action introuvable : $method");
+        }
+        $args = array_slice($params, 2);
+        $reflection = new ReflectionMethod($controller, $method);
+        if (count($args) < $reflection->getNumberOfRequiredParameters()) {
+            return $this->throwError("Paramètre manquant pour $method");
+        }
+
+        if (is_callable(array($controller, "init"))) {
+            $controller->init();
+        }
+        $result = call_user_func_array(array($controller, $method), $args);
+
+        if ($return || $result !== null) {
+            return $result !== null ? $result : $controller->render();
+        }
+        echo $controller->render();
+    }
+}

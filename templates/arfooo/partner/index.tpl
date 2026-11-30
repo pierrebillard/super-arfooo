@@ -1,0 +1,20 @@
+{* Partenaires : liens échangés avec d'autres sites (Annuaire > Partenaires dans l'administration) *}
+{capture assign="metaDescription"}{'partnerIndex_meta_description'|lang}{/capture}
+{capture assign="crumbs"}&gt; <a href="{'/partner'|url}" class="link_showarbo">{'partnerIndex_arbo'|lang}</a>{/capture}
+{capture assign="h1"}{'partnerIndex_h1'|lang}{/capture}
+{include file="includes/pageTop.tpl" title="{'partnerIndex_html_title'|lang}"}
+
+<div class="column_in">
+<p>{'partnerIndex_intro'|lang}</p>
+<ul class="partner-list">
+{foreach from=$partners value=p}
+	<li class="partner-item">
+		{if $p.imageSrc}<a href="{$p.url}"{if $p.nofollow} rel="nofollow"{/if} class="partner-banner"><img src="{$p.imageSrc}" alt="{$p.name}" loading="lazy" /></a>{/if}
+		<a href="{$p.url}"{if $p.nofollow} rel="nofollow"{/if} class="partner-name">{$p.name}</a>
+		{if $p.description}<p class="partner-desc">{$p.description}</p>{/if}
+	</li>
+{/foreach}
+</ul>
+</div>
+
+{include file="includes/footer.tpl"}
