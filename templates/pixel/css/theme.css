@@ -1,0 +1,411 @@
+/* ============================================================
+   Thème « Pixel » (enfant du thème arfooo)
+   Un annuaire en pixel art : pastels lavande, menthe, pêche et ciel, bords pixelisés dessinés par des ombres
+   pleines (aucune image), titres en Press Start 2P, texte en Pixelify Sans. L'illustration de l'accueil
+   (images/hero.webp, une équipe en pixel art isométrique) peut être remplacée dans Apparence.
+   Clair par défaut. Chargé avant les réglages d'Apparence, qui gardent le dernier mot.
+   ============================================================ */
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../fonts/press-start-2p.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../fonts/pixelify-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --px-ink: #22243a;
+  --px-shadow: #c7cbf7;
+  --ink: #22243a;
+  --ink-2: #45486a;
+  --paper: #ffffff;
+  --paper-2: #eef0ff;
+  --paper-3: #dfe2ff;
+  --line: #22243a;
+  --line-strong: #22243a;
+  --accent: #5b55e8;
+  --accent-strong: #4a44d0;
+  --accent-link: #4b46d6;
+  --accent-soft: #e6e5ff;
+  --on-accent: #ffffff;
+  --valid: #15704a;
+  --valid-soft: #d9f6e9;
+  --petal-1: #ff8fb0;
+  --petal-2: #ffd66b;
+  --petal-3: #7ee0b8;
+  --petal-4: #8fd0ff;
+  --petal-5: #c7a8ff;
+  --color-primary-light: #cfcdfc;
+  --color-text-muted: #5d6085;
+  --font-family: "Pixelify Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Press Start 2P", ui-monospace, monospace;
+  --radius-sm: 0;
+  --radius: 0;
+  --radius-lg: 0;
+  --px-bord: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink);
+}
+
+[data-theme="dark"] {
+  --px-ink: #0c0d1a;
+  --px-shadow: #3a3d78;
+  --ink: #eef0ff;
+  --ink-2: #c7cbf7;
+  --paper: #22243a;
+  --paper-2: #181a2c;
+  --paper-3: #2d3050;
+  --line: #0c0d1a;
+  --line-strong: #8b86ff;
+  --accent: #8b86ff;
+  --accent-strong: #a6a2ff;
+  --accent-link: #a6a2ff;
+  --accent-soft: #2f2d63;
+  --on-accent: #12132a;
+  --valid: #7ee0b8;
+  --valid-soft: #173a2e;
+  --color-primary-light: #3f3c8a;
+  --color-text-muted: #a9acd6;
+}
+
+body {
+  font-size: 18px;
+}
+
+::selection {
+  background: var(--petal-2);
+  color: var(--px-ink);
+}
+
+:focus-visible {
+  outline: 4px dashed var(--accent);
+  outline-offset: 4px;
+}
+
+h1,
+h2,
+h3,
+.section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+h1,
+.page-home .home-hero h1,
+.home-hero h1 {
+  font-size: clamp(20px, 2.4vw, 30px);
+}
+
+h2,
+.section-head h2 {
+  font-size: clamp(15px, 1.6vw, 19px);
+}
+
+h3 {
+  font-size: 14px;
+}
+
+/* ---------- En-tête ---------- */
+#top1.site-header {
+  background: var(--px-ink);
+  border-bottom: 0;
+  color: #fff;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: #fff;
+}
+
+.brand-name b {
+  color: var(--petal-3);
+}
+
+#menutop2 li a {
+  font-size: 18px;
+  color: #c7cbf7;
+  border-radius: 0;
+}
+
+#menutop2 li a:hover,
+#menutop2 li a[aria-current="page"] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#top1.site-header .theme-toggle-btn,
+#top1.site-header .header-tools a {
+  color: #fff;
+}
+
+/* ---------- Boutons pixelisés ---------- */
+.btn {
+  border: 0;
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: 11px;
+  line-height: 1.5;
+  min-height: 44px;
+  padding: 12px 18px;
+  transition: transform 0.1s steps(2);
+}
+
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--px-bord), inset -4px -4px 0 0 #3a35b8, inset 4px 4px 0 0 #8b86ff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+.btn-primary:active,
+.btn-ghost:active {
+  transform: translate(2px, 2px);
+}
+
+.btn-ghost,
+.btn-ghost:link,
+.btn-ghost:visited {
+  background: var(--petal-3);
+  color: var(--px-ink);
+  box-shadow: var(--px-bord), inset -4px -4px 0 0 #3fb88a, inset 4px 4px 0 0 #b8f5dc;
+}
+
+.btn-ghost:hover {
+  background: #93ebc7;
+  color: var(--px-ink);
+}
+
+/* ---------- Accueil ---------- */
+.page-home .home-hero,
+.home-hero {
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: var(--px-bord), 8px 8px 0 4px var(--px-shadow);
+}
+
+@media (max-width: 1024px) {
+  .page-home .home-hero {
+    background: var(--paper);
+  }
+}
+
+.home-hero-grid::after {
+  content: "";
+  display: block;
+  min-height: 220px;
+  background: url("../images/hero.webp") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+/* L'échelle des liens garde sa place quand l'annuairiste l'affiche ; l'illustration passe alors dessous */
+.home-hero-grid:has(.ladder)::after,
+.home-hero-grid:has(.home-hero-art)::after {
+  display: none;
+}
+
+.home-hero-facts li svg {
+  color: var(--valid);
+}
+
+.ladder {
+  border-radius: 0;
+  background: var(--paper-2);
+  box-shadow: var(--px-bord);
+}
+
+.ladder-bar {
+  border-radius: 0;
+  background: var(--petal-3);
+}
+
+.search-bar {
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: var(--px-bord), 8px 8px 0 4px var(--px-shadow);
+}
+
+.search-field-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+}
+
+/* ---------- Catégories et fiches ---------- */
+.cat-block,
+.latest-card {
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: var(--px-bord), 8px 8px 0 4px var(--px-shadow);
+  transition: transform 0.12s steps(2);
+}
+
+.cat-block {
+  padding: 16px;
+  margin-bottom: 30px;
+}
+
+.cat-block:hover,
+.latest-card:hover {
+  transform: translate(-2px, -4px);
+}
+
+.cat-block-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.cat-block-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.latest-cat {
+  font-family: var(--font-display);
+  font-size: 9px;
+  padding: 5px 7px;
+  background: var(--petal-2);
+  color: var(--px-ink);
+}
+
+.latest-title,
+.site-row-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.site-row-thumb img,
+.latest-thumb img {
+  image-rendering: auto;
+  border-radius: 0;
+}
+
+/* ---------- Pied de page ---------- */
+#bottom {
+  background: var(--px-ink);
+  color: #c7cbf7;
+}
+
+#bottom a {
+  color: #c7cbf7;
+}
+
+#bottom a:hover {
+  color: var(--petal-3);
+}
+
+.footer-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: #fff;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="search"],
+input[type="password"],
+input[type="tel"],
+textarea,
+select {
+  border-radius: 0;
+  border: 0;
+  box-shadow: var(--px-bord);
+  background: var(--paper);
+  font-size: 18px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  box-shadow: var(--px-bord), 0 0 0 8px var(--accent-soft);
+}
+
+.france-map {
+  --map-fill: #8b86ff;
+  --map-fill-strong: #4a44d0;
+  --map-line: var(--px-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .cat-block,
+  .latest-card {
+    transition: none;
+  }
+  .cat-block:hover,
+  .latest-card:hover {
+    transform: none;
+  }
+}
+
+/* Échelle des liens : la première marche reste visible sur le fond de l'encart */
+.ladder-step:nth-child(1) .ladder-bar {
+  background: var(--line-strong);
+}
+
+/* Avec l'échelle des liens à droite, l'illustration se place sous le texte du bandeau (grand écran) */
+@media (min-width: 1025px) {
+  .home-hero-grid:has(.ladder) .home-hero-text::after {
+    content: "";
+    display: block;
+    height: 180px;
+    margin-top: 22px;
+    background: url("../images/hero.webp") left center / contain no-repeat;
+    image-rendering: pixelated;
+  }
+}
+
+/* Bouton du menu (téléphone) : l'en-tête reste sombre dans les deux modes */
+#top1.site-header .hamburger-btn {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+#top1.site-header .hamburger-bar {
+  background: #ffffff;
+}
+
+/* ---------- Pied de page : couleurs de chaque texte, pour garder le contraste dans les deux modes ----------
+   (les règles du thème parent visent #bottom a:link et a:visited, plus précises que #bottom a) */
+#bottom,
+#bottom .footer-pitch,
+#bottom .footer-copy {
+  color: #c7cbf7;
+}
+
+#bottom a,
+#bottom a:link,
+#bottom a:visited {
+  color: #c7cbf7;
+}
+
+#bottom a:hover,
+#bottom a:focus-visible {
+  color: var(--petal-3);
+}
+
+#bottom .footer-brand .brand-name,
+#bottom .footer-title {
+  color: #ffffff;
+}
+
+#bottom .footer-grid {
+  border-bottom-color: #3a3d5c;
+}

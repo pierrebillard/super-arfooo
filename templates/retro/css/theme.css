@@ -1,0 +1,368 @@
+/* ============================================================
+   Thème « Rétro 2000 » (enfant du thème arfooo)
+   Un annuaire comme un bureau d'ordinateur des années 2000 : fond bleu-vert, chaque bloc dans une fenêtre
+   grise en relief avec sa barre de titre bleue, boutons biseautés qui s'enfoncent au clic, polices du système
+   (Tahoma, Verdana). Aucune police ni image à charger. Clair par défaut.
+   Chargé avant les réglages d'Apparence, qui gardent le dernier mot.
+   ============================================================ */
+
+:root {
+  --r-face: #c0c0c0;
+  --r-hi: #ffffff;
+  --r-hi2: #dfdfdf;
+  --r-lo: #808080;
+  --r-dark: #404040;
+  --r-title: linear-gradient(90deg, #000080, #1084d0);
+  --r-desk: #008080;
+  --ink: #000000;
+  --ink-2: #222222;
+  --paper: #ffffff;
+  --paper-2: #dcdcdc;
+  --paper-3: #c0c0c0;
+  --line: #808080;
+  --line-strong: #404040;
+  --accent: #000080;
+  --accent-strong: #0000a8;
+  --accent-link: #0000ee;
+  --accent-soft: #dfe7ff;
+  --on-accent: #ffffff;
+  --valid: #004a00;
+  --valid-soft: #e1f5e1;
+  --color-primary-light: #b8c8ff;
+  --color-text-muted: #444444;
+  --font-family: Tahoma, Verdana, "MS Sans Serif", Geneva, "Segoe UI", sans-serif;
+  --font-display: Verdana, Tahoma, Geneva, sans-serif;
+  --radius-sm: 0;
+  --radius: 0;
+  --radius-lg: 0;
+  --r-relief: inset -1px -1px 0 var(--r-lo), inset 1px 1px 0 var(--r-hi2);
+  --r-creux: inset 1px 1px 0 var(--r-dark);
+}
+
+[data-theme="dark"] {
+  --r-face: #3a3a46;
+  --r-hi: #6a6a7a;
+  --r-hi2: #4f4f5c;
+  --r-lo: #1e1e26;
+  --r-dark: #0c0c12;
+  --r-title: linear-gradient(90deg, #2a2a7a, #3d6fb8);
+  --r-desk: #0b3b44;
+  --ink: #ececf2;
+  --ink-2: #c9c9d6;
+  --paper: #23232c;
+  --paper-2: #2b2b35;
+  --paper-3: #3a3a46;
+  --line: #1e1e26;
+  --line-strong: #6a6a7a;
+  --accent: #6c8cff;
+  --accent-strong: #8ea6ff;
+  --accent-link: #9fb4ff;
+  --accent-soft: #23295a;
+  --on-accent: #0c0c12;
+  --color-text-muted: #b0b0c0;
+  --valid: #8fe39a;
+  --valid-soft: #1c3a22;
+}
+
+body {
+  background: var(--r-desk);
+  font-size: 14px;
+}
+
+:focus-visible {
+  outline: 1px dotted var(--ink);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+.section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* ---------- En-tête : une barre de fenêtre ---------- */
+#top1.site-header {
+  background: var(--r-face);
+  border-bottom: 2px solid var(--r-dark);
+  box-shadow: inset 0 -1px 0 var(--r-lo), inset 0 1px 0 var(--r-hi);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+#menutop2 li a {
+  color: var(--ink);
+  border-radius: 0;
+  border: 1px solid transparent;
+}
+
+#menutop2 li a:hover,
+#menutop2 li a[aria-current="page"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Boutons biseautés ---------- */
+.btn,
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited,
+.btn-ghost,
+.btn-ghost:link,
+.btn-ghost:visited {
+  min-height: 34px;
+  padding: 6px 18px;
+  border-radius: 0;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--r-face);
+  border: 2px solid;
+  border-color: var(--r-hi) var(--r-dark) var(--r-dark) var(--r-hi);
+  box-shadow: var(--r-relief);
+  transition: none;
+}
+
+.btn:hover,
+.btn-primary:hover,
+.btn-ghost:hover {
+  color: var(--ink);
+  background: var(--r-face);
+  transform: none;
+}
+
+.btn:active {
+  border-color: var(--r-dark) var(--r-hi) var(--r-hi) var(--r-dark);
+  box-shadow: var(--r-creux);
+}
+
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited {
+  outline: 1px solid var(--ink);
+  outline-offset: -5px;
+}
+
+/* ---------- Les fenêtres ---------- */
+.page-home .home-hero,
+.home-hero,
+.ladder,
+.search-bar,
+.cat-block,
+.latest-card,
+.menuright,
+.menuleft,
+.site-row {
+  position: relative;
+  background: var(--r-face);
+  border: 2px solid;
+  border-color: var(--r-hi) var(--r-dark) var(--r-dark) var(--r-hi);
+  border-radius: 0;
+  box-shadow: var(--r-relief);
+  color: var(--ink);
+}
+
+/* Barre de titre bleue en haut de chaque fenêtre */
+.page-home .home-hero,
+.home-hero,
+.cat-block,
+.latest-card,
+.ladder {
+  padding-top: 26px;
+}
+
+.page-home .home-hero::before,
+.home-hero::before,
+.cat-block::before,
+.latest-card::before,
+.ladder::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  height: 18px;
+  background: var(--r-title);
+}
+
+.page-home .home-hero::after,
+.home-hero::after,
+.cat-block::after,
+.latest-card::after {
+  content: "× ";
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 16px;
+  height: 14px;
+  line-height: 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #000;
+  background: #c0c0c0;
+  border: 1px solid;
+  border-color: #fff #404040 #404040 #fff;
+}
+
+@media (max-width: 1024px) {
+  .page-home .home-hero {
+    background: var(--r-face);
+  }
+}
+
+.home-hero h1,
+.page-home .home-hero h1 {
+  color: var(--accent);
+  font-size: clamp(22px, 2.6vw, 30px);
+}
+
+[data-theme="dark"] .home-hero h1 {
+  color: var(--accent-link);
+}
+
+.home-hero-facts li svg {
+  color: var(--valid);
+}
+
+.ladder-bar {
+  border-radius: 0;
+  background: var(--r-title);
+}
+
+.search-bar input {
+  background: #fff;
+  box-shadow: inset 1px 1px 0 #404040;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+}
+
+.section-head h2 {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--r-face);
+  border: 2px solid;
+  border-color: var(--r-hi) var(--r-dark) var(--r-dark) var(--r-hi);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.cat-block {
+  padding: 30px 14px 14px;
+  margin-bottom: 18px;
+}
+
+.cat-block-title a,
+.latest-title a,
+.site-row-title a {
+  color: var(--accent-link);
+}
+
+.cat-block-title a::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 17px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M1 6h14l4 4h20v23H1z' fill='%23f3d36b' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M1 12h38' stroke='%23b8961f' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.latest-card:hover,
+.cat-block:hover {
+  transform: none;
+  box-shadow: var(--r-relief);
+}
+
+.latest-cat {
+  color: #800000;
+  font-weight: 700;
+}
+
+.site-row {
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+/* ---------- Pied de page : la barre des tâches ---------- */
+#bottom {
+  background: var(--r-face);
+  color: var(--ink);
+  border-top: 2px solid var(--r-hi);
+  box-shadow: inset 0 1px 0 var(--r-hi2);
+}
+
+#bottom a {
+  color: var(--accent-link);
+}
+
+.footer-title {
+  color: var(--ink);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="search"],
+input[type="password"],
+input[type="tel"],
+textarea,
+select {
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  box-shadow: inset 1px 1px 0 #404040;
+}
+
+.france-map {
+  --map-fill: #000080;
+  --map-fill-strong: #1084d0;
+  --map-line: #c0c0c0;
+}
+
+/* Échelle des liens : la première marche reste visible sur le fond de l'encart */
+.ladder-step:nth-child(1) .ladder-bar {
+  background: var(--line-strong);
+}
+
+/* ---------- Pied de page : couleurs de chaque texte, pour garder le contraste dans les deux modes ----------
+   (les règles du thème parent visent #bottom a:link et a:visited, plus précises que #bottom a) */
+#bottom,
+#bottom .footer-pitch,
+#bottom .footer-copy {
+  color: var(--ink);
+}
+
+#bottom a,
+#bottom a:link,
+#bottom a:visited {
+  color: var(--accent-link);
+}
+
+#bottom a:hover,
+#bottom a:focus-visible {
+  color: var(--accent);
+}
+
+#bottom .footer-brand .brand-name,
+#bottom .footer-title {
+  color: var(--ink);
+}
+
+#bottom .footer-grid {
+  border-bottom-color: var(--r-lo);
+}
+
+[data-theme="dark"] .latest-cat {
+  color: #ffb0b0;
+}

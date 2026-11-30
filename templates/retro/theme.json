@@ -1,0 +1,9 @@
+{
+  "name": "Rétro 2000",
+  "version": "1.0.0",
+  "author": "Super Webmaster",
+  "parent": "arfooo",
+  "description": "Thème rétro des années 2000 : bureau bleu-vert, fenêtres grises en relief et barres de titre bleues.",
+  "accent": "#000080",
+  "accentDark": "#6c8cff"
+}

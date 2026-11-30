@@ -109,6 +109,8 @@ class FrontController extends Controller
         }
         $url = (string) strtok($url, '?');
 
+        $this->redirectToCanonicalHost();
+
         // L'accueil n'a qu'une adresse : /index.php et /index.html y renvoient pour de bon
         if ($url == "/index.php" || $url == "/index.html") {
             $this->redirect(Config::get("siteRootUrl"), 301);
@@ -116,6 +118,36 @@ class FrontController extends Controller
         $this->redirectLegacyAddress($url);
         $url = preg_replace("#^/index\.php#", "", $url);
         return $this->router->getControllerActionUrl($url);
+    }
+
+    /**
+     * Une seule adresse pour tout l'annuaire, celle de l'installation (siteRootUrl) : la version avec ou sans
+     * « www », et la version en http quand l'annuaire est en https, renvoient pour de bon (301) vers la même page
+     * à la bonne adresse. Sans cela, Google voit plusieurs copies du site et la force des liens reçus se partage.
+     * Seules les variantes www / sans www du même nom sont renvoyées : un autre nom pointé vers l'hébergement
+     * (adresse technique, essai) n'est pas touché. Pages lues seulement (GET, HEAD), jamais un formulaire envoyé.
+     */
+    private function redirectToCanonicalHost()
+    {
+        if (PHP_SAPI === 'cli' || !in_array(isset($_SERVER["REQUEST_METHOD"]) ? $_SERVER["REQUEST_METHOD"] : "GET", array("GET", "HEAD"), true)) {
+            return;
+        }
+        $root = parse_url((string) Config::get("siteRootUrl"));
+        if (empty($root['host']) || empty($_SERVER['HTTP_HOST'])) {
+            return;
+        }
+        $wanted = strtolower($root['host']);
+        $asked = strtolower((string) preg_replace('/:\d+$/', '', (string) $_SERVER['HTTP_HOST']));
+        $bare = function ($host) { return preg_replace('/^www\./', '', $host); };
+        $otherHost = $asked !== $wanted && $bare($asked) === $bare($wanted);
+        $wantsHttps = isset($root['scheme']) && strtolower($root['scheme']) === 'https';
+        $toHttps = $wantsHttps && !Response::isHttps() && $asked === $wanted;
+        if (!$otherHost && !$toHttps) {
+            return;
+        }
+        $port = isset($root['port']) ? ':' . (int) $root['port'] : '';
+        $path = '/' . ltrim((string) $_SERVER['REQUEST_URI'], '/');
+        $this->redirect(($wantsHttps ? 'https' : 'http') . '://' . $wanted . $port . $path, 301);
     }
 
     /**

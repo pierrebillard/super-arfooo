@@ -1,0 +1,448 @@
+/* ============================================================
+   Thème « Mystique » (enfant du thème arfooo)
+   Un annuaire au style des décors de jeu peints : nuit indigo, or, boutons dorés en relief, cadres à double
+   liseré et losanges d'or, titres en Cinzel, texte en Nunito. L'illustration de l'accueil (images/hero.webp,
+   une ruelle mystique peinte) peut être remplacée par l'annuairiste dans Apparence.
+   Sombre par défaut (theme.json : "mode"). Chargé avant les réglages d'Apparence, qui gardent le dernier mot.
+   ============================================================ */
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("../fonts/cinzel.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --gold: #e9b85a;
+  --gold-hi: #ffeab0;
+  --gold-lo: #cf8f31;
+  --bronze: #7a4f17;
+  --ink: #2a2440;
+  --ink-2: #4d4566;
+  --paper: #fffaf0;
+  --paper-2: #f7efe1;
+  --paper-3: #efe4cf;
+  --line: #e6d6b8;
+  --line-strong: #c9a24a;
+  --accent: #5b4fa3;
+  --accent-strong: #463b88;
+  --accent-link: #4b3f99;
+  --accent-soft: #ebe5fb;
+  --on-accent: #fffaf0;
+  --color-primary-light: #d9d1f7;
+  --color-text-muted: #6a6280;
+  --font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --radius-sm: 10px;
+  --radius: 12px;
+  --radius-lg: 16px;
+}
+
+[data-theme="dark"] {
+  --ink: #f4ecdc;
+  --ink-2: #d6cdee;
+  --paper: #25204f;
+  --paper-2: #1b1836;
+  --paper-3: #2c2660;
+  --line: #3a3270;
+  --line-strong: #c9a24a;
+  --accent: #f3c463;
+  --accent-strong: #ffd98a;
+  --accent-link: #f3c96e;
+  --accent-soft: #33295a;
+  --on-accent: #2a1f4a;
+  --valid: #8fe0b0;
+  --valid-soft: #1c3a33;
+  --color-primary-light: #4a3c6e;
+  --color-text-muted: #c7bde8;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 14px 30px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] body {
+  background: radial-gradient(1200px 600px at 50% 0%, #2c2660 0%, #1b1836 60%);
+  background-attachment: fixed;
+  background-color: #1b1836;
+}
+
+::selection {
+  background: var(--color-primary-light);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+h1,
+h2,
+h3,
+.section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-wrap: balance;
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] .section-head h2 {
+  color: #ffe2a0;
+  text-shadow: 0 2px 0 #4f3310;
+}
+
+/* ---------- En-tête : bois sombre et liseré d'or ---------- */
+#top1.site-header {
+  background: linear-gradient(180deg, #2b2556 0%, #1d1a3c 100%);
+  border-bottom: 2px solid var(--line-strong);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  color: #f4ecdc;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+  color: #ffe2a0;
+}
+
+#menutop2 li a {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: #efe6ff;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+#menutop2 li a:hover,
+#menutop2 li a[aria-current="page"] {
+  color: #ffe2a0;
+  border-color: rgba(233, 184, 90, 0.55);
+  background: rgba(233, 184, 90, 0.08);
+}
+
+#top1.site-header .theme-toggle-btn,
+#top1.site-header .header-tools a {
+  color: #efe6ff;
+}
+
+/* ---------- Boutons : l'or en relief ---------- */
+.btn {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+}
+
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited {
+  color: #2a1f4a;
+  background: linear-gradient(180deg, var(--gold-hi) 0%, #f3c463 42%, var(--gold-lo) 100%);
+  border: 2px solid var(--bronze);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), inset 0 -3px 0 rgba(120, 70, 10, 0.45), 0 4px 0 #4f3310, 0 10px 22px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.8);
+}
+
+.btn-primary:hover {
+  color: #2a1f4a;
+  filter: brightness(1.06);
+  background: linear-gradient(180deg, var(--gold-hi) 0%, #f3c463 42%, var(--gold-lo) 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), inset 0 -3px 0 rgba(120, 70, 10, 0.45), 0 4px 0 #4f3310, 0 0 22px rgba(246, 198, 107, 0.55);
+}
+
+.btn-primary:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #4f3310;
+}
+
+.btn-ghost,
+.btn-ghost:link,
+.btn-ghost:visited {
+  color: #fbf3e4;
+  background: linear-gradient(180deg, #9b8cf0 0%, #6a5bc4 55%, #4b3f99 100%);
+  border: 2px solid #d9b05a;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #2b2263;
+}
+
+.btn-ghost:hover {
+  color: #fff;
+  filter: brightness(1.08);
+}
+
+/* ---------- Accueil : la ruelle peinte ---------- */
+.page-home .home-hero,
+.home-hero {
+  position: relative;
+  border: 2px solid var(--line-strong);
+  background:
+    linear-gradient(90deg, rgba(27, 24, 54, 0.82) 0%, rgba(27, 24, 54, 0.55) 45%, rgba(27, 24, 54, 0.15) 100%),
+    linear-gradient(180deg, rgba(27, 24, 54, 0.35) 0%, rgba(27, 24, 54, 0) 45%, rgba(27, 24, 54, 0.6) 100%),
+    url("../images/hero.webp") center 60% / cover no-repeat,
+    #2b2a5c;
+  color: #fff6df;
+}
+
+.page-home .home-hero {
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 4px var(--paper-2), 0 0 0 5px rgba(201, 162, 74, 0.45), var(--shadow-md);
+}
+
+@media (max-width: 1024px) {
+  .page-home .home-hero {
+    background:
+      linear-gradient(180deg, rgba(27, 24, 54, 0.6), rgba(27, 24, 54, 0.8)),
+      url("../images/hero.webp") center / cover no-repeat,
+      #2b2a5c;
+  }
+}
+
+.home-hero h1,
+.page-home .home-hero h1 {
+  color: #fff6df;
+  text-shadow: 0 2px 0 #4f3310, 0 0 24px rgba(246, 198, 107, 0.45), 0 8px 24px rgba(20, 16, 44, 0.8);
+}
+
+.home-hero-lead,
+.home-hero-facts li {
+  color: #efe6ff;
+  text-shadow: 0 2px 8px rgba(20, 16, 44, 0.9);
+}
+
+.home-hero-facts li svg {
+  color: var(--gold);
+}
+
+.ladder {
+  background: linear-gradient(180deg, rgba(51, 44, 102, 0.92), rgba(37, 32, 79, 0.92));
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: #f4ecdc;
+}
+
+.ladder-title {
+  font-family: var(--font-display);
+  color: #ffe2a0;
+}
+
+.ladder-bar {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo));
+}
+
+.search-bar {
+  background: linear-gradient(180deg, #2f2960, #221d48);
+  border: 2px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px var(--paper-2), 0 0 0 5px rgba(201, 162, 74, 0.45), var(--shadow-md);
+  color: #fbf3e4;
+}
+
+.search-bar input {
+  color: #fbf3e4;
+}
+
+.search-field-label {
+  color: var(--gold);
+}
+
+/* ---------- Cadres ornés ---------- */
+.cat-block,
+.latest-card {
+  position: relative;
+  background: linear-gradient(180deg, var(--paper-3), var(--paper));
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 4px var(--paper-2), 0 0 0 5px rgba(201, 162, 74, 0.4), var(--shadow-md);
+}
+
+.cat-block {
+  padding: 18px;
+}
+
+.cat-block::before,
+.cat-block::after,
+.latest-card::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo));
+  border: 2px solid #6d4613;
+  transform: rotate(45deg);
+  z-index: 1;
+}
+
+.cat-block::before,
+.latest-card::before {
+  left: 18px;
+}
+
+.cat-block::after {
+  right: 18px;
+}
+
+.cat-block:hover,
+.latest-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 4px var(--paper-2), 0 0 0 5px rgba(246, 198, 107, 0.9), 0 0 24px rgba(246, 198, 107, 0.3), var(--shadow-md);
+}
+
+.cat-block-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.cat-block-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+[data-theme="dark"] .cat-block-title a {
+  color: #fff6df;
+}
+
+.latest-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid rgba(233, 184, 90, 0.7);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.latest-title,
+.site-row-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* ---------- Pied de page ---------- */
+#bottom {
+  background: #151230;
+  color: #c7bde8;
+  border-top: 2px solid var(--line-strong);
+}
+
+#bottom a {
+  color: #c7bde8;
+}
+
+#bottom a:hover {
+  color: #ffe2a0;
+}
+
+.footer-title {
+  font-family: var(--font-display);
+  color: #ffe2a0;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="search"],
+input[type="password"],
+input[type="tel"],
+textarea,
+select {
+  border-radius: 10px;
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(233, 184, 90, 0.35);
+}
+
+.france-map {
+  --map-fill: #6a5bc4;
+  --map-fill-strong: #463b88;
+}
+
+[data-theme="dark"] .france-map {
+  --map-fill: #4b3f99;
+  --map-fill-strong: #f3c463;
+  --map-line: var(--paper-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-block:hover,
+  .latest-card:hover,
+  .btn-primary:active {
+    transform: none;
+  }
+}
+
+/* Échelle des liens : la première marche reste visible sur le fond de l'encart */
+.ladder-step:nth-child(1) .ladder-bar {
+  background: var(--line-strong);
+}
+
+/* Bouton du menu (téléphone) : l'en-tête reste sombre dans les deux modes */
+#top1.site-header .hamburger-btn {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+#top1.site-header .hamburger-bar {
+  background: #ffffff;
+}
+
+/* ---------- Pied de page : couleurs de chaque texte, pour garder le contraste dans les deux modes ----------
+   (les règles du thème parent visent #bottom a:link et a:visited, plus précises que #bottom a) */
+#bottom,
+#bottom .footer-pitch,
+#bottom .footer-copy {
+  color: #c7bde8;
+}
+
+#bottom a,
+#bottom a:link,
+#bottom a:visited {
+  color: #c7bde8;
+}
+
+#bottom a:hover,
+#bottom a:focus-visible {
+  color: #ffe2a0;
+}
+
+#bottom .footer-brand .brand-name,
+#bottom .footer-title {
+  color: #ffe2a0;
+}
+
+#bottom .footer-grid {
+  border-bottom-color: rgba(201, 162, 74, 0.35);
+}
+
+/* Fonds sombres posés aussi en couleur unie, sous les dégradés : le texte clair reste lisible même si le dégradé
+   ne se charge pas, et les outils de contraste lisent le bon fond */
+#top1.site-header {
+  background-color: #241f4a;
+}
+
+.search-bar {
+  background-color: #282256;
+}

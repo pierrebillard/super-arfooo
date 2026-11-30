@@ -1,0 +1,10 @@
+{
+  "name": "Mystique",
+  "version": "1.0.0",
+  "author": "Super Webmaster",
+  "parent": "arfooo",
+  "mode": "dark",
+  "description": "Thème peint aux couleurs de la nuit : indigo, or, boutons en relief et cadres ornés. Pour les annuaires de l'ésotérisme, du fantastique et des légendes.",
+  "accent": "#6a5bc4",
+  "accentDark": "#f3c463"
+}

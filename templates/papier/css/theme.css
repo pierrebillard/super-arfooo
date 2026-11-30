@@ -1,0 +1,387 @@
+/* ============================================================
+   Thème « Papier » (enfant du thème arfooo)
+   Un annuaire qui se lit comme une revue : fond ivoire, titres en Newsreader (à empattements), texte en Inter,
+   une seule couleur d'action, la terre cuite. Peu d'ombres, des filets fins, beaucoup d'air.
+   Chargé après css/style.css du thème parent et avant les réglages d'Apparence, qui gardent le dernier mot.
+   ============================================================ */
+
+/* Polices servies par l'annuaire (licence OFL, voir fonts/LICENCE-*.txt) */
+@font-face {
+  font-family: "Newsreader";
+  src: url("../fonts/newsreader.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #2b2a27;
+  --ink-2: #57534c;
+  --paper: #fffdf8;
+  --paper-2: #f8f5ee;
+  --paper-3: #f1ece1;
+  --line: #e6e0d4;
+  --line-strong: #cfc6b5;
+  --accent: #ab4f2c;
+  --accent-strong: #8f3f20;
+  --accent-link: #a64b2a;
+  --accent-soft: #f6e6dc;
+  --on-accent: #ffffff;
+  --valid: #3f7a4a;
+  --valid-soft: #e3efe1;
+  --color-primary-light: #f0d3c4;
+  --color-text-muted: #7a746a;
+  --font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 2px rgba(70, 55, 30, 0.06);
+  --shadow-md: 0 10px 28px rgba(70, 55, 30, 0.10);
+  --shadow-lg: 0 18px 44px rgba(70, 55, 30, 0.14);
+  --shadow-card: none;
+}
+
+[data-theme="dark"] {
+  --ink: #efe9df;
+  --ink-2: #c9c1b4;
+  --paper: #1f1c18;
+  --paper-2: #191714;
+  --paper-3: #26221d;
+  --line: #36312a;
+  --line-strong: #4f4840;
+  --accent: #e08a66;
+  --accent-strong: #eba283;
+  --accent-link: #eba283;
+  --accent-soft: #3a2a21;
+  --on-accent: #1f1c18;
+  --valid: #8cc597;
+  --valid-soft: #22301f;
+  --color-primary-light: #4a3226;
+  --color-text-muted: #a99f91;
+}
+
+body {
+  background: var(--paper-2);
+}
+
+::selection {
+  background: var(--color-primary-light);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3,
+.section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* ---------- En-tête ---------- */
+#top1.site-header {
+  background: color-mix(in srgb, var(--paper-2) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 24px;
+  letter-spacing: -0.01em;
+}
+
+#menutop2 li a {
+  font-weight: 500;
+  color: var(--ink-2);
+  border-radius: 8px;
+}
+
+#menutop2 li a:hover,
+#menutop2 li a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--paper-3);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  border-radius: var(--radius);
+  font-weight: 550;
+  min-height: 46px;
+}
+
+.btn-primary:hover {
+  transform: none;
+}
+
+.btn-ghost,
+.btn-ghost:link,
+.btn-ghost:visited {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  background: var(--paper-3);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+/* ---------- Accueil ---------- */
+.home-hero {
+  background: var(--paper-2);
+  border-bottom: 0;
+}
+
+.home-hero-grid {
+  padding-top: 88px;
+  padding-bottom: 64px;
+}
+
+.home-hero h1,
+.page-home .home-hero h1 {
+  font-size: clamp(32px, 3.6vw, 46px);
+  line-height: 1.12;
+  font-weight: 400;
+}
+
+/* Le bandeau de l'accueil : une feuille unie, sans les disques de couleur du thème classique */
+.page-home .home-hero {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+@media (max-width: 1024px) {
+  .page-home .home-hero {
+    background: var(--paper);
+  }
+}
+
+/* Carte de France : terre cuite au lieu du bleu */
+.france-map {
+  --map-fill: #b8694a;
+  --map-fill-strong: #8a3f24;
+}
+
+[data-theme="dark"] .france-map {
+  --map-fill: #c98266;
+  --map-fill-strong: #e5a88d;
+}
+
+.home-hero-lead {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.home-hero-facts li svg {
+  color: var(--accent);
+}
+
+.ladder {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.ladder-bar {
+  background: var(--accent);
+}
+
+.search-bar {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.02), 0 8px 24px rgba(70, 55, 30, 0.07);
+}
+
+.search-bar:focus-within {
+  border-color: var(--line-strong);
+  box-shadow: 0 12px 32px rgba(70, 55, 30, 0.12);
+}
+
+.section-head h2 {
+  font-size: 30px;
+}
+
+/* ---------- Catégories : une liste à filets, comme une table des matières ---------- */
+.cat-block {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cat-block-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 20px;
+}
+
+.cat-block-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cat-block-title a:hover {
+  color: var(--accent-link);
+}
+
+.cat-count {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.cat-subs a {
+  color: var(--ink-2);
+}
+
+.cat-subs a:hover {
+  color: var(--accent-link);
+}
+
+/* ---------- Fiches ---------- */
+.latest-card {
+  background: var(--paper);
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.latest-card:hover {
+  transform: none;
+  border-color: var(--line-strong);
+}
+
+.latest-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 21px;
+}
+
+.latest-cat {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-link);
+}
+
+.site-row-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 22px;
+}
+
+.site-row-thumb img {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+/* ---------- Pied de page ---------- */
+#bottom {
+  background: var(--paper-3);
+  color: var(--ink-2);
+  border-top: 1px solid var(--line);
+}
+
+#bottom a {
+  color: var(--ink-2);
+}
+
+#bottom a:hover {
+  color: var(--accent-link);
+}
+
+.footer-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+[data-theme="dark"] #bottom {
+  background: #151310;
+}
+
+/* ---------- Formulaires ---------- */
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="search"],
+input[type="password"],
+input[type="tel"],
+textarea,
+select {
+  border-radius: var(--radius);
+  border-color: var(--line);
+  background: var(--paper);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .latest-card,
+  .btn {
+    transition: none;
+  }
+}
+
+/* Échelle des liens : la première marche reste visible sur le fond de l'encart */
+.ladder-step:nth-child(1) .ladder-bar {
+  background: var(--line-strong);
+}
+
+/* ---------- Pied de page : couleurs de chaque texte, pour garder le contraste dans les deux modes ----------
+   (les règles du thème parent visent #bottom a:link et a:visited, plus précises que #bottom a) */
+#bottom,
+#bottom .footer-pitch,
+#bottom .footer-copy {
+  color: var(--ink-2);
+}
+
+#bottom a,
+#bottom a:link,
+#bottom a:visited {
+  color: var(--accent-link);
+}
+
+#bottom a:hover,
+#bottom a:focus-visible {
+  color: var(--accent-link);
+}
+
+#bottom .footer-brand .brand-name,
+#bottom .footer-title {
+  color: var(--ink);
+}
+
+#bottom .footer-grid {
+  border-bottom-color: var(--line);
+}

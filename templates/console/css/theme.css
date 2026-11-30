@@ -1,0 +1,392 @@
+/* ============================================================
+   Thème « Console » (enfant du thème arfooo)
+   Un annuaire au ton de terminal : fond noir, titres en JetBrains Mono, texte en DM Sans, une action orange
+   en dégradé ambre, des catégories qui se lisent comme des dossiers. Sombre par défaut (theme.json : "mode"),
+   le visiteur peut passer en clair. Chargé avant les réglages d'Apparence, qui gardent le dernier mot.
+   ============================================================ */
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("../fonts/dm-sans.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #1b1917;
+  --ink-2: #4f4a45;
+  --paper: #ffffff;
+  --paper-2: #f6f5f3;
+  --paper-3: #eeece9;
+  --line: #e2dfdb;
+  --line-strong: #bdb7b0;
+  --accent: #c2541a;
+  --accent-strong: #a8450f;
+  --accent-link: #b04a12;
+  --accent-soft: #fbeadf;
+  --on-accent: #ffffff;
+  --valid: #1f7a3a;
+  --valid-soft: #dff2e4;
+  --color-primary-light: #f6d2bd;
+  --color-text-muted: #6d6761;
+  --font-family: "DM Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-display: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-card: none;
+}
+
+[data-theme="dark"] {
+  --ink: #f2efec;
+  --ink-2: #b9b3ad;
+  --paper: #121110;
+  --paper-2: #0b0b0b;
+  --paper-3: #181715;
+  --line: #262321;
+  --line-strong: #3d3936;
+  --accent: #ff8a3d;
+  --accent-strong: #ffa45f;
+  --accent-link: #ff9a4a;
+  --accent-soft: #2a1c12;
+  --on-accent: #1a0f05;
+  --valid: #7ee08a;
+  --valid-soft: #13261a;
+  --color-primary-light: #4a2c16;
+  --color-text-muted: #8f8983;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.6);
+}
+
+::selection {
+  background: var(--color-primary-light);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3,
+.section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* ---------- En-tête ---------- */
+#top1.site-header {
+  background: color-mix(in srgb, var(--paper-2) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+}
+
+.brand-name::before {
+  content: "~/";
+  color: var(--accent-link);
+}
+
+.brand-name::after {
+  content: "_";
+  color: var(--accent-link);
+}
+
+#menutop2 li a {
+  font-size: 15px;
+  color: var(--ink-2);
+  border-radius: 6px;
+}
+
+#menutop2 li a:hover,
+#menutop2 li a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--paper-3);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  border-radius: var(--radius);
+  font-weight: 700;
+}
+
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited {
+  background: linear-gradient(90deg, var(--accent), #ffa41b);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(90deg, var(--accent-strong), #ffb646);
+  color: var(--on-accent);
+}
+
+.btn-ghost,
+.btn-ghost:link,
+.btn-ghost:visited {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  background: var(--paper);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+/* ---------- Accueil ---------- */
+.page-home .home-hero,
+.home-hero {
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.page-home .home-hero {
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 1024px) {
+  .page-home .home-hero {
+    background: var(--paper);
+  }
+}
+
+.page-home .home-hero h1,
+.home-hero h1 {
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.2;
+}
+
+.home-hero h1::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 6px;
+  vertical-align: -0.12em;
+  background: var(--accent-link);
+  animation: console-curseur 1s steps(1) infinite;
+}
+
+@keyframes console-curseur {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.home-hero-lead {
+  color: var(--ink-2);
+}
+
+.home-hero-facts li svg {
+  color: var(--valid);
+}
+
+.ladder {
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.ladder-bar {
+  background: linear-gradient(180deg, #ffa41b, var(--accent));
+}
+
+.ladder-num {
+  font-family: var(--font-mono);
+}
+
+.search-bar {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.search-bar:focus-within {
+  border-color: var(--accent);
+}
+
+.search-field-label {
+  font-family: var(--font-mono);
+  text-transform: lowercase;
+}
+
+.section-head h2 {
+  font-size: 24px;
+  color: var(--accent-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-link) 45%, transparent);
+  text-underline-offset: 6px;
+}
+
+/* ---------- Catégories : des dossiers ---------- */
+.cat-block-title {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.cat-block-title a::before {
+  content: "/";
+  color: var(--accent-link);
+}
+
+.cat-block-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cat-block-title a:hover {
+  color: var(--accent-link);
+}
+
+.cat-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Fiches ---------- */
+.latest-card {
+  background: var(--paper);
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.latest-card:hover {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+.latest-cat {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-link);
+}
+
+.latest-cat::before {
+  content: "/";
+}
+
+.latest-title,
+.site-row-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.site-row-domain {
+  font-family: var(--font-mono);
+}
+
+/* ---------- Pied de page ---------- */
+#bottom {
+  background: var(--paper-2);
+  color: var(--ink-2);
+  border-top: 1px solid var(--line);
+}
+
+#bottom a {
+  color: var(--ink-2);
+}
+
+#bottom a:hover {
+  color: var(--accent-link);
+}
+
+.footer-title {
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+/* ---------- Formulaires ---------- */
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="search"],
+input[type="password"],
+input[type="tel"],
+textarea,
+select {
+  border-radius: var(--radius);
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.france-map {
+  --map-fill: #c2541a;
+  --map-fill-strong: #8f3a0b;
+}
+
+[data-theme="dark"] .france-map {
+  --map-fill: #8a4a22;
+  --map-fill-strong: #ff9a4a;
+  --map-line: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero h1::after {
+    animation: none;
+  }
+}
+
+/* Échelle des liens : la première marche reste visible sur le fond de l'encart */
+.ladder-step:nth-child(1) .ladder-bar {
+  background: var(--line-strong);
+}
+
+/* ---------- Pied de page : couleurs de chaque texte, pour garder le contraste dans les deux modes ----------
+   (les règles du thème parent visent #bottom a:link et a:visited, plus précises que #bottom a) */
+#bottom,
+#bottom .footer-pitch,
+#bottom .footer-copy {
+  color: var(--ink-2);
+}
+
+#bottom a,
+#bottom a:link,
+#bottom a:visited {
+  color: var(--accent-link);
+}
+
+#bottom a:hover,
+#bottom a:focus-visible {
+  color: var(--accent-link);
+}
+
+#bottom .footer-brand .brand-name,
+#bottom .footer-title {
+  color: var(--ink);
+}
+
+#bottom .footer-grid {
+  border-bottom-color: var(--line);
+}

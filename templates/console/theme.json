@@ -1,0 +1,10 @@
+{
+  "name": "Console",
+  "version": "1.0.0",
+  "author": "Super Webmaster",
+  "parent": "arfooo",
+  "mode": "dark",
+  "description": "Thème de développeur : fond noir, titres en police de code, touches orange et ambre. Sombre par défaut, le mode clair reste disponible.",
+  "accent": "#d9661f",
+  "accentDark": "#ff9a4a"
+}

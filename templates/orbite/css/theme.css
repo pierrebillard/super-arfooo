@@ -1,0 +1,357 @@
+/* ============================================================
+   Thème « Orbite » (enfant du thème arfooo)
+   Un annuaire dans l'espace : fond presque noir et chaud, ciel étoilé, lueur d'une planète orange en haut de
+   l'accueil, boutons en pilule qui brillent, étiquettes en Geist Mono. Titres en Instrument Sans.
+   Sombre par défaut (theme.json : "mode"). Chargé avant les réglages d'Apparence, qui gardent le dernier mot.
+   ============================================================ */
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #1b1410;
+  --ink-2: #57483d;
+  --paper: #ffffff;
+  --paper-2: #fbf6f1;
+  --paper-3: #f4ece3;
+  --line: #ebe0d4;
+  --line-strong: #cdbba8;
+  --accent: #d9701c;
+  --accent-strong: #bb5d10;
+  --accent-link: #974708;
+  --accent-soft: #fdeedf;
+  --on-accent: #1a0d02;
+  --color-primary-light: #f8d4b1;
+  --color-text-muted: #7b6b5e;
+  --font-family: "Instrument Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-display: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Consolas, monospace;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 20px;
+}
+
+[data-theme="dark"] {
+  --ink: #f6efe7;
+  --ink-2: #cfc3b6;
+  --paper: #140d08;
+  --paper-2: #080502;
+  --paper-3: #1c140e;
+  --line: #2a1f17;
+  --line-strong: #4a3a2d;
+  --accent: #ff9a3d;
+  --accent-strong: #ffb15c;
+  --accent-link: #ffb15c;
+  --accent-soft: #2a1a0c;
+  --on-accent: #1a0d02;
+  --valid: #6fdc97;
+  --valid-soft: #10261a;
+  --color-primary-light: #4f2e12;
+  --color-text-muted: #a8998b;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Le ciel : quelques étoiles fixes derrière toute la page, la nuit */
+[data-theme="dark"] body {
+  background:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 32% 62%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 72% 28%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 86% 70%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 55% 12%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.2px 1.2px at 92% 10%, rgba(255, 255, 255, 0.7), transparent),
+    var(--paper-2);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: var(--color-primary-light);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-link);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+h1,
+h2,
+h3,
+.section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ---------- En-tête ---------- */
+#top1.site-header {
+  background: color-mix(in srgb, var(--paper-2) 75%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom-color: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 20px;
+}
+
+#menutop2 li a {
+  font-weight: 600;
+  color: var(--ink-2);
+  border-radius: 999px;
+}
+
+#menutop2 li a:hover,
+#menutop2 li a[aria-current="page"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* ---------- Boutons en pilule ---------- */
+.btn {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited {
+  background: linear-gradient(180deg, #ffc073, #f08a24);
+  color: #1a0d02;
+  box-shadow: 0 0 0 1px rgba(255, 190, 120, 0.5), 0 8px 26px rgba(240, 138, 36, 0.4);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, #ffcb8a, #f5962f);
+  color: #1a0d02;
+  box-shadow: 0 0 0 1px rgba(255, 190, 120, 0.7), 0 10px 34px rgba(240, 138, 36, 0.55);
+}
+
+.btn-ghost,
+.btn-ghost:link,
+.btn-ghost:visited {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 16%, transparent);
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+
+/* ---------- Accueil : la planète ---------- */
+.page-home .home-hero,
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  background:
+    radial-gradient(110% 95% at 50% 128%, #ff8a2a 0%, #ff6a1a 26%, #c0400f 40%, #5a1a06 54%, rgba(8, 5, 2, 0) 68%),
+    var(--paper);
+}
+
+.page-home .home-hero {
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 1024px) {
+  .page-home .home-hero {
+    background:
+      radial-gradient(140% 70% at 50% 140%, #ff7a1a 0%, #e0561a 28%, #7a2209 48%, rgba(8, 5, 2, 0) 62%),
+      var(--paper);
+  }
+}
+
+:root:not([data-theme="dark"]) .page-home .home-hero,
+:root:not([data-theme="dark"]) .home-hero {
+  background:
+    radial-gradient(120% 90% at 50% 150%, #ffb26b 0%, #ffd2a6 32%, rgba(255, 255, 255, 0) 60%),
+    var(--paper);
+}
+
+.page-home .home-hero h1,
+.home-hero h1 {
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.06;
+}
+
+.home-hero-lead {
+  color: var(--ink-2);
+}
+
+.home-hero-facts li svg {
+  color: var(--accent-link);
+}
+
+.ladder {
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+}
+
+.ladder-bar {
+  background: linear-gradient(180deg, #ffc073, #f08a24);
+}
+
+.search-bar {
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+}
+
+.search-field-label,
+.cat-count,
+.latest-cat {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.section-head h2 {
+  font-size: 32px;
+}
+
+/* ---------- Catégories et fiches : des cartes de verre ---------- */
+.cat-block {
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.cat-block:hover {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.cat-block-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cat-count,
+.latest-cat {
+  color: var(--accent-link);
+}
+
+.latest-card {
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: var(--radius-lg);
+}
+
+.latest-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), var(--shadow-md);
+}
+
+/* ---------- Pied de page ---------- */
+#bottom {
+  background: var(--paper-2);
+  color: var(--ink-2);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+#bottom a {
+  color: var(--ink-2);
+}
+
+#bottom a:hover {
+  color: var(--accent-link);
+}
+
+.footer-title {
+  color: var(--ink);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="search"],
+input[type="password"],
+input[type="tel"],
+textarea,
+select {
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.france-map {
+  --map-fill: #d9701c;
+  --map-fill-strong: #8f420a;
+}
+
+[data-theme="dark"] .france-map {
+  --map-fill: #7a3a12;
+  --map-fill-strong: #ff9a3d;
+  --map-line: var(--paper-2);
+}
+
+/* Échelle des liens : la première marche reste visible sur le fond de l'encart */
+.ladder-step:nth-child(1) .ladder-bar {
+  background: var(--line-strong);
+}
+
+/* ---------- Pied de page : couleurs de chaque texte, pour garder le contraste dans les deux modes ----------
+   (les règles du thème parent visent #bottom a:link et a:visited, plus précises que #bottom a) */
+#bottom,
+#bottom .footer-pitch,
+#bottom .footer-copy {
+  color: var(--ink-2);
+}
+
+#bottom a,
+#bottom a:link,
+#bottom a:visited {
+  color: var(--accent-link);
+}
+
+#bottom a:hover,
+#bottom a:focus-visible {
+  color: var(--accent-link);
+}
+
+#bottom .footer-brand .brand-name,
+#bottom .footer-title {
+  color: var(--ink);
+}
+
+#bottom .footer-grid {
+  border-bottom-color: var(--line);
+}
+
+/* Couleur unie sous le dégradé du bouton principal (lisible même sans dégradé) */
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited {
+  background-color: #f5962f;
+}

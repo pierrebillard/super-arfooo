@@ -1,0 +1,9 @@
+{
+  "name": "Papier",
+  "version": "1.0.0",
+  "author": "Super Webmaster",
+  "parent": "arfooo",
+  "description": "Thème éditorial : fond ivoire, titres à empattements, touches terre cuite, beaucoup d'air. Clair par défaut.",
+  "accent": "#c2603d",
+  "accentDark": "#e08a66"
+}

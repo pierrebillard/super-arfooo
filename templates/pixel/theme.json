@@ -1,0 +1,9 @@
+{
+  "name": "Pixel",
+  "version": "1.0.0",
+  "author": "Super Webmaster",
+  "parent": "arfooo",
+  "description": "Thème pixel art : pastels lavande, menthe et pêche, bords pixelisés, police rétro pour les titres. Clair par défaut.",
+  "accent": "#5b55e8",
+  "accentDark": "#8b86ff"
+}

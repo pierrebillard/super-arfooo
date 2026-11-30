@@ -1,0 +1,10 @@
+{
+  "name": "Orbite",
+  "version": "1.0.0",
+  "author": "Super Webmaster",
+  "parent": "arfooo",
+  "mode": "dark",
+  "description": "Thème spatial : fond presque noir et chaud, lueur de planète orange, boutons arrondis lumineux. Sombre par défaut.",
+  "accent": "#d9701c",
+  "accentDark": "#ffb15c"
+}
