@@ -133,6 +133,14 @@ if (!is_array($seed) || empty($seed['migrations']) || empty($seed['rows']['setti
             }
         }
     }
+    // Une mise à jour ne doit rien lire dans install/ : ce dossier est supprimé après l'installation et la mise à
+    // jour ne le recopie pas (la 058 de la 1.3.2 lisait install/messages.php et arrêtait la mise à jour)
+    foreach (glob($root . 'database/migrations/[0-9][0-9][0-9]_*.php') ?: array() as $path) {
+        $code = (string) preg_replace('~/\*.*?\*/|//[^\n]*~s', '', (string) file_get_contents($path));
+        if (preg_match('~\b(require|include)(_once)?\b[^;]*install/~', $code)) {
+            $note('Installation', basename($path) . ' lit un fichier du dossier install/, absent d\'un annuaire installé');
+        }
+    }
     $available = array_map('basename', glob($root . 'database/migrations/[0-9][0-9][0-9]_*') ?: array());
     $later = array_diff($available, $seed['migrations']);
     if ($later) {

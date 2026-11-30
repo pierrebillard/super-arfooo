@@ -4,10 +4,14 @@
  *
  * Un annuaire repris d'Arfooo garde les noms d'origine de ses modèles d'e-mails (colonne userText, affichée dans
  * Réglages > Modèles d'e-mails et dans la liste des e-mails de la page Sites en attente) : « When you validate
- * a site », « Emails recived when new comment was posted »... Ils prennent le nom d'un annuaire neuf
- * (install/messages.php), en français ou en anglais selon le réglage language.
+ * a site », « Emails recived when new comment was posted »... Ils prennent le nom d'un annuaire neuf, en français
+ * ou en anglais selon le réglage language.
  * Un nom n'est remplacé que s'il porte encore exactement le texte d'Arfooo : un nom choisi par l'administrateur
  * n'est jamais touché. Les modèles ajoutés par l'administrateur ne sont pas concernés.
+ *
+ * Les nouveaux noms sont écrits ici, et non lus dans install/messages.php : le dossier install/ est supprimé
+ * après l'installation et la mise à jour ne le recopie pas (en 1.3.2, la lecture de ce fichier arrêtait la mise
+ * à jour). Ce sont les mêmes textes que les « userText » de install/messages.php.
  *
  * Exécutée par components/Migrator.php, qui fournit $db (MigrationDb) et $prefix.
  */
@@ -39,27 +43,54 @@ $previous = array(
     'correctionSite' => 'Demande de correction',
 );
 
+// Noms d'un annuaire neuf (userText de install/messages.php)
+$names = array(
+    'fr' => array(
+        'validateSite' => 'Envoyé au webmaster quand son site est validé',
+        'refuseSite' => 'Envoyé au webmaster quand son site est refusé',
+        'banSite' => 'Envoyé au webmaster quand son site est refusé pour de bon, avec la raison',
+        'submitSite' => 'Envoyé à l\'administrateur à chaque site proposé',
+        'webmasterSubmitSite' => 'Envoyé au webmaster quand il propose un site',
+        'newsletterEmailAdd' => 'Envoyé à la personne qui s\'abonne à la newsletter',
+        'newsletterEmailDel' => 'Envoyé à la personne qui se désabonne de la newsletter',
+        'siteEmail' => 'Envoyé au webmaster sans compte, quand la confirmation par e-mail est en service',
+        'userEmail' => 'Envoyé au webmaster qui crée un compte, pour confirmer son adresse',
+        'newsletterFooter' => 'Pied de la newsletter',
+        'newComment' => 'Envoyé à l\'administrateur à chaque nouvel avis',
+        'newSiteProblem' => 'Envoyé à l\'administrateur à chaque problème signalé',
+        'webmasterContact' => 'Message d\'un visiteur au webmaster d\'une fiche',
+        'correctionSite' => 'Envoyé au webmaster quand un modérateur demande une correction',
+    ),
+    'en' => array(
+        'validateSite' => 'Sent to the webmaster when the site is approved',
+        'refuseSite' => 'Sent to the webmaster when the site is rejected',
+        'banSite' => 'Sent to the webmaster when the site is refused for good, with the reason',
+        'submitSite' => 'Sent to the administrator for each submitted site',
+        'webmasterSubmitSite' => 'Sent to the webmaster who submits a site',
+        'newsletterEmailAdd' => 'Sent to the person who subscribes to the newsletter',
+        'newsletterEmailDel' => 'Sent to the person who unsubscribes from the newsletter',
+        'siteEmail' => 'Sent to a webmaster without an account, when email confirmation is on',
+        'userEmail' => 'Sent to the webmaster who creates an account, to confirm the address',
+        'newsletterFooter' => 'Newsletter footer',
+        'newComment' => 'Sent to the administrator for each new review',
+        'newSiteProblem' => 'Sent to the administrator for each reported problem',
+        'webmasterContact' => 'Message from a visitor to the webmaster of a listing',
+        'correctionSite' => 'Sent to the webmaster when a moderator asks for a correction',
+    ),
+);
+
 $settings = $prefix . 'settings';
 $lang = (string) $db->sqlGet("SELECT `value` FROM `$settings` WHERE `key` = 'language'") === 'en' ? 'en' : 'fr';
-
-// Lu dans une fonction : install/messages.php pose ses propres variables
-$loadMessages = function () {
-    return require dirname(__DIR__, 2) . '/install/messages.php';
-};
-$messages = $loadMessages();
 
 $table = $prefix . 'custommessages';
 $renamed = array();
 foreach ($previous as $messageId => $old) {
-    if (empty($messages[$lang][$messageId]['userText'])) {
-        continue;
-    }
+    $new = $names[$lang][$messageId];
     $current = $db->sqlGet("SELECT userText FROM `$table` WHERE messageId = " . $quote($messageId));
-    if ($current === false || $current === null || trim((string) $current) !== $old) {
+    if ($current === false || $current === null || trim((string) $current) !== $old || $new === $old) {
         continue;
     }
-    $run("UPDATE `$table` SET userText = " . $quote($messages[$lang][$messageId]['userText'])
-         . " WHERE messageId = " . $quote($messageId));
+    $run("UPDATE `$table` SET userText = " . $quote($new) . " WHERE messageId = " . $quote($messageId));
     $renamed[] = $messageId;
 }
 echo $renamed

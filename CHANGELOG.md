@@ -2,6 +2,14 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.3.3 (1er décembre 2026)
+
+Correction de la 1.3.2, à installer tout de suite si vous l'avez.
+
+- La mise à jour vers la 1.3.2 s'arrêtait en route. Sa mise à jour de base 058 lisait un fichier du dossier install/, que vous avez supprimé après l'installation, comme il se doit. Les fichiers passaient en 1.3.2, mais la base restait avec deux mises à jour en attente : l'administration renvoyait vers « Mise à jour de la base », qui échouait à son tour. La 058 porte maintenant ses propres textes et la 1.3.3 termine le travail.
+- Votre annuaire est resté bloqué en 1.3.2 ? Ouvrez Système > Vérifier les mises à jour et installez la 1.3.3. Vos fiches, vos réglages et vos textes n'ont pas été touchés.
+- Le contrôle fait avant chaque version refuse désormais une mise à jour de base qui lit le dossier install/.
+
 ## 1.3.2 (1er décembre 2026)
 
 Version tirée d'une revue des 62 pages de l'administration, une par une.
