@@ -16,7 +16,7 @@
 
 <div class="column_in_table">
 {if $guideId}{capture assign="formAction"}{"/admin/guide/saveEdit/$guideId"|url}{/capture}{else}{capture assign="formAction"}{'/admin/guide/saveNew'|url}{/capture}{/if}
-<form action="{$formAction}" method="post" id="guideForm">
+<form action="{$formAction}" method="post" id="guideForm" enctype="multipart/form-data">
 <input type="hidden" name="token" value="{$token}" />
 <table class="table2 guide-form" cellspacing="1">
 <tbody>
@@ -30,7 +30,7 @@
 {include file='includes/row.tpl' rowKey="guide_content"}
 {capture assign="rowField"}<textarea class="textarea_large" name="metaDescription" rows="3" cols="50" maxlength="300">{$form.metaDescription}</textarea><br /><small>{'guide_meta_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="guide_meta"}
-{capture assign="rowField"}<input type="text" inputmode="url" class="input_text_large" name="imageSrc" value="{$form.imageSrc}" maxlength="255" placeholder="https://" /><br /><small>{'guide_image_help'|lang}</small>{/capture}
+{capture assign="rowField"}<input type="text" inputmode="url" class="input_text_large" name="imageSrc" value="{$form.imageSrc}" maxlength="255" placeholder="https://" /><br /><label class="image-upload">{'image_upload_label'|lang} <input type="file" name="imageFile" accept="image/png,image/jpeg,image/gif,image/webp" /></label>{if $form.imageSrc}<br /><img class="image-upload-preview" src="{$form.imageSrc}" alt="" />{/if}<br /><small>{'guide_image_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="guide_image"}
 {capture assign="rowField"}<input type="text" class="input_text_large" name="authorName" value="{$form.authorName}" maxlength="100" /><br /><small>{'guide_author_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="guide_author"}

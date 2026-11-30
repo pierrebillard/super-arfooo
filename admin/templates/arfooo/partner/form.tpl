@@ -1,5 +1,5 @@
 {* Formulaire d'un partenaire (ajout et modification) : $form, $token, $formAction, $formButton *}
-<form action="{$formAction}" method="post">
+<form action="{$formAction}" method="post" enctype="multipart/form-data">
 <input type="hidden" name="token" value="{$token}" />
 <table class="table2" cellspacing="1">
 <tbody>
@@ -9,7 +9,7 @@
 {include file='includes/row.tpl' rowKey="partner_url"}
 {capture assign="rowField"}<textarea class="textarea_large" name="description" rows="3" cols="50" maxlength="300">{$form.description}</textarea><br /><small>{'partner_description_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="partner_description"}
-{capture assign="rowField"}<input type="text" inputmode="url" class="input_text_large" name="imageSrc" value="{$form.imageSrc}" maxlength="255" placeholder="https://" /><br /><small>{'partner_image_help'|lang}</small>{/capture}
+{capture assign="rowField"}<input type="text" inputmode="url" class="input_text_large" name="imageSrc" value="{$form.imageSrc}" maxlength="255" placeholder="https://" /><br /><label class="image-upload">{'image_upload_label'|lang} <input type="file" name="imageFile" accept="image/png,image/jpeg,image/gif,image/webp" /></label>{if $form.imageSrc}<br /><img class="image-upload-preview" src="{$form.imageSrc}" alt="" />{/if}<br /><small>{'partner_image_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="partner_image"}
 {capture assign="rowField"}<label class="inline-check"><input type="checkbox" name="nofollow" value="1"{if $form.nofollow} checked="checked"{/if} /> {'partner_nofollow_label'|lang}</label><br /><small>{'partner_nofollow_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="partner_nofollow"}

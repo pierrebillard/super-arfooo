@@ -2,6 +2,11 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.1.2 (30 novembre 2026)
+
+- Partenaires et guides : un bouton envoie l'image depuis votre ordinateur, sans l'héberger ailleurs. JPG, PNG, GIF ou WebP, 5 Mo au plus. La bannière d'un partenaire est gardée telle quelle (un bouton GIF animé reste animé) ; l'image d'un guide passe en WebP, plus léger. Le champ d'adresse reste là pour une image hébergée ailleurs, et l'image actuelle s'affiche en aperçu.
+- Pages des catégories : avec la 1.1.1, quand une catégorie avait un texte, les cartes des sous-catégories se rangeaient dans une colonne étroite à côté du texte au lieu de passer dessous. Elles reprennent toute la largeur.
+
 ## 1.1.1 (30 novembre 2026)
 
 - Mise à jour en un clic : quand une nouvelle version est publiée, une pastille rouge apparaît sur « Système » dans le menu de l'administration, et l'annonce du tableau de bord a son bouton « Mettre à jour maintenant ». Pendant la mise à jour, une barre en mouvement montre que le travail continue. Comptez une à deux minutes, sans fermer la page.

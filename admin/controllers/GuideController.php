@@ -173,6 +173,14 @@ class Admin_GuideController extends AppController
                 return "image";
             }
         }
+        // Image envoyée depuis l'ordinateur : elle remplace l'adresse saisie (JPEG et PNG convertis en WebP)
+        $uploaded = AdminImageUpload::save("imageFile", "guides", true);
+        if ($uploaded === false) {
+            return "image_file";
+        }
+        if ($uploaded !== '') {
+            $image = $uploaded;
+        }
         $active = $this->request->active ? 1 : 0;
         // Date de publication : celle choisie (l'heure enregistrée est gardée si le jour ne change pas), sinon
         // celle déjà posée, sinon maintenant au moment de publier

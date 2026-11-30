@@ -5755,6 +5755,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 @media (max-width: 560px) { .column_in .category-finder-row .button { flex: 1 1 100%; } .category-finder { padding: 14px; } }
 .category-finder-or { text-align: left; }
 
+/* --- Texte de la catégorie : le chapeau (avant les sous-catégories) et le texte sous les sites ne flottent pas,
+   sinon les cartes des sous-catégories se rangent à côté au lieu de dessous */
+.column_in.category-intro, .column_in.category-outro { float: none; }
+
 /* --- Catégorie sans fiche : message et invitation à s'inscrire */
 .category-empty { margin: 18px 0; padding: 22px 20px; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); background: var(--paper-2); text-align: center; }
 .category-empty p { margin: 0 0 12px; color: var(--ink-2); }

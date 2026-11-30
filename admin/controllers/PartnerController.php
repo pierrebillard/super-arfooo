@@ -99,11 +99,19 @@ class Admin_PartnerController extends AppController
         if ($url === '') {
             return "url";
         }
-        if ($image !== '') {
+        if ($image !== '' && !self::isLocalPath($image)) {
             $image = self::normalizeUrl($image);
             if ($image === '') {
                 return "image";
             }
+        }
+        // Bannière envoyée depuis l'ordinateur : elle remplace l'adresse saisie (fichier gardé tel quel, GIF animé compris)
+        $uploaded = AdminImageUpload::save("imageFile", "partenaires", false);
+        if ($uploaded === false) {
+            return "image_file";
+        }
+        if ($uploaded !== '') {
+            $image = $uploaded;
         }
         $description = trim(preg_replace('/\s+/u', ' ', (string) $this->request->description));
         return array(
@@ -115,6 +123,12 @@ class Admin_PartnerController extends AppController
             "active" => $this->request->active ? 1 : 0,
             "position" => max(0, min(65535, (int) $this->request->position)),
         );
+    }
+
+    /** Chemin d'un fichier de l'annuaire (/uploads/...), sans espace ni guillemet */
+    private static function isLocalPath($path)
+    {
+        return strlen($path) <= 255 && $path[0] === '/' && substr($path, 0, 2) !== '//' && !preg_match('/[\s"<>]/', $path);
     }
 
     /** Adresse http(s) complète, « https:// » ajouté s'il manque ; chaîne vide si elle n'est pas valable */
