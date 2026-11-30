@@ -125,7 +125,12 @@ $language['includesHeader_language'] = 'fr';
 
 // footer.tpl
 $language['includesFooter_powered'] = 'Propulsé par';
-$language['includesFooter_product_url'] = 'https://super-arfooo.com/';
+$language['includesFooter_product_url'] = 'https://super-webmaster.com/super-arfooo.php';
+$language['includesFooter_by'] = 'de Pierre Billard';
+$language['includesFooter_free'] = 'gratuit et open source, sous licence';
+$language['includesFooter_license_url'] = 'https://creativecommons.org/licenses/by/4.0/deed.fr';
+$language['includesFooter_forum'] = 'Forum des annuairistes';
+$language['includesFooter_forum_url'] = 'https://forum.super-webmaster.com/';
 $language['includesFooter_product_name'] = 'Super Arfooo';
 $language['includesFooter_product_title'] = 'Super Arfooo, script d\'annuaire gratuit';
 $language['includesFooter_modernized'] = ', script sous licence Creative Commons BY 4.0, de';
@@ -257,6 +262,12 @@ $language['menuright_members_area'] = 'Espace webmaster';
 $language['menuright_management'] = 'Gestion';
 $language['menuright_change_password'] = 'Changer de mot de passe';
 $language['menuright_logout'] = 'Se déconnecter';
+
+// includes/heroPanel.tpl
+$language['heroPanel_title'] = "L'annuaire en chiffres";
+
+// components/EmailShield.php (adresses des pages publiques)
+$language['emailShield_reveal'] = "Cliquer pour voir l'e-mail";
 
 // menuright/tagCloud.tpl
 $language['menurightTagCloud_tag_cloud'] = 'Recherches fréquentes';
@@ -1254,6 +1265,42 @@ $language['javascript_config_change_saved'] = 'Modification enregistrée';
 $language['javascript_config_confirm_delete'] = 'Confirmez-vous la suppression ?';
 $language['javascript_config_please_enter_keyword'] = 'Saisissez un mot-clé';
 $language['javascript_config_keyword_exists'] = 'Ce mot-clé existe déjà';
+
+// Revendication d'une fiche ajoutée par l'annuaire (12/2026, components/SiteClaim.php)
+$language['claim_banner_title'] = 'C\'est votre site ?';
+$language['claim_banner_text'] = 'Cette fiche a été ajoutée par l\'annuaire. Revendiquez-la pour la modifier, ajouter vos coordonnées et obtenir un lien suivi vers votre site.';
+$language['claim_banner_button'] = 'Revendiquer cette fiche';
+$language['claim_badge'] = 'Fiche non revendiquée';
+$language['claim_html_title'] = 'Revendiquer une fiche';
+$language['claim_arbo'] = 'Revendiquer une fiche';
+$language['claim_kicker'] = 'Revendiquer cette fiche';
+$language['claim_intro'] = 'Prouvez que ce site est le vôtre avec l\'un des trois moyens ci-dessous. Le code affiché ne marche que pour cette fiche et pour votre compte. Une fois la preuve trouvée, la fiche passe sur votre compte et vous pouvez la modifier.';
+$language['claim_meta_title'] = '1. Une balise dans votre page d\'accueil';
+$language['claim_meta_text'] = 'Copiez cette ligne dans la partie &lt;head&gt; de votre page d\'accueil, mettez la page en ligne, puis cliquez sur Vérifier. Vous pourrez la retirer ensuite.';
+$language['claim_file_title'] = '2. Un fichier à la racine de votre site';
+$language['claim_file_text'] = 'Créez à la racine de votre site un fichier nommé %s qui contient le code ci-dessous, puis cliquez sur Vérifier.';
+$language['claim_email_title'] = '3. Un e-mail à une adresse de votre domaine';
+$language['claim_email_text'] = 'Donnez une adresse qui se termine par %s. Nous y envoyons un lien, valable 48 heures : cliquez dessus en restant connecté à ce compte.';
+$language['claim_email_label'] = 'Adresse e-mail de votre domaine';
+$language['claim_email_send'] = 'Recevoir le lien';
+$language['claim_check'] = 'Vérifier';
+$language['claim_help'] = 'Un souci, ou pas d\'accès à votre site ? Écrivez-nous par la page Contact en donnant l\'adresse de la fiche.';
+$language['claim_r_notfound'] = 'La preuve n\'a pas été trouvée sur votre site. Vérifiez que la page ou le fichier est bien en ligne (un cache peut retarder la mise à jour de quelques minutes), puis réessayez.';
+$language['claim_r_badEmail'] = 'Cette adresse ne convient pas : elle doit se terminer par %s.';
+$language['claim_r_sent'] = 'Lien envoyé. Ouvrez l\'e-mail et cliquez sur le lien en restant connecté à ce compte. Pensez à regarder dans les indésirables.';
+$language['claim_r_notSent'] = 'L\'e-mail n\'a pas pu partir. Réessayez dans quelques minutes, ou choisissez la balise ou le fichier.';
+$language['claim_done'] = 'C\'est fait : cette fiche est maintenant sur votre compte, et son lien vers votre site est suivi.';
+$language['claim_done_edit'] = 'Compléter ma fiche';
+$language['claim_email_subject'] = 'Revendication de la fiche %s';
+$language['claim_email_body'] = 'Quelqu\'un a demandé à revendiquer la fiche « %s » avec cette adresse. Si c\'est vous, cliquez sur le lien ci-dessous dans les %d heures, en restant connecté au compte qui a fait la demande.';
+$language['claim_email_button'] = 'Confirmer que ce site est le mien';
+$language['claim_email_ignore'] = 'Ce n\'est pas vous ? Ignorez ce message : rien ne change sans ce clic.';
+$language['claim_admin_subject'] = 'Fiche revendiquée : %s';
+$language['claim_admin_body'] = 'La fiche « %s » (%s) vient d\'être revendiquée par le compte %s, preuve : %s. Son lien est maintenant suivi.';
+$language['claim_admin_link'] = 'Ouvrir l\'administration';
+$language['claim_method_meta'] = 'balise dans la page d\'accueil';
+$language['claim_method_file'] = 'fichier à la racine du site';
+$language['claim_method_email'] = 'lien reçu à une adresse du domaine';
 
 if ($languageName == 'English')
 {

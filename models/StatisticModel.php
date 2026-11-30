@@ -111,6 +111,22 @@ class StatisticModel extends Model
         return $stats;
     }
 
+    /** Chiffres du panneau du bandeau d'accueil, dans cet ordre */
+    function getHeroStats()
+    {
+        $stats = array();
+        if (Config::get("displayValidatedSitesCount")) {
+            $stats["validatedSitesCount"] = $this->getCountOfSitesWithStatus("validated");
+        }
+        if (Config::get("displayWaitingSitesCount")) {
+            $stats["waitingSitesCount"] = $this->getCountOfSitesWithStatus("waiting");
+        }
+        if (Config::get("displayAllCategoriesCount")) {
+            $stats["allCategoriesCount"] = $this->getCategoriesTotalCount();
+        }
+        return $stats;
+    }
+
     /** Par modérateur : fiches bannies, validées, et nombre de refus */
     function getModeratorsStats()
     {

@@ -883,16 +883,10 @@ class SiteController extends AppController
         $brandB = $e($b);
         $label = $e(_t('badge_line1') . ' ' . $a . $b);
 
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="44" viewBox="0 0 200 44" role="img" aria-label="' . $label . '">'
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="44" viewBox="0 0 200 44" role="img" aria-label="' . $label . '">'
              . '<title>' . $label . '</title>'
              . '<rect x="0.5" y="0.5" width="199" height="43" rx="9" fill="' . $bg . '" stroke="' . $border . '"/>'
-             . '<g transform="translate(22 22) scale(0.8)">'
-             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#e23b2e"/>'
-             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#f28c28" transform="rotate(72)"/>'
-             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#3aa655" transform="rotate(144)"/>'
-             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#2f6fdf" transform="rotate(216)"/>'
-             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#8e44c9" transform="rotate(288)"/>'
-             . '<circle r="4.2" fill="' . $bg . '"/></g>'
+             . self::badgeIcon($bg)
              . '<g font-family="system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">'
              . '<path d="M44 16.5l2.6 2.6 5-5.2" fill="none" stroke="' . $check . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
              . '<text x="56" y="19" font-size="11" fill="' . $muted . '">' . $line1 . '</text>'
@@ -905,5 +899,27 @@ class SiteController extends AppController
         header('Cache-Control: public, max-age=86400');
         header('X-Content-Type-Options: nosniff');
         echo $svg;
+    }
+
+    /**
+     * Icône à gauche du badge : l'icône du site réglée dans Apparence, copiée dans l'image (un SVG affiché par
+     * une balise <img> ne charge aucun fichier extérieur), sinon la fleur de Super Arfooo.
+     */
+    private static function badgeIcon($bg)
+    {
+        $name = (string) Config::get('appearanceFavicon');
+        $file = CODE_ROOT_DIR . 'uploads/appearance/' . $name;
+        if (preg_match('#^[a-z0-9_-]+\.(png|jpe?g|webp|gif)$#i', $name, $m) && is_file($file) && filesize($file) <= 150 * 1024) {
+            $type = strtolower($m[1]) === 'jpg' ? 'jpeg' : strtolower($m[1]);
+            $data = 'data:image/' . $type . ';base64,' . base64_encode((string) file_get_contents($file));
+            return '<image x="7" y="7" width="30" height="30" href="' . $data . '" xlink:href="' . $data . '" preserveAspectRatio="xMidYMid meet"/>';
+        }
+        return '<g transform="translate(22 22) scale(0.8)">'
+             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#e23b2e"/>'
+             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#f28c28" transform="rotate(72)"/>'
+             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#3aa655" transform="rotate(144)"/>'
+             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#2f6fdf" transform="rotate(216)"/>'
+             . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#8e44c9" transform="rotate(288)"/>'
+             . '<circle r="4.2" fill="' . $bg . '"/></g>';
     }
 }

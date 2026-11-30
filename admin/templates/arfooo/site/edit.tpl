@@ -93,6 +93,11 @@ setting.webmasterDataUrl = "/admin/site/getWebmasterData";
 		{html_options options=$webmasters selected=$site.webmasterId}
 		</select>{/capture}
 {include file='includes/row.tpl' rowKey="siteEdit_webmaster_email"}
+{capture assign="rowField"}<select name="unclaimed">
+		<option value="0"{if $site.unclaimed != '1'} selected="selected"{/if}>{'siteEdit_unclaimed_no'|t}</option>
+		<option value="1"{if $site.unclaimed == '1'} selected="selected"{/if}>{'siteEdit_unclaimed_yes'|t}</option>
+		</select><br /><small>{'siteEdit_unclaimed_hint'|t}</small>{/capture}
+{include file='includes/row.tpl' rowKey="siteEdit_unclaimed"}
 {include file='includes/rowText.tpl' rowKey="siteEdit_webmaster_name" rowName="webmasterName"}
 {capture assign="rowField"}<input type="text" class="input_text_large" name="webmasterEmail" value="" />(<a href="{"/contact/contactPopup/$site.siteId"|url}" class="dialog link_green" id="contactAdvertiserLink">{'siteEdit_webmaster_contact'|lang}</a>){/capture}
 {include file='includes/row.tpl' rowKey="siteEdit_webmaster_email"}

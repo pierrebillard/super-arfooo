@@ -125,7 +125,12 @@ $language['includesHeader_language'] = 'en';
 
 // footer.tpl
 $language['includesFooter_powered'] = 'Powered by';
-$language['includesFooter_product_url'] = 'https://super-arfooo.com/';
+$language['includesFooter_product_url'] = 'https://super-webmaster.com/super-arfooo.php';
+$language['includesFooter_by'] = 'by Pierre Billard';
+$language['includesFooter_free'] = 'free and open source, licensed under';
+$language['includesFooter_license_url'] = 'https://creativecommons.org/licenses/by/4.0/';
+$language['includesFooter_forum'] = 'Directory owners forum';
+$language['includesFooter_forum_url'] = 'https://forum.super-webmaster.com/';
 $language['includesFooter_product_name'] = 'Super Arfooo';
 $language['includesFooter_product_title'] = 'Super Arfooo, a free directory script';
 $language['includesFooter_modernized'] = ', a script under the Creative Commons BY 4.0 licence, by';
@@ -257,6 +262,12 @@ $language['menuright_members_area'] = 'Webmaster area';
 $language['menuright_management'] = 'Management';
 $language['menuright_change_password'] = 'Change password';
 $language['menuright_logout'] = 'Log out';
+
+// includes/heroPanel.tpl
+$language['heroPanel_title'] = 'The directory in figures';
+
+// components/EmailShield.php (adresses des pages publiques)
+$language['emailShield_reveal'] = 'Click to show the email';
 
 // menuright/tagCloud.tpl
 $language['menurightTagCloud_tag_cloud'] = 'Popular searches';
@@ -1235,6 +1246,42 @@ $language['javascript_config_change_saved'] = 'Change saved';
 $language['javascript_config_confirm_delete'] = 'Do you confirm the deletion?';
 $language['javascript_config_please_enter_keyword'] = 'Enter a keyword';
 $language['javascript_config_keyword_exists'] = 'This keyword already exists';
+
+// Claiming a listing added by the directory (12/2026, components/SiteClaim.php)
+$language['claim_banner_title'] = 'Is this your website?';
+$language['claim_banner_text'] = 'This listing was added by the directory. Claim it to edit it, add your details and get a followed link to your website.';
+$language['claim_banner_button'] = 'Claim this listing';
+$language['claim_badge'] = 'Unclaimed listing';
+$language['claim_html_title'] = 'Claim a listing';
+$language['claim_arbo'] = 'Claim a listing';
+$language['claim_kicker'] = 'Claim this listing';
+$language['claim_intro'] = 'Prove that this website is yours with one of the three methods below. The code shown only works for this listing and your account. Once the proof is found, the listing moves to your account and you can edit it.';
+$language['claim_meta_title'] = '1. A tag on your home page';
+$language['claim_meta_text'] = 'Copy this line into the &lt;head&gt; section of your home page, publish the page, then click Check. You can remove it afterwards.';
+$language['claim_file_title'] = '2. A file at the root of your website';
+$language['claim_file_text'] = 'Create a file named %s at the root of your website containing the code below, then click Check.';
+$language['claim_email_title'] = '3. An email to an address on your domain';
+$language['claim_email_text'] = 'Enter an address ending in %s. We send it a link, valid for 48 hours: click it while logged in to this account.';
+$language['claim_email_label'] = 'Email address on your domain';
+$language['claim_email_send'] = 'Send me the link';
+$language['claim_check'] = 'Check';
+$language['claim_help'] = 'A problem, or no access to your website? Write to us through the Contact page with the address of the listing.';
+$language['claim_r_notfound'] = 'The proof was not found on your website. Check that the page or file is online (a cache can delay the update by a few minutes), then try again.';
+$language['claim_r_badEmail'] = 'This address cannot be used: it must end in %s.';
+$language['claim_r_sent'] = 'Link sent. Open the email and click the link while logged in to this account. Check your spam folder too.';
+$language['claim_r_notSent'] = 'The email could not be sent. Try again in a few minutes, or use the tag or the file.';
+$language['claim_done'] = 'Done: this listing is now on your account, and its link to your website is followed.';
+$language['claim_done_edit'] = 'Complete my listing';
+$language['claim_email_subject'] = 'Claim of the listing %s';
+$language['claim_email_body'] = 'Someone asked to claim the listing "%s" with this address. If it was you, click the link below within %d hours while logged in to the account that made the request.';
+$language['claim_email_button'] = 'Confirm that this website is mine';
+$language['claim_email_ignore'] = 'Not you? Ignore this message: nothing changes without this click.';
+$language['claim_admin_subject'] = 'Listing claimed: %s';
+$language['claim_admin_body'] = 'The listing "%s" (%s) has just been claimed by the account %s, proof: %s. Its link is now followed.';
+$language['claim_admin_link'] = 'Open the administration';
+$language['claim_method_meta'] = 'tag on the home page';
+$language['claim_method_file'] = 'file at the root of the website';
+$language['claim_method_email'] = 'link received at an address on the domain';
 
 if ($languageName == 'English')
 {

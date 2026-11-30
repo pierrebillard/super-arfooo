@@ -26,7 +26,7 @@ Vous pouvez utiliser Super Arfooo, y compris pour un annuaire commercial, le cop
 
 En échange, deux obligations :
 
-1. **Citer les auteurs.** Indiquez que votre version est tirée de Super Arfooo, de Super Webmaster, et qu'il est lui-même tiré d'Arfooo, de Guillaume Hocine et Adrian Galewski. Dites aussi si vous avez modifié le script. Le pied de page du site cite déjà les auteurs : « Propulsé par Super Arfooo, script sous licence Creative Commons BY 4.0, de Super Webmaster. Basé sur Arfooo, de Guillaume Hocine et Adrian Galewski. » Si vous le changez, gardez ces deux informations ailleurs, aussi visibles.
+1. **Citer les auteurs.** Indiquez que votre version est tirée de Super Arfooo, de Super Webmaster, et qu'il est lui-même tiré d'Arfooo, de Guillaume Hocine et Adrian Galewski. Dites aussi si vous avez modifié le script. Le pied de page du site cite Super Arfooo, Pierre Billard, Super Webmaster et la licence ; le modèle de la page Mentions légales (Réglages > Mentions légales) cite aussi Arfooo et ses auteurs. Si vous changez ces textes, gardez ces informations ailleurs, aussi visibles.
 2. **Citer la licence.** Toute copie que vous diffusez doit inclure ce fichier, ou les adresses des deux contrats ci-dessus, sans y ajouter de condition qui restreigne les droits qu'ils donnent.
 
 Le logiciel est fourni tel quel, sans garantie (article 5 de la CC BY 4.0, articles 5 et 6 de la CC BY 2.0 France).

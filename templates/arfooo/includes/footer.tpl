@@ -86,7 +86,8 @@
   </div>
 
   <div class="footer-copy">
-    <span>{if empty($setting.hideModernizedCredit)}{'includesFooter_powered'|lang} <a href="{'includesFooter_product_url'|lang}" title="{'includesFooter_product_title'|lang}">{'includesFooter_product_name'|lang}</a>{'includesFooter_modernized'|lang} <a href="{'includesFooter_legacy_url'|lang}" title="{'includesFooter_legacy_title'|lang}">{'includesFooter_legacy_name'|lang}</a>. {/if}{'includesFooter_credit'|lang}</span>
+    {* Même pied que l'installateur ; les auteurs d'Arfooo sont cités dans LICENSE.md et le modèle des mentions légales *}
+    <span class="footer-credit">{if empty($setting.hideModernizedCredit)}{'includesFooter_powered'|lang} <a href="{'includesFooter_product_url'|lang}" title="{'includesFooter_product_title'|lang}">{'includesFooter_product_name'|lang}</a> {'includesFooter_by'|lang} · <a href="{'includesFooter_legacy_url'|lang}" title="{'includesFooter_legacy_title'|lang}">{'includesFooter_legacy_name'|lang}</a> · {'includesFooter_free'|lang} <a href="{'includesFooter_license_url'|lang}" rel="license">Creative Commons BY 4.0</a> · <a href="{'includesFooter_forum_url'|lang}">{'includesFooter_forum'|lang}</a> · <a href="https://github.com/pierrebillard/super-arfooo">GitHub</a>{else}{'includesFooter_credit'|lang}{/if}</span>
     <span>&copy; {$copyrightYears}{display_time}</span>
   </div>
 </div>

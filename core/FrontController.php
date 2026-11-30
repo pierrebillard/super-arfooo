@@ -271,6 +271,24 @@ class FrontController extends Controller
         if ($return || $result !== null) {
             return $result !== null ? $result : $controller->render();
         }
-        echo $controller->render();
+        $page = $controller->render();
+        echo self::isPublicHtmlPage($dir, $controllerName) ? EmailShield::protect($page) : $page;
+    }
+
+    /**
+     * Page publique en HTML : ses adresses e-mail sont cachées aux robots (EmailShield). Pas l'administration ni la
+     * modération, pas l'espace du webmaster connecté (il y voit sa propre adresse), pas le XML ni le JSON.
+     */
+    private static function isPublicHtmlPage($dir, $controllerName)
+    {
+        if ($dir !== "" || strtolower($controllerName) === "webmaster" || !class_exists("EmailShield")) {
+            return false;
+        }
+        foreach (headers_list() as $header) {
+            if (stripos($header, "content-type:") === 0 && stripos($header, "text/html") === false) {
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -94,11 +94,24 @@ class GeoCountryModel extends Model
     function getCountriesByContinent($language = 'en')
     {
         $countries = $this->getActiveCountriesLocalized($language);
+        // Ordre de la page : le continent du pays principal d'abord (le plus petit « position », la France pour un
+        // annuaire français), puis les pays dans l'ordre de leur position. Avant, l'ordre alphabétique des continents
+        // mettait l'Afrique avant l'Europe.
+        usort($countries, function ($a, $b) {
+            return ((int) $a->position - (int) $b->position) ?: strcmp($a->name, $b->name);
+        });
         $grouped = [];
+        $first = [];
         foreach ($countries as $country) {
             $continent = $country->continent ?: 'Other';
             $grouped[$continent][] = $country;
+            if (!isset($first[$continent])) {
+                $first[$continent] = (int) $country->position;
+            }
         }
+        uksort($grouped, function ($a, $b) use ($first) {
+            return ($first[$a] - $first[$b]) ?: strcmp($a, $b);
+        });
         return $grouped;
     }
 

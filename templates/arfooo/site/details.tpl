@@ -60,11 +60,18 @@
 {if $site.url || $setting.commentsEnabled}
 <div class="hero-cta-row" data-visit-url="{'/site/visit'|url}">
 {if $site.url}
-<a href="{$site.url}" class="hero-visit-btn" target="_blank" rel="noopener" onclick="return visitSite({$site.siteId})">{'siteDetails_visit_site'|lang} <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3.5h7v7M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<a href="{$site.url}" class="hero-visit-btn" target="_blank" rel="noopener{if $site.unclaimed == '1'} nofollow{/if}" onclick="return visitSite({$site.siteId})">{'siteDetails_visit_site'|lang} <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3.5h7v7M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 {/if}
 {if $setting.commentsEnabled}
 <a href="{"/comment/popup/$site.siteId"|url}" class="hero-vote-btn dialog" rel="nofollow" title="{'siteDetails_write_comment'|lang}"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg> {'siteDetails_vote_btn'|lang}</a>
 {/if}
+</div>
+{/if}
+
+{if $site.unclaimed == '1' && !$site.webmasterId}
+<div class="claim-banner">
+<p><strong>{'claim_banner_title'|lang}</strong> {'claim_banner_text'|lang}</p>
+<a class="btn claim-banner-btn" href="{"/webmaster/claim/$site.siteId"|url}" rel="nofollow">{'claim_banner_button'|lang}</a>
 </div>
 {/if}
 

@@ -86,6 +86,24 @@ class MenuController extends AppController
         });
     }
 
+    /**
+     * Chiffres du panneau du bandeau d'accueil (includes/heroPanel.tpl) : sites publiés, en attente, catégories,
+     * selon les mêmes réglages que le bloc Statistiques. Les sites en attente s'affichent même à zéro.
+     */
+    function displayHeroStatsAction()
+    {
+        return $this->cachedHtml("heroStatsHtml", array("site", "category"), function () {
+            $sep = Config::get('language') === 'fr' ? "\u{202F}" : ',';
+            $stats = array();
+            foreach ($this->statistic->getHeroStats() as $key => $count) {
+                $stats[$key] = number_format((int) $count, 0, '', $sep);
+            }
+            $this->set("heroStats", $stats);
+            $this->viewFile = "menuheader/heroStats";
+            return $this->render();
+        });
+    }
+
     /** Nuage de tags */
     function displayTagCloudAction()
     {

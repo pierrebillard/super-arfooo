@@ -50,6 +50,10 @@ class WebmasterController extends AppController
             if ($role === "moderator") {
                 $this->redirect(AppRouter::getRewrittedUrl("/moderation"));
             }
+            // Revendication d'une fiche : le webmaster y revient une fois connecté ou inscrit (loginAction)
+            if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && in_array($this->action, array("claim", "confirmClaim"), true)) {
+                $this->session->set("afterLogin", (string) ($_SERVER['REQUEST_URI'] ?? ''));
+            }
             $this->redirect($this->moduleLink("login"));
         }
     }
@@ -822,7 +826,8 @@ class WebmasterController extends AppController
                 $this->session->del("afterLogin");
                 if (is_string($next) && strpos($next, '/') === 0 && strpos($next, '//') !== 0
                     && strpos($next, chr(92)) === false && !preg_match('/[[:cntrl:]]/', $next)
-                    && strpos($next, 'advertise/') !== false) {
+                    && (strpos($next, 'advertise/') !== false || strpos($next, 'webmaster/claim') !== false
+                        || strpos($next, 'webmaster/confirmClaim') !== false)) {
                     $this->redirect($next);
                 }
                 $this->redirect($this->moduleLink("manage"));
@@ -1086,6 +1091,87 @@ class WebmasterController extends AppController
         if (!empty($this->unusedPayment())) {
             $this->redirect($this->moduleLink("submitWebsite/premium"));
         }
+    }
+
+    /**
+     * Revendiquer une fiche ajoutée par l'annuaire (components/SiteClaim.php) : les trois façons de prouver que
+     * le site est le vôtre, avec le code propre à cette fiche et à ce compte.
+     */
+    function claimAction($siteId)
+    {
+        $site = $this->site->findByPk((int) $siteId);
+        if (empty($site) || (!SiteClaim::isClaimable($site) && (int) $site->webmasterId !== (int) $this->userId)) {
+            return $this->return404();
+        }
+        $this->showClaim($site, (string) ($_GET['r'] ?? ''));
+    }
+
+    private function showClaim($site, $result)
+    {
+        $code = SiteClaim::code($site->siteId, $this->userId);
+        $this->set("site", $site);
+        $this->set("claimCode", $code);
+        $this->set("claimMeta", '<meta name="' . SiteClaim::META_NAME . '" content="' . $code . '">');
+        $this->set("claimFile", 'super-arfooo-' . $code . '.txt');
+        $domain = SiteClaim::domain($site->url);
+        $this->set("claimDomain", $domain);
+        // Phrases complètes, en texte simple : la vue échappe toutes les variables (views/TemplateLiteView.php)
+        $this->set("claimFileText", sprintf(_t('claim_file_text'), 'super-arfooo-' . $code . '.txt'));
+        $this->set("claimEmailText", sprintf(_t('claim_email_text'), '@' . $domain));
+        $this->set("claimBadEmailText", sprintf(_t('claim_r_badEmail'), '@' . $domain));
+        $this->set("claimDone", (int) $site->webmasterId === (int) $this->userId);
+        $this->set("claimResult", in_array($result, array("notfound", "badEmail", "sent", "notSent", "expired"), true) ? $result : "");
+        $this->set("detailsUrl", AppRouter::getObjectUrl($site, "siteDetails"));
+        $this->viewFile = "claim";
+    }
+
+    /** « Vérifier » : cherche la balise dans la page d'accueil, ou le fichier à la racine du site */
+    function checkClaimAction($siteId)
+    {
+        $site = $this->site->findByPk((int) $siteId);
+        if (empty($site) || !SiteClaim::isClaimable($site) || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            return $this->return404();
+        }
+        $method = (string) $this->request->method === 'file' ? 'file' : 'meta';
+        if (!SiteClaim::check($site, $this->userId, $method)) {
+            $this->redirect($this->moduleLink("claim/" . $site->siteId) . "?r=notfound");
+        }
+        SiteClaim::assign($site, $this->user->findByPk($this->userId), $method);
+        $this->redirect($this->moduleLink("claim/" . $site->siteId));
+    }
+
+    /** Lien de confirmation envoyé à une adresse du domaine du site */
+    function sendClaimEmailAction($siteId)
+    {
+        $site = $this->site->findByPk((int) $siteId);
+        if (empty($site) || !SiteClaim::isClaimable($site) || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            return $this->return404();
+        }
+        $email = trim((string) $this->request->email);
+        if (!SiteClaim::emailMatchesSite($email, $site)) {
+            $this->redirect($this->moduleLink("claim/" . $site->siteId) . "?r=badEmail");
+        }
+        $link = Config::get("siteRootUrl") . $this->moduleLink("confirmClaim/" . SiteClaim::emailToken($site->siteId, $this->userId, $email), false);
+        $sent = Mailer::getInstance()->sendEmail($email, sprintf(_t('claim_email_subject'), $site->siteTitle),
+            '<p>' . sprintf(_t('claim_email_body'), htmlspecialchars((string) $site->siteTitle, ENT_QUOTES, 'UTF-8'), SiteClaim::EMAIL_HOURS) . '</p>'
+            . '<p><a href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '">' . _t('claim_email_button') . '</a></p>'
+            . '<p>' . _t('claim_email_ignore') . '</p>');
+        $this->redirect($this->moduleLink("claim/" . $site->siteId) . "?r=" . ($sent ? "sent" : "notSent"));
+    }
+
+    /** Clic sur le lien reçu par e-mail : il faut être connecté au compte qui a demandé le lien */
+    function confirmClaimAction($token = "")
+    {
+        $data = SiteClaim::readEmailToken($token);
+        $site = $data ? $this->site->findByPk($data[0]) : null;
+        if (empty($site) || $data[1] !== (int) $this->userId) {
+            return $this->return404();
+        }
+        if (!SiteClaim::isClaimable($site)) {
+            $this->redirect($this->moduleLink("claim/" . $site->siteId));
+        }
+        SiteClaim::assign($site, $this->user->findByPk($this->userId), "email");
+        $this->redirect($this->moduleLink("claim/" . $site->siteId));
     }
 
     /** Lien de confirmation de l'adresse donnée avec une fiche proposée sans compte */

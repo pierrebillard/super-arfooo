@@ -195,8 +195,8 @@ class AntiSpam
         return hash_hmac('sha256', 'antispam|' . (int) $time, self::secret());
     }
 
-    /** Clé de signature propre à chaque annuaire, tirée au hasard la première fois. */
-    private static function secret()
+    /** Clé de signature propre à chaque annuaire, tirée au hasard la première fois (sert aussi à SiteClaim). */
+    public static function secret()
     {
         $secret = (string) Config::get('antispamSecret', '');
         if (strlen($secret) >= 32) {

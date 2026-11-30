@@ -215,6 +215,24 @@ return array (
   KEY `population` (`population`),
   CONSTRAINT `{PREFIX}fk_city_region` FOREIGN KEY (`regionId`) REFERENCES `{PREFIX}geo_regions` (`regionId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci',
+  'guides' => 'CREATE TABLE `{PREFIX}guides` (
+  `guideId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(160) NOT NULL,
+  `slug` varchar(160) NOT NULL,
+  `metaDescription` varchar(300) NOT NULL DEFAULT \'\',
+  `intro` varchar(600) NOT NULL DEFAULT \'\',
+  `content` longtext NOT NULL,
+  `imageSrc` varchar(255) NOT NULL DEFAULT \'\',
+  `authorName` varchar(100) NOT NULL DEFAULT \'\',
+  `active` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `publishDate` datetime DEFAULT NULL,
+  `updateDate` datetime NOT NULL,
+  `createDate` datetime NOT NULL,
+  `position` smallint(5) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`guideId`),
+  UNIQUE KEY `slug` (`slug`),
+  KEY `active` (`active`,`position`,`publishDate`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
   'hits' => 'CREATE TABLE `{PREFIX}hits` (
   `hitId` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
   `remoteIp` char(15) NOT NULL,
@@ -273,6 +291,19 @@ return array (
   `autoMaxHours` smallint(5) unsigned NOT NULL DEFAULT 20,
   PRIMARY KEY (`packageId`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci',
+  'partners' => 'CREATE TABLE `{PREFIX}partners` (
+  `partnerId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,
+  `url` varchar(255) NOT NULL,
+  `description` varchar(300) NOT NULL DEFAULT \'\',
+  `imageSrc` varchar(255) NOT NULL DEFAULT \'\',
+  `nofollow` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `active` tinyint(1) unsigned NOT NULL DEFAULT 1,
+  `position` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `createDate` datetime NOT NULL,
+  PRIMARY KEY (`partnerId`),
+  KEY `active` (`active`,`position`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
   'paymentprocessors' => 'CREATE TABLE `{PREFIX}paymentprocessors` (
   `processorId` varchar(32) NOT NULL,
   `displayName` varchar(64) NOT NULL,
@@ -376,6 +407,7 @@ return array (
   `logoSrc` varchar(100) DEFAULT NULL COMMENT \'Logo envoyé par l\'\'entreprise (uploads/logos/, converti en WebP)\',
   `problemExists` smallint(6) NOT NULL DEFAULT 0,
   `webmasterId` mediumint(8) NOT NULL DEFAULT 0,
+  `unclaimed` enum(\'0\',\'1\') NOT NULL DEFAULT \'0\' COMMENT \'Fiche ajoutée par l\'\'annuaire, pas encore revendiquée\',
   `status` enum(\'waiting\',\'validated\',\'banned\') NOT NULL,
   `categoryId` mediumint(8) NOT NULL,
   `referrerTimes` int(11) NOT NULL DEFAULT 0,
@@ -426,6 +458,7 @@ return array (
   `siretVerified` enum(\'0\',\'1\') NOT NULL DEFAULT \'0\' COMMENT \'1 si le SIRET existe et que l\'\'établissement est actif (API Recherche d\'\'entreprises)\',
   `siretCheckedDate` datetime DEFAULT NULL,
   `areaServed` varchar(255) DEFAULT NULL COMMENT \'Zone d\'\'intervention (texte libre : villes, départements, France entière...)\',
+  `noPublicAddress` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `priceRange` varchar(150) DEFAULT NULL COMMENT \'Tarifs indicatifs (texte libre, ex : à partir de 29 euros)\',
   `lastModifiedDate` datetime DEFAULT NULL COMMENT \'Dernière modification du contenu par l\'\'entreprise\',
   `verifiedDate` datetime DEFAULT NULL COMMENT \'Dernière vérification par un modérateur\',

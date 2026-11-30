@@ -54,7 +54,7 @@ class LegalNoticeTemplate
             '[Nom de l\'hébergeur]<br />[Adresse de l\'hébergeur]<br />Téléphone : [numéro de l\'hébergeur]',
         ),
         'Logiciel' => array(
-            'L\'annuaire fonctionne avec Super Arfooo, un script d\'annuaire distribué sous licence Creative Commons CC BY 4.0, qui reprend le script Arfooo.',
+            'L\'annuaire fonctionne avec Super Arfooo, le script d\'annuaire de Pierre Billard (Super Webmaster), distribué sous licence Creative Commons CC BY 4.0. Super Arfooo reprend Arfooo, de Guillaume Hocine et Adrian Galewski, distribué sous licence Creative Commons BY 2.0 France.',
         ),
         'Contenus et liens' => array(
             'Chaque fiche est rédigée par le webmaster qui inscrit son site, sous sa responsabilité, puis relue avant sa publication.',
@@ -80,7 +80,7 @@ class LegalNoticeTemplate
             '[Hosting company]<br />[Hosting company address]<br />Phone: [hosting company phone number]',
         ),
         'Software' => array(
-            'The directory runs on Super Arfooo, a directory script released under the Creative Commons CC BY 4.0 licence, based on the Arfooo script.',
+            'The directory runs on Super Arfooo, the directory script by Pierre Billard (Super Webmaster), released under the Creative Commons CC BY 4.0 licence. Super Arfooo is based on Arfooo, by Guillaume Hocine and Adrian Galewski, released under the Creative Commons BY 2.0 France licence.',
         ),
         'Listings and links' => array(
             'Each listing is written by the webmaster who submits the site, under their own responsibility, then reviewed before it is published.',

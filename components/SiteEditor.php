@@ -86,6 +86,10 @@ class SiteEditor
                 $site->$field = 0;
             }
         }
+        // Fiche non revendiquée (SiteClaim) : seulement sans webmaster ; '0' ou '1', rien d'autre
+        if (in_array('unclaimed', $fields, true)) {
+            $site->unclaimed = (string) $site->unclaimed === '1' && (int) $site->webmasterId === 0 ? '1' : '0';
+        }
         // Titre pour les moteurs : une seule ligne, 150 caractères au plus (la colonne n'en reçoit jamais davantage,
         // même si le formulaire est contourné : un serveur MySQL strict refuserait l'enregistrement)
         $site->seoTitle = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $site->seoTitle)), 0, 150, 'UTF-8');

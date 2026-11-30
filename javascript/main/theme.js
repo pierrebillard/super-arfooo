@@ -37,3 +37,20 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('load', measure);
   }
 });
+
+// Adresses e-mail cachées aux robots (components/EmailShield.php) : le bouton porte l'adresse retournée et codée
+// en base64 ; au clic, il devient un lien mailto: avec l'adresse en clair, et le focus passe sur ce lien.
+document.addEventListener('click', function(e) {
+  var btn = e.target.closest ? e.target.closest('button.email-reveal[data-e]') : null;
+  if (!btn) return;
+  var email;
+  try {
+    email = decodeURIComponent(escape(atob(btn.getAttribute('data-e')))).split('').reverse().join('');
+  } catch (err) { return; }
+  var a = document.createElement('a');
+  a.className = 'email-revealed';
+  a.href = 'mailto:' + email;
+  a.textContent = email;
+  btn.parentNode.replaceChild(a, btn);
+  a.focus();
+});

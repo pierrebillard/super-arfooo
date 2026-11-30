@@ -2,6 +2,17 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.3.0 (1er décembre 2026)
+
+- Fiches non revendiquées. Quand vous inscrivez vous-même un site, sans webmaster, choisissez « Fiche ajoutée par l'annuaire » dans la modification de la fiche. Son lien vers le site passe en nofollow, et la fiche affiche « C'est votre site ? Revendiquez cette fiche ». La mise à jour 056 ajoute ce réglage ; vos fiches actuelles ne changent pas.
+- Revendiquer une fiche. Le propriétaire du site se connecte ou crée son compte webmaster, puis prouve que le site est à lui : une balise dans sa page d'accueil, un fichier à la racine du site, ou un lien reçu à une adresse de son domaine, valable 48 heures. La fiche passe sur son compte, son lien devient suivi, et vous recevez un e-mail.
+- Adresses e-mail cachées aux robots. Sur les pages publiques, chaque adresse devient un bouton « Cliquer pour voir l'e-mail ». Les robots qui ramassent les adresses pour le spam ne la trouvent plus ; le visiteur la voit d'un clic.
+- Panneau de chiffres en verre dépoli (sites publiés, en attente, catégories, lien vers la gestion), pour les thèmes qui le placent dans leur bandeau.
+- Badge des liens retour : il reprend l'icône de votre annuaire, réglée dans Apparence. La fleur de Super Arfooo ne sert plus qu'à défaut.
+- Page Par localité : le continent de votre pays principal passe en premier. Un annuaire français montrait l'Afrique avant l'Europe, par ordre alphabétique. La France vient en tête de l'Europe, et tous les drapeaux ont le même cadre : les cartes des pays restent alignées.
+- Pied de page public au modèle de l'installateur : Super Arfooo, son auteur, la licence et le forum des annuairistes. Les auteurs d'Arfooo restent cités, comme la licence le demande, dans le modèle des mentions légales et dans LICENSE.md.
+- Note de qualité : le bandeau qui l'explique est lisible sur tous les thèmes.
+
 ## 1.2.1 (30 novembre 2026)
 
 - Partenaires sur l'accueil : en haut de la page Annuaire > Partenaires, choisissez où ils s'affichent. Sur la page dédiée comme avant, en bas de la page d'accueil, ou les deux. Sur l'accueil, le bloc « Nos partenaires » reste compact : les bannières alignées, et le texte du lien pour un partenaire sans bannière. Un thème peut remplacer ce bloc (partner/homeBlock.tpl) pour l'habiller à sa façon. Sans réglage, rien ne change : la mise à jour 055 garde la page dédiée.

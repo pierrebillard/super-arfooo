@@ -62,7 +62,7 @@
 {/if}
 <a href="{$site|objurl:'siteDetails'}" class="site-row-more">{'siteItem_details'|lang}<span class="visually-hidden"> : {$site.siteTitle}</span></a>
 {if $site.url}
-<a href="{$site.url}" class="site-row-visit" target="_blank" rel="noopener" onclick="return visitSite({$site.siteId})">{'siteDetails_visit_site'|lang}</a>
+<a href="{$site.url}" class="site-row-visit" target="_blank" rel="noopener{if $site.unclaimed == '1'} nofollow{/if}" onclick="return visitSite({$site.siteId})">{'siteDetails_visit_site'|lang}</a>
 {/if}
 </p>
 </div>

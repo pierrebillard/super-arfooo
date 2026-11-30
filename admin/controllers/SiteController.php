@@ -210,7 +210,7 @@ class Admin_SiteController extends AppController
     {
         $this->viewClass = "JsonView";
         $result = SiteEditor::save($this->request, $this->session->get("email"), array(
-            'extraFields' => array('proposalForCategory', 'proposalForKeywords', 'descriptionDisplayMethod'),
+            'extraFields' => array('proposalForCategory', 'proposalForKeywords', 'descriptionDisplayMethod', 'unclaimed'),
             'keywordLimit' => 1000, // pas de limite pour l'administrateur
             'additionalCategories' => true,
         ));
