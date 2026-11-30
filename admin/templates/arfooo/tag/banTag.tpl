@@ -8,6 +8,6 @@
 </div>
 
 {* Expressions interdites dans les tags *}
-{include file='includes/banForms.tpl' banLabelKey="tagBan_tags" banOptions=$bannedTags banAddTitleKey="tagBan_h1" banAddAction="/admin/tag/saveNewTagBan" banAddName="bannedTags" banAddButtonKey="tagBan_button_ban_tags" banRemoveTitleKey="Remove tags banned" banRemoveAction="/admin/tag/deleteTagBan" banRemoveName="unbanTags" banRemoveButtonKey="tagBan_button_unban_tags"}
+{include file='includes/banForms.tpl' banLabelKey="tagBan_tags" banOptions=$bannedTags banAddTitleKey="tagBan_h1" banAddAction="/admin/tag/saveNewTagBan" banAddName="bannedTags" banAddButtonKey="tagBan_button_ban_tags" banRemoveTitleKey="tagBan_remove_title" banRemoveAction="/admin/tag/deleteTagBan" banRemoveName="unbanTags" banRemoveButtonKey="tagBan_button_unban_tags"}
 
 {include file='includes/footer.tpl'}

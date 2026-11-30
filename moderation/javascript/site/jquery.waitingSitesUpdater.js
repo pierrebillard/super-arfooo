@@ -2,10 +2,10 @@
  * Super Arfooo - file des fiches en attente tenue à jour sans recharger la page : toutes les dix secondes, les
  * fiches traitées ailleurs disparaissent et les nouvelles s'ajoutent
  *
- * Réécrit en novembre 2026. Mise en service : $.waitingSitesUpdater().
- * Les nouvelles fiches sont ajoutées après les fiches présentes, sans toucher à celles-ci. L'ancien script
- * réécrivait toute la liste : le texte en cours de frappe (raison d'un refus, e-mail) était perdu, et la
- * pagination prenait la couleur d'une fiche.
+ * Réécrit en novembre 2026, cartes en décembre 2026. Mise en service : $.waitingSitesUpdater().
+ * Les nouvelles fiches sont ajoutées après les fiches présentes, sans toucher à celles-ci : le texte en cours de
+ * frappe (raison d'un refus, e-mail) n'est jamais perdu. Les cartes gardent leurs classes (l'ancien script les
+ * remplaçait par les couleurs alternées de l'ancienne liste, ce qui défaisait la mise en page).
  */
 (function ($) {
 
@@ -16,15 +16,16 @@
         }).get();
 
         function items() {
-            return $holder.children("div[id^=siteItem]");
+            return $holder.children("[id^=siteItem]");
         }
 
-        /** Compteur de la page et couleurs alternées des fiches */
+        /** Compteur du titre, message « aucune fiche », fiches cochées */
         function repaint() {
             $("#countOfWaitingSites").text(siteIds.length);
-            items().each(function (index) {
-                this.className = "column_in_waiting_site_" + (index % 2 ? "blue" : "grey");
-            });
+            $("#wqEmpty").prop("hidden", items().length > 0);
+            if (window.arfoooWaitingCount) {
+                window.arfoooWaitingCount();
+            }
         }
 
         function refresh() {
@@ -38,11 +39,10 @@
                     return;
                 }
                 $.post(AppRouter.getRewrittedUrl('/moderation/site/getWaitingSitesHtml'), { siteIds: sites.toAdd.join(",") }, function (html) {
-                    var $last = items().last();
-                    if ($last.length) {
-                        $last.after(html);
-                    } else {
-                        $holder.prepend(html);
+                    var $html = $($.parseHTML(html));
+                    $holder.append($html);
+                    if (window.arfoooWaitingFold) {
+                        window.arfoooWaitingFold($holder);
                     }
                     repaint();
                 });

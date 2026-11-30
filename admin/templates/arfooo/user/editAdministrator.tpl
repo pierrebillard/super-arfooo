@@ -13,7 +13,7 @@
 {capture assign="rowField"}<input type="text" class="input_text_medium" name="login" value="{$administrator.login}" />{/capture}
 {include file='includes/row.tpl' rowKey="userAdministrator_login"}
 {capture assign="rowField"}<input type="text" class="input_text_medium" name="password" value="" />{/capture}
-{include file='includes/row.tpl' rowKey="userAdministrator_password"}
+{include file='includes/row.tpl' rowKey="userAdministrator_pass"}
 {capture assign="rowField"}<input type="submit" name="save" class="button" value="{'button_save'|lang}" /> {if $administrator.userId != 1}<input type="submit" name="delete" class="button" value="{'button_delete'|lang}" onclick="return $.confirmLinkClick('{'Do you really want to delete it?'|lang}', '{"/admin/user/delete/$administrator.userId"|url}');" />{/if}{/capture}
 {include file='includes/row.tpl'}
 </tbody>

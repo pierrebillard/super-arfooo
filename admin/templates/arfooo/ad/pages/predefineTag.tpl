@@ -17,12 +17,9 @@ setting.adPage = "{$adPage}";
 
 {* Publicités par défaut des pages d'un tag *}
 <form id="editAdsForm">
-<div class="title_h_1">
-<h1>{'predefineTag_h1'|lang}</h1>
-</div>
 {include file='ad/general.tpl'}
 <div class="title_h_2">
-<h2>{'predefineTag_h1'|lang}</h2>
+<h2>{'adIn_h2'|lang}</h2>
 </div>
 {capture assign="slotsArbo"}{'Root'|lang} &gt; {'predefineTag_tags'|lang}{/capture}
 {capture assign="slotsTitle"}{'predefineTag_tag_name'|lang}{/capture}

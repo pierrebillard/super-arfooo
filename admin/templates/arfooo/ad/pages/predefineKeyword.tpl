@@ -21,26 +21,20 @@ setting.adPage2 = "{$adPage2}";
 
 {* Publicités par défaut des pages d'un mot-clé (liste de fiches) *}
 <form id="editAdsForm">
-<div class="title_h_1">
-<h1>{'predefineKeyword_h1'|lang} - {'predefineKeyword_websites_list'|lang}</h1>
+<div class="title_h_2">
+<h2>{'predefineKeyword_websites_list'|lang}</h2>
 </div>
 {include file='ad/general.tpl'}
-<div class="title_h_2">
-<h2>{'predefineKeyword_h1'|lang} - {'predefineKeyword_websites_list'|lang}</h2>
-</div>
 {capture assign="adsMiddle"}{include file='ad/listSlots.tpl' slotsCount=$setting.sitesPerPageInKeywords}{/capture}
 {include file='ad/frame.tpl'}
 </form>
 
 {* Publicités par défaut des pages d'une initiale (liste de mots-clés) *}
 <form id="editAdsForm2">
-<div class="title_h_1">
-<h1>{'predefineKeyword_h1'|lang} - {'predefineKeyword_words_list'|lang}</h1>
+<div class="title_h_2">
+<h2>{'predefineKeyword_words_list'|lang}</h2>
 </div>
 {include file='ad/general.tpl'}
-<div class="title_h_2">
-<h2>{'predefineKeyword_h1'|lang} - {'predefineKeyword_words_list'|lang}</h2>
-</div>
 {capture assign="slotsText"}{'predefineKeyword_words_list'|lang}{/capture}
 {capture assign="adsMiddle"}{include file='ad/listSlots.tpl'}{/capture}
 {include file='ad/frame.tpl'}

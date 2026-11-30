@@ -63,6 +63,8 @@ return array(
         '055_partenaires_affichage.sql',
         '056_fiches_non_revendiquees.sql',
         '057_a_propos_partage_profils.sql',
+        '058_noms_modeles_emails.php',
+        '059_gabarits_admin_recompiles.php',
     ),
     'rows' => array(
         'adslots' => array(

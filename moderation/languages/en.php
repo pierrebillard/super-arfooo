@@ -50,15 +50,15 @@ $language['Do you really want to delete it?'] = 'Do you confirm the deletion?';
 
 //// --> template/templateName/includes/
 // footer.tpl & footerLogin.tpl
-$language['includesFooter_credit'] = 'Based on Arfooo, by Guillaume Hocine and Adrian Galewski';
-$language['includesFooter_modernized'] = 'Modernized by';
-$language['includesFooter_legacy_link'] = 'https://super-webmaster.com/';
-$language['includesFooter_legacy'] = 'Super Webmaster';
+$language['includesFooter_powered'] = 'Powered by';
+$language['includesFooter_by'] = 'by Pierre Billard';
+$language['includesFooter_free'] = 'free and open source, licensed under';
+$language['includesFooter_license_url'] = 'https://creativecommons.org/licenses/by/4.0/';
+$language['includesFooter_forum'] = 'Directory owners forum';
 $language['adminBrand_by'] = 'by';
 $language['adminBrand_view_site'] = 'View the directory';
 $language['adminBrand_area'] = 'Moderation';
 $language['sites in wait'] = 'site(s) waiting';
-$language['includesFooter_date'] = '2007 - ' . date('Y');
 $language['includesFooter_generatedIn'] = 'Page generated in';
 $language['includesFooter_queries'] = 'SQL queries';   
 
@@ -301,6 +301,18 @@ $language['siteWaiting_missing_reason'] = 'Listings not processed: write the rea
 $language['siteWaiting_corrections_pending'] = 'Listings waiting for the webmaster\'s correction';
 $language['siteWaiting_auto_at'] = 'Automatic approval planned on';
 $language['siteWaiting_auto_blocked'] = 'Automatic approval blocked:';
+$language['siteWaiting_select'] = 'Select this listing';
+$language['siteWaiting_received'] = 'received on';
+$language['siteWaiting_offer'] = 'Offer';
+$language['siteWaiting_open_site'] = 'Open the website';
+$language['siteWaiting_read_more'] = 'Read the whole description';
+$language['siteWaiting_read_less'] = 'Collapse the description';
+$language['siteWaiting_reason_toggle'] = 'Reason and email to the webmaster';
+$language['siteWaiting_need_reason'] = 'Write the reason first: the webmaster receives it with the correction request or the refusal.';
+$language['siteWaiting_selected'] = 'selected';
+$language['siteWaiting_bulk'] = 'For the selected listings:';
+$language['siteWaiting_bulk_apply'] = 'Apply';
+$language['siteWaiting_empty'] = 'No listing waiting. New submissions will appear here.';
 
 if ($languageName == 'English')
 {

@@ -1,96 +1,104 @@
-{* Une fiche de la file d'attente ($site) : case à cocher, miniature, détail, raison de la décision et
-   e-mail au webmaster (message par défaut ou personnalisé). Scripts : moderation/javascript/site/waitingOnLoad.js *}
-<div class="column_in_waiting_site_{cycle values='grey,blue'}" id="siteItem{$site.siteId}">
-<div class="column_in_waiting_site_checkbox">
-<input type="checkbox" class="checkbox" name="siteIds[]" value="{$site.siteId}" />
-</div>
-<div class="column_in_waiting_site_image">
-<img alt="{$site.siteTitle}" src="{$site.imageSrc}" class="website_image" />
-{if $setting.countryFlagsEnabled && $site.countryCode}
-<img src="{"/templates/arfooo/images/flags/$site.countryCode"|resurl}.png" alt="{$site.countryCode}" class="flag_image" />
-{/if}
-</div>
-<div class="column_in_waiting_site_text">
-{* Date, titre, offre payante et délai promis *}
-{$site.creationDate} - <strong>{$site.siteTitle}</strong>{if $site.siteType == 'premium' && $site.packageName} - <strong>{$site.packageName}</strong>{/if}{if $site.validationDeadlineText} ({'siteWaiting_deadline'|lang} : <span{if $site.validationLate} style="color:#cf3e1c"{/if}>{$site.validationDeadlineText}</span>){/if}
-<br />
-<a href="{$site.url}" title="{$site.siteTitle}" class="link_url_direct" target="_blank">{$site.url}</a> [ <a href="{"/moderation/site/edit/$site.siteId"|url}" class="link_edit_site" >{'siteWaiting_edit_website'|lang}</a> ]
-<br />
-{'siteWaiting_description'|lang} : {$site.description}
-<br />
-{if $site.qualityNotes}
-<div class="quality-alert">
-<strong>{'quality_alert_title'|lang}</strong>
-<ul>{foreach from=$site.qualityNotes value=note}<li>{$note}</li>{/foreach}</ul>
-</div>
-{/if}
-{if $site.autoValidateText}<br /><em>{'siteWaiting_auto_at'|lang} {$site.autoValidateText}</em>{/if}
-{if $site.autoValidationBlocked}<br /><strong>{'siteWaiting_auto_blocked'|lang}</strong> {$site.autoValidationBlocked}{/if}
-<div class="decision-reason">
-<label for="reason{$site.siteId}"><strong>{'siteWaiting_reason'|lang}</strong></label><br />
-<textarea class="textarea_extra_large" id="reason{$site.siteId}" name="reason[{$site.siteId}]" cols="50" rows="3" placeholder="{'siteWaiting_reason_placeholder'|lang}"></textarea>
+{* Une fiche de la file d'attente ($site), en carte : en-tête (titre, adresse, date, offre, délai), vignette, détails,
+   description repliable, décision directe (Valider, Demander une correction, Refuser) et raison ou e-mail au webmaster.
+   Même gabarit que admin/templates/arfooo/site/waitingItem.tpl (seule l'adresse « Modifier la fiche » change) :
+   la file de l'administration ajoute les fiches nouvelles avec celui de la modération (jquery.waitingSitesUpdater.js).
+   Les noms des champs (siteIds[], reason[], emailType[], messageId[], subject[], description[]) ne changent pas.
+   Scripts : moderation/javascript/site/waitingOnLoad.js *}
+<article class="wq-card{if $site.validationLate} wq-card--late{/if}" id="siteItem{$site.siteId}">
+<header class="wq-head">
+  <label class="wq-check" title="{'siteWaiting_select'|lang}"><input type="checkbox" class="checkbox" name="siteIds[]" value="{$site.siteId}" /><span class="wq-sr">{'siteWaiting_select'|lang}</span></label>
+  <div class="wq-title">
+    <h2>{$site.siteTitle}</h2>
+    <p class="wq-sub"><a href="{$site.url}" target="_blank" rel="noopener">{$site.url}</a> <span aria-hidden="true">·</span> {'siteWaiting_received'|lang} {$site.creationDate}</p>
+  </div>
+  <div class="wq-tags">
+    {if $site.siteType == "premium"}<span class="wq-tag wq-tag--paid">{if $site.packageName}{$site.packageName}{else}{'siteWaiting_payment_premium'|lang}{/if}</span>{else}<span class="wq-tag">{'siteWaiting_payment_free'|lang}</span>{/if}
+    {if $site.validationDeadlineText}<span class="wq-tag{if $site.validationLate} wq-tag--late{/if}">{'siteWaiting_deadline'|lang} {$site.validationDeadlineText}</span>{/if}
+  </div>
+</header>
+
+<div class="wq-body">
+  <div class="wq-thumb">
+    <img alt="" src="{$site.imageSrc}" loading="lazy" />
+    {if $setting.countryFlagsEnabled && $site.countryCode}<img src="{"/templates/arfooo/images/flags/$site.countryCode"|resurl}.png" alt="{$site.countryCode}" class="wq-flag" />{/if}
+  </div>
+  <div class="wq-main">
+    <dl class="wq-meta">
+      <dt>{'siteWaiting_cat'|lang}</dt>
+      <dd>{foreach from=$site.categoryParentsData value=category name=path}{if $templatelite.foreach.path.iteration > 1} <span class="wq-sep" aria-hidden="true">›</span> {/if}{$category.name}{/foreach}</dd>
+      {if $site.proposalForCategory}<dt>{'siteWaiting_suggest_cat'|lang}</dt><dd>{$site.proposalForCategory}</dd>{/if}
+      {if $setting.keywordsEnabled && ($site.keywords || $site.proposalForKeywords)}
+      <dt>{'siteWaiting_keywords'|lang}</dt>
+      <dd>{foreach from=$site.keywords value=keyword name=kw}{if $templatelite.foreach.kw.iteration > 1}, {/if}{$keyword.keyword}{/foreach}{if $site.proposalForKeywords}{if $site.keywords} · {/if}<em>{'siteWaiting_suggest_key'|lang} : {$site.proposalForKeywords}</em>{/if}</dd>
+      {/if}
+      {if $site.returnBond}<dt>{'siteWaiting_backlink'|lang}</dt><dd><a href="{$site.returnBond}" target="_blank" rel="noopener">{$site.returnBond}</a></dd>{/if}
+      {if $site.rssFeedOfSite}<dt>{'siteWaiting_rss_feed'|lang}</dt><dd>{$site.rssTitle} <a href="{$site.rssFeedOfSite}" target="_blank" rel="noopener">{$site.rssFeedOfSite}</a></dd>{/if}
+      {if $site.siteType != "basic"}
+      <dt>{'siteWaiting_offer'|lang}</dt>
+      <dd>{if $site.packageName}{$site.packageName}{else}{'siteWaiting_payment_premium'|lang}{/if}{if $site.paymentProcessorName} · {$site.paymentProcessorName}{/if} · {'siteWaiting_payment_status'|lang} :
+        {if $site.paymentStatus == "pending"}<span class="wq-pill wq-pill--warn">{'siteWaiting_payment_pending'|lang}</span>{elseif $site.paymentStatus == "denied"}<span class="wq-pill wq-pill--ko">{'siteWaiting_payment_denied'|lang}</span>{else}<span class="wq-pill wq-pill--ok">{'siteWaiting_payment_paid'|lang}</span>{/if}</dd>
+      {/if}
+      {if $setting.emailConfirmationEnabled && !$setting.registrationOfWebmastersEnabled}
+      <dt>{'siteWaiting_email_confirmed'|lang}</dt><dd>{if $site.emailConfirmed}<span class="wq-pill wq-pill--ok">{'Yes'|lang}</span>{else}<span class="wq-pill wq-pill--warn">{'No'|lang}</span>{/if}</dd>
+      {/if}
+    </dl>
+
+    {if $site.qualityNotes}
+    <div class="quality-alert">
+      <strong>{'quality_alert_title'|lang}</strong>
+      <ul>{foreach from=$site.qualityNotes value=note}<li>{$note}</li>{/foreach}</ul>
+    </div>
+    {/if}
+
+    <div class="wq-desc" data-wq-desc>{$site.description|htmlspecialchars_decode|strip_tags}</div>
+    <button type="button" class="wq-more" data-wq-more hidden data-more="{'siteWaiting_read_more'|lang}" data-less="{'siteWaiting_read_less'|lang}">{'siteWaiting_read_more'|lang}</button>
+
+    {if $site.autoValidateText}<p class="wq-note">{'siteWaiting_auto_at'|lang} {$site.autoValidateText}</p>{/if}
+    {if $site.autoValidationBlocked}<p class="wq-note wq-note--warn"><strong>{'siteWaiting_auto_blocked'|lang}</strong> {$site.autoValidationBlocked}</p>{/if}
+  </div>
 </div>
 
-{'siteWaiting_rss_feed'|lang} : {$site.rssTitle} <a href="{$site.rssFeedOfSite}" >{$site.rssFeedOfSite}</a>
-<br />
-{if $setting.keywordsEnabled}
-{'siteWaiting_keywords'|lang} : {foreach from=$site.keywords value=keyword name=loop}{if $templatelite.foreach.loop.iteration > 1}, {/if}{$keyword.keyword}{/foreach}
-<br />
-{/if}
-{'siteWaiting_cat'|lang} : <b>{'Root'|lang}</b> &gt; {foreach from=$site.categoryParentsData value=category} <b>{$category.name}</b> &gt; {/foreach} <b>{$site.siteTitle}</b>
-<br />
-{'siteWaiting_suggest_cat'|lang} : {$site.proposalForCategory}
-<br />
-{if $setting.keywordsEnabled}
-{'siteWaiting_suggest_key'|lang} : {$site.proposalForKeywords}
-<br />
-{/if}
-{if $site.returnBond}
-{'siteWaiting_backlink'|lang} : <a href="{$site.returnBond}" class="link_url_return" >{$site.returnBond}</a>
-<br />
-{/if}
-{* Offre et paiement *}
-{'siteWaiting_payment_detail'|lang} :
-{if $site.siteType == "basic"}
-{'siteWaiting_payment_free'|lang}
-{else}
-{'siteWaiting_payment_premium'|lang} -  {$site.packageName} - {$site.paymentProcessorName}<br/>
-{'siteWaiting_payment_status'|lang} : {if $site.paymentStatus == "pending"}{'siteWaiting_payment_pending'|lang}{elseif $site.paymentStatus == "denied"}{'siteWaiting_payment_denied'|lang}{else}{'siteWaiting_payment_paid'|lang}{/if}
-{/if}
-<br />
-{if $setting.emailConfirmationEnabled && !$setting.registrationOfWebmastersEnabled}
-{'siteWaiting_email_confirmed'|lang} :
-{if $site.emailConfirmed} {'Yes'|lang} {else} {'No'|lang} {/if}
-<br />
-{/if}
-<br />
-<b>{'siteWaiting_select_email'|lang}:</b>
-<br />
-<input type="radio" name="emailType[{$site.siteId}]" value="default" checked="checked" siteid="{$site.siteId}" /> {'siteWaiting_email_default'|lang} &nbsp;&nbsp;<input type="radio" name="emailType[{$site.siteId}]" value="custom" siteid="{$site.siteId}"/> {'siteWaiting_email_custo'|lang}
-<br />
-<table class="table3" cellspacing="1" style="display:none" id="messageTable[{$site.siteId}]">
-<tbody>
-{if !empty($emailMessages)}
-{capture assign="rowField"}<select name="messageId[{$site.siteId}]">
-	<option value="">{'siteWaiting_select_customized_email'|lang}</option>
-	{foreach from=$emailMessages value=email key=messageId}
-	<option value="{$messageId}">{$email.userText}</option>
-	{/foreach}
-	</select>{/capture}
-{include file='includes/row.tpl' rowKey="siteWaiting_predefined_email"}
-{/if}
-{capture assign="rowField"}<input type="text" class="input_text_large" name="subject[{$site.siteId}]" value="" />{/capture}
-{include file='includes/row.tpl' rowKey="siteWaiting_subject"}
-{capture assign="rowField"}
-	{* Variables remplacées à l'envoi, ajoutées au texte par waitingOnLoad.js *}
-	{foreach from=$messageCodeRows value=codes}
-	{foreach from=$codes value=code}<input type="button" class="button autocode" value="[{$code}]" /> {/foreach}<br/>
-	{/foreach}
-	<textarea class="textarea_extra_large" name="description[{$site.siteId}]" cols="50" rows="5"></textarea>
-{/capture}
-{include file='includes/row.tpl' rowKey="siteWaiting_message"}
-</tbody>
-</table>
-
-</div>
-</div>
+<footer class="wq-decide">
+  <div class="wq-actions">
+    <button type="button" class="wq-btn wq-btn--ok" data-wq-decide="validated">{'siteWaiting_validate'|lang}</button>
+    <button type="button" class="wq-btn" data-wq-decide="correction">{'siteWaiting_correction'|lang}</button>
+    <button type="button" class="wq-btn wq-btn--ko" data-wq-decide="banned">{'siteWaiting_refuse_final'|lang}</button>
+    <a class="wq-link" href="{"/moderation/site/edit/$site.siteId"|url}">{'siteWaiting_edit_website'|lang}</a>
+    <a class="wq-link" href="{$site.url}" target="_blank" rel="noopener">{'siteWaiting_open_site'|lang} ↗</a>
+  </div>
+  <details class="wq-reason">
+    <summary>{'siteWaiting_reason_toggle'|lang}</summary>
+    <label for="reason{$site.siteId}">{'siteWaiting_reason'|lang}</label>
+    <textarea id="reason{$site.siteId}" name="reason[{$site.siteId}]" rows="3" placeholder="{'siteWaiting_reason_placeholder'|lang}"></textarea>
+    <p class="wq-need" data-wq-need hidden>{'siteWaiting_need_reason'|lang}</p>
+    <fieldset class="wq-email">
+      <legend>{'siteWaiting_select_email'|lang}</legend>
+      <label><input type="radio" name="emailType[{$site.siteId}]" value="default" checked="checked" siteid="{$site.siteId}" /> {'siteWaiting_email_default'|lang}</label>
+      <label><input type="radio" name="emailType[{$site.siteId}]" value="custom" siteid="{$site.siteId}" /> {'siteWaiting_email_custo'|lang}</label>
+    </fieldset>
+    <table class="table3 wq-custom" cellspacing="1" style="display:none" id="messageTable[{$site.siteId}]">
+    <tbody>
+    {if !empty($emailMessages)}
+    {capture assign="rowField"}<select name="messageId[{$site.siteId}]">
+    	<option value="">{'siteWaiting_select_customized_email'|lang}</option>
+    	{foreach from=$emailMessages value=email key=messageId}
+    	<option value="{$messageId}">{$email.userText}</option>
+    	{/foreach}
+    	</select>{/capture}
+    {include file='includes/row.tpl' rowKey="siteWaiting_predefined_email"}
+    {/if}
+    {capture assign="rowField"}<input type="text" class="input_text_large" name="subject[{$site.siteId}]" value="" />{/capture}
+    {include file='includes/row.tpl' rowKey="siteWaiting_subject"}
+    {capture assign="rowField"}
+    	{* Variables remplacées à l'envoi, ajoutées au texte par waitingOnLoad.js (classe autocode) *}
+    	{foreach from=$messageCodeRows value=codes}
+    	{foreach from=$codes value=code}<input type="button" class="button autocode" value="[{$code}]" /> {/foreach}<br/>
+    	{/foreach}
+    	<textarea class="textarea_extra_large" name="description[{$site.siteId}]" cols="50" rows="5"></textarea>
+    {/capture}
+    {include file='includes/row.tpl' rowKey="siteWaiting_message"}
+    </tbody>
+    </table>
+  </details>
+</footer>
+</article>

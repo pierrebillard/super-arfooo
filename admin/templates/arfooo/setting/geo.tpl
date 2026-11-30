@@ -57,12 +57,13 @@
 </fieldset>
 {/foreach}
 
-<div class="form-actions">
-  <label class="inline-check"><input type="checkbox" name="geoEnabled" value="1"{if $geoEnabled} checked="checked"{/if} /> {'geoCountries_enabled'|lang}</label>
+{* Deux options l'une sous l'autre, l'aide sous la seconde, puis le bouton *}
+<div class="geo-options">
+  <label class="geo-option"><input type="checkbox" name="geoEnabled" value="1"{if $geoEnabled} checked="checked"{/if} /> <span>{'geoCountries_enabled'|lang}</span></label>
   {* Sites acceptés selon leur pays (components/CountryCheck.php) *}
-  <label class="inline-check"><input type="checkbox" name="restrictCountries" value="1"{if $restrictCountries} checked="checked"{/if} /> {'geoCountries_restrict'|lang}</label>
-  <p><small>{'geoCountries_restrict_help'|lang}</small></p>
-  <input type="submit" class="button" value="{'button_save'|lang}" />
+  <label class="geo-option"><input type="checkbox" name="restrictCountries" value="1"{if $restrictCountries} checked="checked"{/if} /> <span>{'geoCountries_restrict'|lang}</span></label>
+  <p class="geo-option-help"><small>{'geoCountries_restrict_help'|lang}</small></p>
+  <div><input type="submit" class="button" value="{'button_save'|lang}" /></div>
 </div>
 </form>
 

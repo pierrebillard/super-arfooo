@@ -2,6 +2,21 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.3.2 (1er décembre 2026)
+
+Version tirée d'une revue des 62 pages de l'administration, une par une.
+
+- Sites en attente : chaque fiche devient une carte. Titre, adresse, date, offre et délai (en rouge s'il est dépassé), vignette, catégorie et description, puis les boutons Valider, Demander une correction et Refus définitif sur la carte même. Une correction ou un refus sans raison ne part pas : le volet de la raison s'ouvre. La barre « Pour les fiches cochées » reste en haut de l'écran pendant que vous descendez la liste. La modération a la même page.
+- Modifier la fiche, dans l'administration et la modération : le formulaire occupe toute la largeur. Il n'en prenait que la moitié.
+- Les champs longs, comme l'objet et le texte d'un e-mail, prennent la largeur de leur colonne. L'éditeur de texte aussi : bloqué à 360 pixels, il débordait sur un téléphone dans le formulaire d'inscription.
+- Modèles d'e-mails : les noms hérités d'Arfooo, en anglais (« When you validate a site »...), prennent ceux d'un annuaire neuf, dans la langue de l'annuaire. La mise à jour 058 laisse tel quel un nom que vous avez changé.
+- Publicité : la maquette des emplacements est refaite. Chaque emplacement est un cadre en pointillés avec sa liste, « Aucune publicité » remplace « ad off » et chaque page porte son nom en français.
+- Pays couverts : les deux options passent l'une sous l'autre, l'aide en dessous. Elles étaient tassées en colonnes de trois mots.
+- Le pied de page de l'administration et de la modération reprend celui des pages publiques.
+- Plan du site : les pages À propos, contact, mentions légales et partenaires y entrent. Une mise à jour le refait tout de suite, sans attendre l'heure de cache.
+- Trois textes restaient en anglais ou affichaient leur clé : lever le bannissement d'un tag, le mot de passe d'un administrateur, le compteur de caractères de la description.
+- Correction : après une mise à jour, l'administration et la modération gardaient leurs anciennes traductions tant qu'une page n'avait pas changé. Elles sont remises à neuf à chaque mise à jour ; la 059 fait ce ménage une fois pour les annuaires déjà installés.
+
 ## 1.3.1 (1er décembre 2026)
 
 Version tirée de l'audit SEO et IA d'un annuaire en service.

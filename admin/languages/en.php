@@ -62,6 +62,7 @@ $language['Left menu'] = 'Left menu';
 $language['Right menu'] = 'Right menu';
 $language['Root'] = 'Root';
 $language['FOOTER'] = 'FOOTER';
+$language['adCriteria_none'] = 'No ad';
 
 
 //// --> template/templateName/ad/
@@ -73,8 +74,18 @@ $language['adEditCriteria_form_title1'] = 'HTML and JavaScript code';
 $language['adEditCriteria_form_desc1'] = 'The code given by your ad network, with the HTML around it if needed.';
 
 // in.tpl
-$language['adIn_html_title'] = 'Advertising in';
-$language['adIn_h1'] = 'Advertising in';
+$language['adIn_html_title'] = 'Advertising on the page';
+$language['adIn_h1'] = 'Advertising on the page';
+$language['adIn_h2'] = 'Slots on the page';
+$language['adPageName_news'] = 'New sites';
+$language['adPageName_topHits'] = 'Most visited';
+$language['adPageName_topNotes'] = 'Top rated';
+$language['adPageName_topRank'] = 'Top quality';
+$language['adPageName_topReferrers'] = 'Top referrers';
+$language['adPageName_search'] = 'Search results';
+$language['adPageName_contact'] = 'Contact';
+$language['adPageName_error404'] = 'Not found (404)';
+$language['adPageName_allcategories'] = 'All categories';
 $language['adIn_activate'] = 'Show advertising';
 
 // index.tpl
@@ -313,9 +324,11 @@ $language['extraFieldItemForm_file_title'] = 'File title';
 
 //// --> template/templateName/includes/
 // footer.tpl & footerLogin.tpl
-$language['includesFooter_credit'] = 'Based on Arfooo, by Guillaume Hocine and Adrian Galewski';
-$language['includesFooter_modernized'] = 'Modernized by';
-$language['includesFooter_legacy_link'] = 'https://super-webmaster.com/';
+$language['includesFooter_powered'] = 'Powered by';
+$language['includesFooter_by'] = 'by Pierre Billard';
+$language['includesFooter_free'] = 'free and open source, licensed under';
+$language['includesFooter_license_url'] = 'https://creativecommons.org/licenses/by/4.0/';
+$language['includesFooter_forum'] = 'Directory owners forum';
 $language['adminBrand_by'] = 'by';
 $language['adminBrand_view_site'] = 'View the directory';
 $language['adminBrand_forum'] = 'Help forum';
@@ -323,8 +336,6 @@ $language['adminBrand_forum_title'] = 'Ask other directory owners your questions
 $language['adminForum_url'] = 'https://forum.super-webmaster.com/';
 $language['adminProduct_url'] = 'https://super-webmaster.com/annuaire/super-arfooo.php';
 $language['adminGithub_url'] = 'https://github.com/pierrebillard/super-arfooo';
-$language['includesFooter_legacy'] = 'Super Webmaster';
-$language['includesFooter_date'] = '2007 - ' . date('Y');
 $language['includesFooter_generatedIn'] = 'Page generated in';
 $language['includesFooter_queries'] = 'Queries';
 
@@ -1538,6 +1549,7 @@ $language['tagBan_desc2'] = 'The asterisk (*) stands for any run of characters.'
 $language['tagBan_tags'] = 'Tags';
 $language['tagBan_button_ban_tags'] = 'Ban';
 $language['tagBan_button_unban_tags'] = 'Unban';
+$language['tagBan_remove_title'] = 'Unban tags';
 
 // index.tpl
 $language['tagIndex_html_title'] = 'Manage tags';
@@ -1802,6 +1814,18 @@ $language['siteWaiting_missing_reason'] = 'Listings not processed: write the rea
 $language['siteWaiting_corrections_pending'] = 'Listings waiting for the webmaster\'s correction';
 $language['siteWaiting_auto_at'] = 'Automatic approval planned on';
 $language['siteWaiting_auto_blocked'] = 'Automatic approval blocked:';
+$language['siteWaiting_select'] = 'Select this listing';
+$language['siteWaiting_received'] = 'received on';
+$language['siteWaiting_offer'] = 'Offer';
+$language['siteWaiting_open_site'] = 'Open the website';
+$language['siteWaiting_read_more'] = 'Read the whole description';
+$language['siteWaiting_read_less'] = 'Collapse the description';
+$language['siteWaiting_reason_toggle'] = 'Reason and email to the webmaster';
+$language['siteWaiting_need_reason'] = 'Write the reason first: the webmaster receives it with the correction request or the refusal.';
+$language['siteWaiting_selected'] = 'selected';
+$language['siteWaiting_bulk'] = 'For the selected listings:';
+$language['siteWaiting_bulk_apply'] = 'Apply';
+$language['siteWaiting_empty'] = 'No listing waiting. New submissions will appear here.';
 $language['adminOffers_title'] = 'Plans and approval';
 $language['adminOffers_saved'] = 'Settings saved. Waiting listings get a new slot based on these settings.';
 $language['adminOffers_intro'] = 'For each plan: the price, the approval time shown to webmasters, the featured duration and, if you wish, an automatic approval slot counted from submission (or resubmission after a correction). The exact time is drawn at random within the slot.';

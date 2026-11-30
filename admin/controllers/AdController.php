@@ -44,7 +44,9 @@ class Admin_AdController extends AppController
         $this->set("itemsPerPage", $setting ? Config::get($setting) : 0);
         $this->set("adCriterias", $this->adCriteria->getSelectList());
         $this->set("adPage", $page);
-        $this->set("adPageDescription", str_replace("_", " ", NameTool::underscore($page)));
+        // Nom de la page dans la langue de l'administration (adPageName_news...), sinon son nom technique
+        $name = _t("adPageName_" . $page);
+        $this->set("adPageDescription", $name !== "adPageName_" . $page ? $name : str_replace("_", " ", NameTool::underscore($page)));
 
         // Pages à gabarit propre (prédéfinitions, accueil)
         if (strpos($page, "predefine") === 0 || $page == "index") {

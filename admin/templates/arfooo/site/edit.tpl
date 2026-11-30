@@ -115,7 +115,7 @@ setting.webmasterDataUrl = "/admin/site/getWebmasterData";
 		<input type="radio" name="descriptionDisplayMethod" value="htmlAdmin"> {'siteEdit_website_html_admin'|lang}<br />
 		{/if}
 		<textarea class="textarea_extra_large" name="description" cols="50" rows="5" id="itemDescription"></textarea><br/>
-		<span id="descriptionCharsLeftCounter"></span> characters
+		<span id="descriptionCharsLeftCounter"></span> {'categoryIndex_website_description_characters'|lang}
 {/capture}
 {include file='includes/row.tpl' rowKey="siteEdit_website_desc"}
 {capture assign="rowAfter"}<br /><small>{'siteEdit_seo_title_help'|lang}</small>{/capture}

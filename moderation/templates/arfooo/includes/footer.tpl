@@ -8,7 +8,8 @@
 
 <div id="bottom">
 <div id="column_bottom">
-{'includesFooter_credit'|lang} | {'includesFooter_modernized'|lang} <a href="{'includesFooter_legacy_link'|lang}" target="_blank" class="link_footer">{'includesFooter_legacy'|lang}</a> &copy; {'includesFooter_date'|lang}{display_time}
+{* Même crédit que le pied des pages publiques ; les auteurs d'Arfooo sont cités dans LICENSE.md et le modèle des mentions légales *}
+{'includesFooter_powered'|lang} <a href="https://super-webmaster.com/super-arfooo.php" target="_blank" class="link_footer">Super Arfooo</a> {'includesFooter_by'|lang} · <a href="https://super-webmaster.com/" target="_blank" class="link_footer">Super Webmaster</a> · {'includesFooter_free'|lang} <a href="{'includesFooter_license_url'|lang}" target="_blank" rel="license" class="link_footer">Creative Commons BY 4.0</a> · <a href="https://forum.super-webmaster.com/" target="_blank" class="link_footer">{'includesFooter_forum'|lang}</a>{display_time}
 </div>
 </div>
 

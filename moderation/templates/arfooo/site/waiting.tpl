@@ -19,24 +19,25 @@ setting.skipAutoRefresh = true;
 {if $missingReason}<p class="quality-alert"><strong>{'siteWaiting_missing_reason'|lang}</strong> ({$missingReason})</p>{/if}
 {if $correctionCount}<p>{'siteWaiting_corrections_pending'|lang} : <strong>{$correctionCount}</strong></p>{/if}
 
-{* Fiches en attente : une décision pour toutes les fiches cochées *}
+{* Décision pour les fiches cochées : barre collée en haut de la liste ; chaque carte a aussi ses boutons directs *}
 <form action="{'/moderation/site/updateSiteState'|url}" method="post" id="waitingSitesForm">
-<div id="holderOfWaitingSites">
+<div class="wq-bar" id="wqBar">
+  <label class="wq-bar-all"><input type="checkbox" id="selectAllButton" /> {'siteWaiting_button_check'|lang}</label>
+  <span class="wq-bar-count"><strong id="wqSelectedCount">0</strong> {'siteWaiting_selected'|lang}</span>
+  <span class="wq-bar-spacer"></span>
+  <label class="wq-bar-label" for="wqStatus">{'siteWaiting_bulk'|lang}</label>
+  <select name="status" id="wqStatus">
+  <option value="validated" selected="selected">{'siteWaiting_validate'|lang}</option>
+  <option value="correction">{'siteWaiting_correction'|lang}</option>
+  <option value="banned">{'siteWaiting_refuse_final'|lang}</option>
+  </select>
+  <input type="submit" class="button" value="{'siteWaiting_bulk_apply'|lang}" />
+</div>
+<div id="holderOfWaitingSites" class="wq-list">
 {include file='site/item.tpl'}
-
+</div>
+{if !$sites}<p class="wq-empty" id="wqEmpty">{'siteWaiting_empty'|lang}</p>{/if}
 {include file="includes/pageNavigation.tpl"}
-
-</div>
-<div class="column_in_waiting_site_button">
-<select name="status" >
-<option value="validated" selected="selected"> {'siteWaiting_validate'|lang} </option>
-<option value="correction" > {'siteWaiting_correction'|lang} </option>
-<option value="banned" > {'siteWaiting_refuse_final'|lang} </option>
-</select>
-<input type="button" class="button" value="{'siteWaiting_button_check'|lang}" id="selectAllButton" />
-<input type="submit" class="button" value="{'siteWaiting_button_ok'|lang}" />
-</div>
-
 </form>
 
 {include file='includes/footer.tpl'}

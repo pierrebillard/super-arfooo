@@ -11,7 +11,8 @@ class AdCriteriaModel extends Model
     /** Liste pour un menu de choix : 0 = pas de publicité, puis numéro => nom */
     function getSelectList()
     {
-        return array("0" => "ad off") + $this->getArray(null, "name");
+        // Premier choix de chaque emplacement : pas de publicité (libellé dans la langue de l'administration)
+        return array("0" => _t("adCriteria_none")) + $this->getArray(null, "name");
     }
 
     /** Supprime la publicité et ses emplacements sur les pages */

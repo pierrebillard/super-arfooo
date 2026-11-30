@@ -211,7 +211,12 @@ class Updater
         } catch (Throwable $e) {
             $this->step('migrations', false, $e->getMessage());
         }
+        // (plan du site compris : une version peut changer les pages qu'il annonce, il ne doit pas attendre une heure)
+        // Gabarits compilés : ceux des thèmes publics (compiled/thème/langue/) et ceux de l'administration et de la
+        // modération (compiled/admin/thème/langue/), qui gardent sinon les anciennes traductions
         foreach (array_merge(glob(CODE_ROOT_DIR . 'cache/arfooo_cache_*') ?: array(), glob(CODE_ROOT_DIR . 'compiled/*/*/*.php') ?: array(),
+                             glob(CODE_ROOT_DIR . 'compiled/*/*/*/*.php') ?: array(),
+                             glob(CODE_ROOT_DIR . 'cache/sitemap-*.xml') ?: array(),
                              array(CODE_ROOT_DIR . 'cache/update_info.json', CODE_ROOT_DIR . 'cache/category_vocabulary.php')) as $f) {
             @unlink($f);
         }

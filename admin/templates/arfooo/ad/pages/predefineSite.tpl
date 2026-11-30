@@ -18,12 +18,9 @@ setting.adPage = "{$adPage}";
 
 {* Publicités par défaut des pages de fiche *}
 <form id="editAdsForm">
-<div class="title_h_1">
-<h1>{'predefineSite_h1'|lang}</h1>
-</div>
 {include file='ad/general.tpl'}
 <div class="title_h_2">
-<h2>{'predefineSite_h1'|lang}</h2>
+<h2>{'adIn_h2'|lang}</h2>
 </div>
 {capture assign="slotsArbo"}{'Root'|lang} &gt; {'Websites'|lang}{/capture}
 {capture assign="slotsTitle"}{'predefineSite_website_title'|lang}{/capture}

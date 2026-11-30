@@ -65,7 +65,7 @@
 {* Accueil : le projet, Super Webmaster, et le forum d'entraide pour toute question *}
 <section class="dash-card dash-welcome">
 <p>{'mainIndex_desc1'|lang}</p>
-<p>{'mainIndex_desc2'|lang} <a href="{'includesFooter_legacy_link'|lang}" target="_blank" rel="noopener">super-webmaster.com</a>.</p>
+<p>{'mainIndex_desc2'|lang} <a href="https://super-webmaster.com/" target="_blank" rel="noopener">super-webmaster.com</a>.</p>
 <div class="dash-forum">
 <span class="dash-forum__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h10A1.5 1.5 0 0 1 17 5.5v6a1.5 1.5 0 0 1-1.5 1.5H10l-3.5 3v-3h-1A1.5 1.5 0 0 1 4 11.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19.5 9.5h.5A1.5 1.5 0 0 1 21.5 11v5a1.5 1.5 0 0 1-1.5 1.5h-.5V20l-3-2.5h-4A1.5 1.5 0 0 1 11 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
 <p class="dash-forum__text"><strong>{'mainIndex_forum_title'|lang}</strong><br />{'mainIndex_forum_text'|lang}</p>

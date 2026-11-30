@@ -61,7 +61,8 @@ $language['HORIZONTAL MENU'] = 'MENU HORIZONTAL';
 $language['Left menu'] = 'Menu de gauche';
 $language['Right menu'] = 'Menu de droite';
 $language['Root'] = 'Racine';
-$language['FOOTER'] = 'FOOTER';
+$language['FOOTER'] = 'PIED DE PAGE';
+$language['adCriteria_none'] = 'Aucune publicité';
 
 
 //// --> template/templateName/ad/
@@ -73,8 +74,18 @@ $language['adEditCriteria_form_title1'] = 'Code HTML et JavaScript';
 $language['adEditCriteria_form_desc1'] = 'Le code fourni par votre régie publicitaire, avec le HTML qui l\'entoure si besoin.';
 
 // in.tpl
-$language['adIn_html_title'] = 'Publicité dans';
-$language['adIn_h1'] = 'Publicité dans';
+$language['adIn_html_title'] = 'Publicité sur la page';
+$language['adIn_h1'] = 'Publicité sur la page';
+$language['adIn_h2'] = 'Emplacements de la page';
+$language['adPageName_news'] = 'Nouveautés';
+$language['adPageName_topHits'] = 'Les plus visités';
+$language['adPageName_topNotes'] = 'Les mieux notés';
+$language['adPageName_topRank'] = 'Top qualité';
+$language['adPageName_topReferrers'] = 'Meilleurs référents';
+$language['adPageName_search'] = 'Résultats de recherche';
+$language['adPageName_contact'] = 'Contact';
+$language['adPageName_error404'] = 'Introuvable (404)';
+$language['adPageName_allcategories'] = 'Toutes les catégories';
 $language['adIn_activate'] = 'Afficher de la publicité';
 
 // index.tpl
@@ -313,9 +324,11 @@ $language['extraFieldItemForm_file_title'] = 'Titre du fichier';
 
 //// --> template/templateName/includes/
 // footer.tpl & footerLogin.tpl
-$language['includesFooter_credit'] = 'Basé sur Arfooo, de Guillaume Hocine et Adrian Galewski';
-$language['includesFooter_modernized'] = 'Modernisé par';
-$language['includesFooter_legacy_link'] = 'https://super-webmaster.com/';
+$language['includesFooter_powered'] = 'Propulsé par';
+$language['includesFooter_by'] = 'de Pierre Billard';
+$language['includesFooter_free'] = 'gratuit et open source, sous licence';
+$language['includesFooter_license_url'] = 'https://creativecommons.org/licenses/by/4.0/deed.fr';
+$language['includesFooter_forum'] = 'Forum des annuairistes';
 $language['adminBrand_by'] = 'par';
 $language['adminBrand_view_site'] = 'Voir l\'annuaire';
 $language['adminBrand_forum'] = 'Forum d\'entraide';
@@ -323,8 +336,6 @@ $language['adminBrand_forum_title'] = 'Posez vos questions aux autres annuairist
 $language['adminForum_url'] = 'https://forum.super-webmaster.com/';
 $language['adminProduct_url'] = 'https://super-webmaster.com/annuaire/super-arfooo.php';
 $language['adminGithub_url'] = 'https://github.com/pierrebillard/super-arfooo';
-$language['includesFooter_legacy'] = 'Super Webmaster';
-$language['includesFooter_date'] = '2007 - ' . date('Y');
 $language['includesFooter_generatedIn'] = 'Page générée en';
 $language['includesFooter_queries'] = 'Requêtes';
 
@@ -1542,6 +1553,7 @@ $language['tagBan_desc2'] = 'L\'astérisque (*) remplace n\'importe quelle suite
 $language['tagBan_tags'] = 'Tags';
 $language['tagBan_button_ban_tags'] = 'Bannir';
 $language['tagBan_button_unban_tags'] = 'Débannir';
+$language['tagBan_remove_title'] = 'Lever le bannissement de tags';
 
 // index.tpl
 $language['tagIndex_html_title'] = 'Gérer les tags';
@@ -1808,6 +1820,18 @@ $language['siteWaiting_missing_reason'] = 'Fiches non traitées : écrivez la ra
 $language['siteWaiting_corrections_pending'] = 'Fiches en attente de la correction du webmaster';
 $language['siteWaiting_auto_at'] = 'Validation automatique prévue le';
 $language['siteWaiting_auto_blocked'] = 'Validation automatique bloquée :';
+$language['siteWaiting_select'] = 'Cocher cette fiche';
+$language['siteWaiting_received'] = 'reçue le';
+$language['siteWaiting_offer'] = 'Offre';
+$language['siteWaiting_open_site'] = 'Voir le site';
+$language['siteWaiting_read_more'] = 'Lire toute la description';
+$language['siteWaiting_read_less'] = 'Réduire la description';
+$language['siteWaiting_reason_toggle'] = 'Raison et e-mail au webmaster';
+$language['siteWaiting_need_reason'] = 'Écrivez d\'abord la raison : le webmaster la reçoit avec la demande de correction ou le refus.';
+$language['siteWaiting_selected'] = 'cochée(s)';
+$language['siteWaiting_bulk'] = 'Pour les fiches cochées :';
+$language['siteWaiting_bulk_apply'] = 'Appliquer';
+$language['siteWaiting_empty'] = 'Aucune fiche en attente. Les nouvelles inscriptions s\'afficheront ici.';
 $language['adminOffers_title'] = 'Offres et validation';
 $language['adminOffers_saved'] = 'Réglages enregistrés. Les fiches en attente reprennent un créneau selon ces réglages.';
 $language['adminOffers_intro'] = 'Pour chaque offre : le prix, le délai de validation affiché aux webmasters, la durée de mise en avant et, si vous le voulez, un créneau de validation automatique compté à partir de la soumission (ou du renvoi après correction). L\'heure exacte est tirée au hasard dans le créneau.';

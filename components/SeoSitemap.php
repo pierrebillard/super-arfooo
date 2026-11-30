@@ -332,6 +332,20 @@ class SeoSitemap
         if (SponsoredAds::forSale()) {
             $urls[] = array(self::url('/advertise'), '');
         }
+        // Pages d'information indexées : à propos et mentions légales (une fois rédigées), contact (s'il est ouvert)
+        $messages = Model::factoryInstance('customMessage');
+        if ($messages->hasAboutPage()) {
+            $urls[] = array(self::url('/info/about'), '');
+        }
+        if (Config::get('contactPageEnabled')) {
+            $urls[] = array(self::url('/contact'), '');
+        }
+        if ($messages->hasLegalNotice()) {
+            $urls[] = array(self::url('/info/legalNotice'), '');
+        }
+        if (PartnerModel::onPage() && Model::factoryInstance('partner')->hasVisible()) {
+            $urls[] = array(self::url('/partner'), '');
+        }
         // Guides publiés : la liste, puis chaque guide avec sa date de dernière modification
         $guides = Model::factoryInstance('guide')->getPublished();
         if ($guides) {

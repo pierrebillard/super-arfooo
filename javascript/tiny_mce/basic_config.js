@@ -16,6 +16,8 @@ tinyMCE.init({
   forced_root_block : false,
   force_br_newlines : true,
   force_p_newlines : false,
-  width : "360",
-  height : "300"
+  // Toute la largeur de la colonne, comme guide_config.js : 360 pixels laissaient un éditeur étroit dans
+  // l'administration et le faisaient déborder sur un téléphone
+  width : "100%",
+  height : "320"
 });

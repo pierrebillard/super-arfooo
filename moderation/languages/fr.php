@@ -50,15 +50,15 @@ $language['Do you really want to delete it?'] = 'Confirmez-vous la suppression ?
 
 //// --> template/templateName/includes/
 // footer.tpl & footerLogin.tpl
-$language['includesFooter_credit'] = 'Basé sur Arfooo, de Guillaume Hocine et Adrian Galewski';
-$language['includesFooter_modernized'] = 'Modernisé par';
-$language['includesFooter_legacy_link'] = 'https://super-webmaster.com/';
-$language['includesFooter_legacy'] = 'Super Webmaster';
+$language['includesFooter_powered'] = 'Propulsé par';
+$language['includesFooter_by'] = 'de Pierre Billard';
+$language['includesFooter_free'] = 'gratuit et open source, sous licence';
+$language['includesFooter_license_url'] = 'https://creativecommons.org/licenses/by/4.0/deed.fr';
+$language['includesFooter_forum'] = 'Forum des annuairistes';
 $language['adminBrand_by'] = 'par';
 $language['adminBrand_view_site'] = 'Voir l\'annuaire';
 $language['adminBrand_area'] = 'Modération';
 $language['sites in wait'] = 'site(s) en attente';
-$language['includesFooter_date'] = '2007 - ' . date('Y');
 $language['includesFooter_generatedIn'] = 'Page générée en';
 $language['includesFooter_queries'] = 'Requêtes SQL';
 
@@ -304,6 +304,18 @@ $language['siteWaiting_missing_reason'] = 'Fiches non traitées : écrivez la ra
 $language['siteWaiting_corrections_pending'] = 'Fiches en attente de la correction du webmaster';
 $language['siteWaiting_auto_at'] = 'Validation automatique prévue le';
 $language['siteWaiting_auto_blocked'] = 'Validation automatique bloquée :';
+$language['siteWaiting_select'] = 'Cocher cette fiche';
+$language['siteWaiting_received'] = 'reçue le';
+$language['siteWaiting_offer'] = 'Offre';
+$language['siteWaiting_open_site'] = 'Voir le site';
+$language['siteWaiting_read_more'] = 'Lire toute la description';
+$language['siteWaiting_read_less'] = 'Réduire la description';
+$language['siteWaiting_reason_toggle'] = 'Raison et e-mail au webmaster';
+$language['siteWaiting_need_reason'] = 'Écrivez d\'abord la raison : le webmaster la reçoit avec la demande de correction ou le refus.';
+$language['siteWaiting_selected'] = 'cochée(s)';
+$language['siteWaiting_bulk'] = 'Pour les fiches cochées :';
+$language['siteWaiting_bulk_apply'] = 'Appliquer';
+$language['siteWaiting_empty'] = 'Aucune fiche en attente. Les nouvelles inscriptions s\'afficheront ici.';
 
 if ($languageName == 'English')
 {
