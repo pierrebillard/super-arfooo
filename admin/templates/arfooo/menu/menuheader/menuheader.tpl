@@ -7,7 +7,7 @@
 </label>
 <ul>
 {foreach from=$topItems value=item}
-<li{if $item.current} class="current"{/if}><a href="{$item.href}">{$item.label}</a></li>
+<li{if $item.current} class="current"{/if}><a href="{$item.href}">{$item.label}{if $item.key == 'system' && !empty($updateBadge)}<span class="menu-badge" title="{'update_badge'|lang}"><span class="sr-only">{'update_badge'|lang}</span></span>{/if}</a></li>
 {/foreach}
 </ul>
 </div>

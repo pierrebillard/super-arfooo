@@ -1,7 +1,8 @@
 Options All -Indexes
 
-# Notes de conception (PRODUCT.md, DESIGN.md, dossier .impeccable) : jamais servies
-RedirectMatch 404 (?i)/(\.impeccable(/|$)|PRODUCT\.md$|DESIGN\.md$)
+# Notes de conception et fichiers du dépôt (PRODUCT.md, DESIGN.md, .impeccable, README.md, CHANGELOG.md, .git*)
+# et gabarits (.tpl) : jamais servis
+RedirectMatch 404 (?i)(/\.impeccable(/|$)|/PRODUCT\.md$|/DESIGN\.md$|/README\.md$|/CHANGELOG\.md$|/\.git|\.tpl$)
 
 # Fichiers envoyés compressés : une feuille de style de 155 Ko n'en pèse plus qu'une trentaine sur le réseau.
 # Sans effet (et sans erreur) si le module n'est pas chargé par l'hébergeur.

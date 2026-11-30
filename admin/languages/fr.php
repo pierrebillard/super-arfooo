@@ -187,7 +187,7 @@ $language['categoryEdit_forbidden_desc'] = 'Ses sites n\'apparaissent ni dans le
 $language['categoryEdit_category_image'] = 'Image de la catégorie';
 $language['categoryEdit_category_image_desc'] = 'L\'image affichée à côté du nom de la catégorie.';
 $language['categoryEdit_text_description'] = 'Texte de présentation de la catégorie (facultatif)';
-$language['categoryEdit_text_description_desc'] = 'Un texte propre à la catégorie donne aux moteurs de recherche autre chose qu\'une liste de liens.';
+$language['categoryEdit_text_description_desc'] = 'Un texte propre à la catégorie donne aux moteurs de recherche autre chose qu\'une liste de liens. Il s\'affiche sous le titre ; ce que vous écrivez après une ligne [suite] s\'affiche sous la liste des sites.';
 $language['categoryEdit_add_new_fields'] = 'Ajouter un champ';
 $language['categoryEdit_field_name'] = 'Nom du champ';
 $language['categoryEdit_select_type_field'] = 'Type du champ';
@@ -1483,7 +1483,7 @@ $language['templateIndex_desc2'] = 'Pour en ajouter un, déposez son dossier dan
 $language['templateIndex_th_template_name'] = 'Nom du thème';
 $language['templateIndex_preview'] = 'Aperçu';
 $language['templateIndex_enabled'] = 'Activé';
-$language['templateIndex_disabled'] = 'Hors service';
+$language['templateIndex_disabled'] = 'Désactivé';
 
 
 //// --> template/templateName/user/
@@ -1876,6 +1876,9 @@ $language['dbUpdate_banner'] = 'La base de données doit être mise à jour';
 $language['dbUpdate_banner_link'] = 'Mettre à jour maintenant';
 $language['update_banner'] = 'Nouvelle version de Super Arfooo disponible :';
 $language['update_banner_link'] = 'Voir les nouveautés et télécharger';
+$language['update_banner_button'] = 'Mettre à jour maintenant';
+$language['update_badge'] = 'Nouvelle version disponible';
+$language['selfUpdate_progress'] = 'Mise à jour en cours. Ne fermez pas cette page : cela prend en général une à deux minutes.';
 
 $language['update_check_label'] = 'Vérifier chaque jour si une nouvelle version de Super Arfooo est disponible';
 $language['update_check_help'] = 'L\'annuaire lit le fichier de version publié sur super-webmaster.com (au plus une fois par jour). Avec une clé de licence, il envoie en même temps sa clé, son adresse et sa version. Les annonces ne s\'affichent que dans l\'administration.';

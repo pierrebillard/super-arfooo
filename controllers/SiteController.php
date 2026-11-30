@@ -15,7 +15,7 @@ class SiteController extends AppController
     function randomListAction()
     {
         $cache = Cacher::getInstance();
-        $cacheName = "indexRandomSites" . Config::get("language") . "Template" . Config::get("templateName");
+        $cacheName = "indexRandomSites" . Config::get("language") . "Template" . AppTemplateLiteView::currentTemplateName();
 
         $lastDraw = (string) Config::get('selectionGenerationDate');
         $redraw = !preg_match('#^\d{4}-\d{2}-\d{2}$#', $lastDraw)
@@ -101,6 +101,10 @@ class SiteController extends AppController
         $sites = $this->siteList->getValidatedSitesInCategory($categoryId, $page);
 
         $this->set("category", $category);
+        // Texte de la catégorie : avant une ligne [suite], le chapeau sous le titre ; après, le texte sous les sites
+        $parts = preg_split('/^[ \t]*\[suite\][ \t]*\r?$/mi', (string) $category->description, 2);
+        $this->set("categoryIntro", trim($parts[0]));
+        $this->set("categoryOutro", isset($parts[1]) ? trim($parts[1]) : '');
         // Catégorie sans aucune fiche, même dans ses sous-catégories : page vide, pas dans Google
         // (elle reste accessible et ses liens sont suivis ; elle sort aussi du plan du site)
         $hasSites = SeoSitemap::categoryHasSites($categoryId);

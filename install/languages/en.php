@@ -44,7 +44,7 @@ $language = array(
     'url_off_example' => '/index.php/...',
     'url_test_running' => 'Testing your server',
     'url_test_ok' => 'Your server accepts readable addresses.',
-    'url_test_ko' => 'Your server does not send unknown addresses to index.php yet, so classic addresses are selected. On Apache, check that the .htaccess file is in place; on nginx, add the try_files rule described in the README.',
+    'url_test_ko' => 'Your server does not send unknown addresses to index.php yet, so classic addresses are selected. On Apache, check that the .htaccess file is in place; on nginx, add the try_files rule described in the README of the GitHub repository (github.com/pierrebillard/super-arfooo).',
 
     // Step 2
     'checks_title' => 'Checking your hosting',

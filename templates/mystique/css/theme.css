@@ -462,3 +462,13 @@ select:focus {
     letter-spacing: 0.03em;
   }
 }
+
+/* Le bandeau d'accueil et la barre de recherche restent sombres dans les deux modes : leurs textes gardent
+   donc les couleurs claires du mode sombre, sinon le mode clair met du texte foncé sur fond foncé. */
+.home-hero,
+.search-bar {
+  --ink: #f4ecdc;
+  --ink-2: #d6cdee;
+  --color-text-muted: #c7bde8;
+  --line: #3a3270;
+}

@@ -65,13 +65,24 @@ class AppTemplateLiteView extends TemplateLiteView
         }, UpdateChecker::versionInfo()));
 
         // Aperçu d'un thème par l'administrateur
-        if (!empty($_COOKIE['previewTemplateName']) && Session::getInstance()->get("role") == "administrator") {
-            $this->templateName = basename($_COOKIE['previewTemplateName']);
-        }
+        $this->templateName = self::currentTemplateName();
         if (Config::get("httpGzipCompressionEnabled") && !self::$gzipHandlerStarted) {
             @ob_start("ob_gzhandler");
             self::$gzipHandlerStarted = true;
         }
+    }
+
+    /**
+     * Thème affiché : celui de l'aperçu pour l'administrateur (cookie posé par la page Thèmes), sinon celui de
+     * l'annuaire. Sert aussi aux clés des morceaux de page mis en cache : sans lui, l'aperçu reprenait la liste
+     * des catégories et la sélection de l'accueil gardées en cache pour le thème actif.
+     */
+    public static function currentTemplateName()
+    {
+        if (!empty($_COOKIE['previewTemplateName']) && Session::getInstance()->get("role") == "administrator") {
+            return basename($_COOKIE['previewTemplateName']);
+        }
+        return (string) Config::get("templateName");
     }
 
     /** Chemin canonique de la page en cours ($home : chemin de l'accueil, d'après siteRootUrl) */

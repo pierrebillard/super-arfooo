@@ -89,6 +89,9 @@ foreach (explode("\0", implode("\n", $lines)) as $f) {
         $files[] = $f;
     }
 }
+// Fichiers du dépôt GitHub, inutiles à l'annuaire installé et lisibles en ligne : jamais dans le paquet.
+// Une mise à jour retire aussi ceux qu'une version précédente avait installés (Updater::removedFiles).
+$files = array_values(array_diff($files, array('README.md', 'CHANGELOG.md', '.gitignore', '.gitattributes')));
 
 $zipName = 'super-arfooo-' . $version . '.zip';
 $zipPath = $out . $zipName;

@@ -2721,3 +2721,78 @@ input[type="submit"].booking-refuse:hover { border-color: var(--danger); backgro
 .guide-form .mceEditor, .guide-form .mceLayout { max-width: 100%; }
 .guide-form input[name=title], .guide-form textarea[name=intro], .guide-form textarea[name=metaDescription] { width: 100%; max-width: 720px; box-sizing: border-box; }
 .guide-slug input { flex: 1 1 260px; min-width: 0; }
+
+/* Pastille rouge sur « Système » : une nouvelle version de Super Arfooo est publiée */
+#menutop li a .menu-badge {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 6px;
+  vertical-align: super;
+  border-radius: 50%;
+  background: #dc2626;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Bouton de l'annonce de nouvelle version */
+.column_in_bad_version a.update-banner-button {
+  display: inline-block;
+  margin: 10px 0 4px;
+  text-decoration: none;
+}
+
+/* Mise à jour en cours : barre en mouvement (fondu seul si les animations sont réduites) */
+.self-update-progress {
+  margin-top: 14px;
+}
+
+.self-update-progress p {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.self-update-bar {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7e5e4;
+}
+
+.self-update-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 40%;
+  border-radius: 999px;
+  background: #dc3626;
+  animation: self-update-move 1.4s ease-in-out infinite;
+}
+
+@keyframes self-update-move {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+
+@keyframes self-update-fade {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .self-update-bar span {
+    left: 0;
+    width: 100%;
+    animation: self-update-fade 2s ease-in-out infinite;
+  }
+}

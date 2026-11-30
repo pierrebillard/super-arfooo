@@ -13,8 +13,8 @@ setting.categoryId = {$category.categoryId};
 {/if}
 {if $category.metaDescription}
 	{assign var="metaDescription" value=$category.metaDescription}
-{elseif $category.description}
-	{assign var="metaDescription" value=$category.description|htmlspecialchars_decode|strip_tags|regex_replace:"#\r?\n#":" "|utf8_substr:0:160|htmlspecialchars}
+{elseif $categoryIntro}
+	{assign var="metaDescription" value=$categoryIntro|htmlspecialchars_decode|strip_tags|regex_replace:"#\r?\n#":" "|utf8_substr:0:160|htmlspecialchars}
 {else}
 	{assign var="metaDescription" value=$categorySeoMeta}
 {/if}
@@ -38,14 +38,15 @@ setting.categoryId = {$category.categoryId};
 </script>
 {/if}
 
-{"category/list"|action}
-
-{if !empty($category.description)}
+{* Texte de la catégorie (administration) : le chapeau sous le titre, et ce qui suit une ligne [suite] sous les sites *}
+{if !empty($categoryIntro)}
 {displayAd place="overDescription"}
-<div class="column_in">
-{$category.description|htmlspecialchars_decode|nl2br}
+<div class="column_in category-intro">
+{$categoryIntro|htmlspecialchars_decode|nl2br}
 </div>
 {/if}
+
+{"category/list"|action}
 
 {sponsored slot="categorySponsor" category=$category.categoryId}
 {sponsored slot="category"}
@@ -58,6 +59,12 @@ setting.categoryId = {$category.categoryId};
 <div class="category-empty">
 <p>{'categoryPage_empty'|lang}</p>
 <a href="{'/webmaster/submitWebsite'|url}" class="btn btn-primary">{'categoryPage_empty_cta'|lang}</a>
+</div>
+{/if}
+
+{if !empty($categoryOutro) && $pageNavigation.currentPage <= 1}
+<div class="column_in category-outro">
+{$categoryOutro|htmlspecialchars_decode|nl2br}
 </div>
 {/if}
 

@@ -2,10 +2,6 @@
 {capture assign="h1"}{'systemIndex_h1'|lang}{/capture}
 {include file='includes/pageTop.tpl' page="system" menu="system" title="{'systemIndex_html_title'|lang}"}
 
-<div class="column_in">
-{'systemIndex_desc'|lang}.
-</div>
-
 {* Clé de licence : absente, ou refusée par Super Webmaster à son dernier passage *}
 {if !$licenceLinked}
 <div class="column_in_bad_version">{'licence_missing'|lang} <a href="{'/admin/system/account'|url}">{'licence_open'|lang}</a></div>
@@ -19,15 +15,20 @@
 
 {* Nouvelle version : annonce, puis mise à jour en un clic ou raisons qui l'empêchent *}
 {if $newVersionAvailable}
-{include file='system/updateBanner.tpl'}
-<div class="column_in self-update">
+{include file='system/updateBanner.tpl' onSystemPage=1}
+<div class="column_in self-update" id="maj">
 <h2>{'selfUpdate_title'|lang}</h2>
 {if $canSelfUpdate}
 <p>{'selfUpdate_help'|lang}</p>
-<form action="{'/admin/system/selfUpdate'|url}" method="post" onsubmit="if(!confirm(this.getAttribute('data-confirm')))return false;this.querySelector('[type=submit]').disabled=true;" data-confirm="{'selfUpdate_confirm'|lang}">
+<form action="{'/admin/system/selfUpdate'|url}" method="post" onsubmit="if(!confirm(this.getAttribute('data-confirm')))return false;this.querySelector('[type=submit]').disabled=true;document.getElementById('self-update-progress').hidden=false;" data-confirm="{'selfUpdate_confirm'|lang}">
 <input type="hidden" name="token" value="{$token}" />
 <input type="submit" class="button" value="{'selfUpdate_button'|lang} ({$latestUpdate.version})" />
 </form>
+{* Pendant la mise à jour (une à deux minutes), la page attend la réponse : barre en mouvement pour qu'on ne croie pas à une panne *}
+<div id="self-update-progress" class="self-update-progress" role="status" hidden>
+<p>{'selfUpdate_progress'|lang}</p>
+<div class="self-update-bar"><span></span></div>
+</div>
 {else}
 <p>{'selfUpdate_unavailable'|lang}</p>
 <ul>

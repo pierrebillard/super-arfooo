@@ -422,3 +422,10 @@ select:focus {
     padding: 10px 12px;
   }
 }
+
+/* Échelle des liens : dans la police pixel, « caractères » est plus large que sa colonne et touchait le
+   mot voisin. Texte un peu plus petit et lettres resserrées : le mot tient entier dans sa colonne. */
+.ladder-label {
+  font-size: 10px;
+  letter-spacing: -0.04em;
+}

@@ -247,7 +247,7 @@ class AdminMenu
     {
         $items = array();
         foreach (isset(self::TOP[$area]) ? self::TOP[$area] : array() as $key => $item) {
-            $items[] = array('label' => _t($item[0]), 'href' => self::href($item[1]), 'current' => $key === $current);
+            $items[] = array('key' => $key, 'label' => _t($item[0]), 'href' => self::href($item[1]), 'current' => $key === $current);
         }
         return $items;
     }

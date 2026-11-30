@@ -11,9 +11,10 @@
 <div class="column_in_table2">
 <form action="{'/admin/template/update'|url}" method="post" id="templateForm">
 {include file='includes/listTop.tpl' listHeads="templateIndex_th_template_name Management"}
-{foreach from=$alltemplates value=name}
+{foreach from=$themesList value=theme}
+{assign var="name" value=$theme.folder}
 <tr class="line{cycle values='1,2'}">
-	<td>{$name}</td>
+	<td><strong>{$theme.name}</strong>{if $theme.name != $name} <small>({$name})</small>{/if}{if $theme.description}<br /><small>{$theme.description}</small>{/if}</td>
 	<td><a href="{"/admin/template/preview/$name"|url}">{'templateIndex_preview'|lang}</a> |
 		<input type="radio" class="checkbox" name="templateName" value="{$name}" style="border:0px;"{if $name == $setting.templateName} checked="checked"{/if} />
 		{if $name == $setting.templateName}

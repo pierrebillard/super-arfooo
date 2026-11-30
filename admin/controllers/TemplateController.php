@@ -17,6 +17,13 @@ class Admin_TemplateController extends AppController
     {
         setcookie("previewTemplateName", false, 0, "/");
         $this->set("alltemplates", $this->installedTemplates());
+        // Nom et description de chaque thème (theme.json), affichés à côté du nom de son dossier
+        $list = array();
+        foreach ($this->installedTemplates() as $folder) {
+            $t = Theme::info($folder);
+            $list[] = array('folder' => $folder, 'name' => $t['name'], 'description' => $t['description']);
+        }
+        $this->set("themesList", $list);
     }
 
     /**

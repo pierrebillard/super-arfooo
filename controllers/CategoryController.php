@@ -14,7 +14,7 @@ class CategoryController extends AppController
     function listAction()
     {
         $parentId = Display::get("currentCategoryId", 0);
-        $cacheId = "categoryMiddleHtml" . $parentId . Config::get("language") . "Template" . Config::get("templateName");
+        $cacheId = "categoryMiddleHtml" . $parentId . Config::get("language") . "Template" . AppTemplateLiteView::currentTemplateName();
         $cache = Cacher::getInstance();
         $html = $cache->load($cacheId, false);
         if ($html !== null) {

@@ -70,6 +70,12 @@ class TemplateLiteView extends View
             $tpl->assign("hasPartners", Model::factoryInstance('partner')->hasVisible());
             $tpl->assign("hasGuides", Model::factoryInstance('guide')->hasPublished());
         }
+        // Administration : pastille sur « Système » quand une nouvelle version est publiée (fichier de version gardé
+        // 24 heures par UpdateChecker, même en cas d'échec : au plus une requête par jour)
+        if ($controller->localDir === "admin/" && Session::getInstance()->get("role") == "administrator") {
+            $latest = UpdateChecker::latest();
+            $tpl->assign("updateBadge", $latest && $latest['isNewer']);
+        }
 
         $page = $controller->viewFile ? $controller->viewFile : $controller->action;
         $tpl->encode_file_name = false;

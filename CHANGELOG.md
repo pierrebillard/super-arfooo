@@ -2,6 +2,15 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.1.1 (30 novembre 2026)
+
+- Mise à jour en un clic : quand une nouvelle version est publiée, une pastille rouge apparaît sur « Système » dans le menu de l'administration, et l'annonce du tableau de bord a son bouton « Mettre à jour maintenant ». Pendant la mise à jour, une barre en mouvement montre que le travail continue. Comptez une à deux minutes, sans fermer la page.
+- Thèmes : la page Thèmes affiche le nom et la description de chaque thème, et « Désactivé » au lieu de « Hors service ». L'aperçu d'un thème montre enfin ses propres cartes de catégories : il reprenait celles gardées en cache pour le thème actif.
+- Catégories : le texte d'une catégorie s'affiche maintenant sous son titre, avant les sous-catégories. Ce que vous écrivez après une ligne [suite] s'affiche sous la liste des sites, en première page. Vous pouvez donc donner à chaque catégorie un chapeau court et un texte plus long en bas de page.
+- Mystique en mode clair : le bandeau d'accueil et la recherche restent sombres, et leurs textes sont de nouveau lisibles. Pixel : le mot « caractères » de l'échelle des liens ne déborde plus de sa colonne.
+- Fichiers lisibles en ligne : les gabarits (.tpl) ne s'ouvrent plus depuis un navigateur. README.md, CHANGELOG.md et .gitignore ne sont plus dans le paquet, et la mise à jour les retire des annuaires déjà installés. Ils ne contenaient aucun secret, mais ils n'avaient rien à faire en ligne.
+- Page Système : la phrase « Vérifiez que votre version de Super Arfooo est à jour » disparaît, la page le dit déjà.
+
 ## 1.1.0 (30 novembre 2026)
 
 - Six nouveaux thèmes, à choisir dans Thèmes : Papier (ivoire et titres à empattements), Console (noir, police de code, touches orange), Orbite (nuit étoilée et lueur de planète), Mystique (indigo, or et décor peint, pour l'ésotérisme et le fantastique), Pixel (pixel art pastel) et Rétro 2000 (fenêtres grises d'un bureau des années 2000). Chacun existe en clair et en sombre, avec ses polices servies par l'annuaire (licences libres jointes) et des contrastes vérifiés.

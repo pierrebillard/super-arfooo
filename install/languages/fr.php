@@ -44,7 +44,7 @@ $language = array(
     'url_off_example' => '/index.php/...',
     'url_test_running' => 'Test de votre serveur en cours',
     'url_test_ok' => 'Votre serveur accepte les adresses lisibles.',
-    'url_test_ko' => 'Votre serveur n\'envoie pas encore les adresses inconnues vers index.php : les adresses classiques sont choisies. Sous Apache, vérifiez que le fichier .htaccess est bien en place ; sous nginx, ajoutez la règle try_files décrite dans le README.',
+    'url_test_ko' => 'Votre serveur n\'envoie pas encore les adresses inconnues vers index.php : les adresses classiques sont choisies. Sous Apache, vérifiez que le fichier .htaccess est bien en place ; sous nginx, ajoutez la règle try_files décrite dans le README du dépôt GitHub (github.com/pierrebillard/super-arfooo).',
 
     // Étape 2
     'checks_title' => 'Vérification de votre hébergement',
