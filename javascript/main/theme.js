@@ -3,15 +3,20 @@ document.addEventListener('DOMContentLoaded', function() {
   if (!btn) return;
   // La balise color-scheme (includes/header.tpl) suit le thème affiché : le navigateur peint ses contrôles en conséquence
   var meta = document.querySelector('meta[name="color-scheme"]');
+  // La barre du navigateur (theme-color) prend la couleur de fond du mode choisi (arfoooPaper : includes/header.tpl)
+  var bar = document.querySelector('meta[name="theme-color"]');
+  var paper = window.arfoooPaper || null;
   btn.addEventListener('click', function() {
     var html = document.documentElement;
     if (html.getAttribute('data-theme') === 'dark') {
       html.removeAttribute('data-theme');
       if (meta) meta.content = 'light';
+      if (bar && paper) bar.content = paper.light;
       try { localStorage.setItem('arfooo-theme', 'light'); } catch(e) {}
     } else {
       html.setAttribute('data-theme', 'dark');
       if (meta) meta.content = 'dark';
+      if (bar && paper) bar.content = paper.dark;
       try { localStorage.setItem('arfooo-theme', 'dark'); } catch(e) {}
     }
   });

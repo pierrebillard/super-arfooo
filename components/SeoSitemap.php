@@ -188,7 +188,7 @@ class SeoSitemap
             'topReferrersEnabled' => '/site/topReferrers',
         );
         foreach ($pages as $setting => $path) {
-            if (Config::get($setting)) {
+            if (Config::get($setting) && self::listPageHasSites($path)) {
                 $urls[] = array(self::url($path), '');
             }
         }
@@ -214,6 +214,26 @@ class SeoSitemap
             $urls = array_merge($urls, $guideUrls);
         }
         return $urls;
+    }
+
+    /**
+     * Page de liste qui affiche au moins un site. Vide (aucune visite, aucune note...), elle n'est pas indexée
+     * (SiteController::setListState) : elle ne va pas non plus dans le plan du site. Mêmes listes que les pages.
+     */
+    public static function listPageHasSites($path)
+    {
+        $lists = array(
+            '/site/news' => 'getNewValidatedSites',
+            '/site/topRank' => 'getValidatedTopRankSites',
+            '/site/topNotes' => 'getValidatedTopElectedSites',
+            '/site/topHits' => 'getValidatedTopVisitedSites',
+            '/site/topReferrers' => 'getValidatedTopReferrersSites',
+        );
+        if (!isset($lists[$path])) {
+            return true;
+        }
+        $sites = Model::factoryInstance('siteList')->{$lists[$path]}();
+        return !empty($sites);
     }
 
     private static function lastSiteDate()

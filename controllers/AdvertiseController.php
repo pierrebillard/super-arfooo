@@ -219,7 +219,7 @@ class AdvertiseController extends AppController
         $booking->createDate = date('Y-m-d H:i:s');
         $booking->save();
 
-        $brand = _t('includesHeader_brand_a') . _t('includesHeader_brand_b');
+        $brand = Appearance::brandName();
         $payment = new PaymentRecord();
         $payment->processorId = $processorId;
         $payment->packageId = 0;

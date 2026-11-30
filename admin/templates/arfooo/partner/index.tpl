@@ -19,8 +19,8 @@
 {include file='includes/listTop.tpl' listHeads="partner_col_partner partner_col_link partner_col_position partner_col_state partner_col_actions"}
 {foreach from=$partners value=p}
 <tr class="line{cycle values='1,2'}">
-	<td><strong>{$p.name}</strong>{if $p.description}<br /><small>{$p.description|truncate:90}</small>{/if}</td>
-	<td><a href="{$p.url}" target="_blank" rel="noopener">{$p.url|replace:'https://':''|replace:'http://':''|truncate:45}</a><br /><small>{if $p.nofollow}nofollow{else}dofollow{/if}</small></td>
+	<td>{if $p.imageSrc}<img class="partner-thumb" src="{$p.imageSrc}" alt="" loading="lazy" />{/if}{if $p.name}<strong>{$p.name}</strong>{else}<span class="partner-muted">{'partner_image_only'|lang}</span>{/if}{if $p.description}<br /><small>{$p.description|truncate:90}</small>{/if}</td>
+	<td>{if $p.url}<a href="{$p.url}" target="_blank" rel="noopener">{$p.url|replace:'https://':''|replace:'http://':''|truncate:45}</a><br /><small>{if $p.nofollow}nofollow{else}dofollow{/if}</small>{else}<span class="partner-muted">{'partner_no_link'|lang}</span>{/if}</td>
 	<td>{$p.position}</td>
 	<td>
 		<form action="{"/admin/partner/toggle/$p.partnerId"|url}" method="post" class="inline-form">

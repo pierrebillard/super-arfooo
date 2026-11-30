@@ -17,21 +17,25 @@
 <meta name="generator" content="Super Arfooo" />
 <link rel="canonical" href="{$canonicalUrl}" />
 <meta property="og:type" content="{if isset($ogType)}{$ogType}{else}website{/if}" />
-<meta property="og:site_name" content="{$setting.siteTitle}" />
+<meta property="og:site_name" content="{$brandName}" />
 <meta property="og:locale" content="{if $currentLang == 'en'}en_US{else}fr_FR{/if}" />
 <meta property="og:title" content="{$title}" />
 <meta property="og:description" content="{$pageDescription}" />
 <meta property="og:url" content="{$canonicalUrl}" />
+{* Image de partage : celle de la page (fiche, guide...), sinon le logo réglé dans Apparence *}
 {if isset($ogImage)}<meta property="og:image" content="{$ogImage}" />
+{elseif $ogLogo}<meta property="og:image" content="{$ogLogo}" />
 {/if}
 <meta name="twitter:card" content="{if isset($ogImageLarge)}summary_large_image{else}summary{/if}" />
-<meta name="theme-color" content="#ffffff" />
+{* Barre du navigateur sur téléphone : couleur de fond du mode affiché (celui du thème, puis le choix du visiteur) *}
+{if $appearance.appearanceMode != ""}{assign var="defaultMode" value=$appearance.appearanceMode}{elseif $themeInfo.mode}{assign var="defaultMode" value=$themeInfo.mode}{else}{assign var="defaultMode" value="light"}{/if}
+<meta name="theme-color" content="{if $defaultMode == "dark"}{$paperColors.dark}{else}{$paperColors.light}{/if}" />
 <meta name="color-scheme" content="light" />
 {if $appearance.appearanceFavicon}<link rel="icon" href="{$appearance.appearanceFavicon}" type="image/png" />
 <link rel="apple-touch-icon" href="{$appearance.appearanceFavicon}" />
 {else}<link rel="icon" href="{'/templates/arfooo/images/favicon.svg'|resurl}" type="image/svg+xml" />
 {/if}
-<script>var arfoooDefaultMode = '{if $appearance.appearanceMode != ""}{$appearance.appearanceMode}{elseif $themeInfo.mode}{$themeInfo.mode}{else}light{/if}';{literal}(function(){var t=null;try{t=localStorage.getItem('arfooo-theme');}catch(e){}var d=arfoooDefaultMode;if(t==='dark'||(t!=='light'&&(d==='dark'||(d==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)))){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content='dark';}}());{/literal}</script>
+<script>var arfoooDefaultMode = '{$defaultMode}', arfoooPaper = {literal}{{/literal}light: '{$paperColors.light}', dark: '{$paperColors.dark}'{literal}}{/literal};{literal}(function(){var t=null;try{t=localStorage.getItem('arfooo-theme');}catch(e){}var d=arfoooDefaultMode;var dark=t==='dark'||(t!=='light'&&(d==='dark'||(d==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)));if(dark){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content='dark';}var c=document.querySelector('meta[name="theme-color"]');if(c)c.content=arfoooPaper[dark?'dark':'light'];}());{/literal}</script>
 {if $parentTemplateName}<link href="{"/templates/$parentTemplateName/css/style.css"|resurl}" rel="stylesheet" type="text/css" />
 {else}<link href="{"/templates/$templateName/css/style.css"|resurl}" rel="stylesheet" type="text/css" />
 {/if}{if $themeInfo.hasThemeCss}<link href="{"/templates/$templateName/css/theme.css"|resurl}" rel="stylesheet" type="text/css" />

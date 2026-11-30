@@ -1,1 +1,1 @@
-<span class="login-info">{'menuLeftLogIn_login'|lang}:<br /><strong>{$session.login}</strong></span> [&nbsp;<a class="link_logout" href="{'/admin/main/logOut'|url}">{'menuLeftLogIn_logout'|lang}</a>&nbsp;]
+<span class="login-info">{'menuLeftLogIn_login'|lang}:<br /><strong>{$session.login}</strong></span> <a class="link_logout" href="{'/admin/main/logOut'|url}">{'menuLeftLogIn_logout'|lang}</a>

@@ -165,9 +165,12 @@ class GeoController extends AppController
         $sites = $this->site->selectWithNewFlag($c);
 
         $urlSlug = NameTool::strToAscii($region->name);
-        // /geo/region/12/nimporte-quoi affiche la même page : une seule adresse est annoncée aux moteurs
-        $this->set("canonicalUrl", $this->siteOrigin() . AppRouter::getRewrittedUrl(
-            "/geo/region/" . $region->regionId . "/" . $urlSlug . ($page > 1 ? "/" . $page : "")));
+        // /geo/region/12/nimporte-quoi affichait la même page : renvoi permanent vers l'adresse au bon nom
+        $exactUrl = AppRouter::getRewrittedUrl("/geo/region/" . $region->regionId . "/" . $urlSlug . ($page > 1 ? "/" . $page : ""));
+        if ((string) $urlName !== $urlSlug) {
+            $this->redirect($exactUrl, 301);
+        }
+        $this->set("canonicalUrl", $this->siteOrigin() . $exactUrl);
 
         // Région française : carte cliquable de ses départements
         $isFrenchRegion = !$region->parentRegionId && $country && strtoupper($country->code) === 'FR';
@@ -236,8 +239,12 @@ class GeoController extends AppController
         $sites = $this->site->selectWithNewFlag($c);
 
         $urlSlug = NameTool::strToAscii($city->name);
-        $this->set("canonicalUrl", $this->siteOrigin() . AppRouter::getRewrittedUrl(
-            "/geo/city/" . $city->cityId . "/" . $urlSlug . ($page > 1 ? "/" . $page : "")));
+        $exactUrl = AppRouter::getRewrittedUrl("/geo/city/" . $city->cityId . "/" . $urlSlug . ($page > 1 ? "/" . $page : ""));
+        // /geo/city/1/lyon affichait la ville n° 1 (Bourg-en-Bresse) : renvoi permanent vers le bon nom
+        if ((string) $urlName !== $urlSlug) {
+            $this->redirect($exactUrl, 301);
+        }
+        $this->set("canonicalUrl", $this->siteOrigin() . $exactUrl);
 
         if ($totalSites == 0) {
             $this->set("metaRobots", "noindex, follow");

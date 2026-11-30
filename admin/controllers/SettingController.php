@@ -39,7 +39,8 @@ class Admin_SettingController extends AppController
         "templateName", "topReferrersLastResetDate", "blockDisposableEmails", "disposableEmailExceptions",
         "updateCheckEnabled", "freeValidationHours", "freeAutoValidationEnabled", "freeAutoMinHours",
         "freeAutoMaxHours", "refundOnFinalRefusal", "watermarkImageSrc", "categoryDetectionEnabled",
-        "adSalesInstalled", "adPromoPercent", "adPromoEnd",
+        "adSalesInstalled", "adPromoPercent", "adPromoEnd", "adminFirstLoginPending", "adminChecklist",
+        "freeSensitiveThemesAllowed",
     );
 
     /** Moyens de paiement gérés : PayPal (API Orders v2) et Stripe (Checkout). Allopass a fermé. */
@@ -66,6 +67,9 @@ class Admin_SettingController extends AppController
         $admin = $this->user->findByPk($this->userId, "email");
         $settings['adminEmail'] = $admin ? $admin->email : "";
         $this->set("settingJSON", JsonView::php2js($settings));
+        // Retour d'un enregistrement (message « Réglages enregistrés »), première connexion après l'installation
+        $this->set("saved", !empty($_GET['saved']));
+        $this->set("welcome", !empty($_GET['welcome']));
     }
 
     /** Langues installées : code => nom ($languageName du fichier de langue), par ordre alphabétique */
@@ -126,7 +130,7 @@ class Admin_SettingController extends AppController
                 }
                 continue;
             }
-            if (in_array($key, self::$protectedKeys, true) || strpos($key, "appearance") === 0) {
+            if (in_array($key, self::$protectedKeys, true) || strpos($key, "appearance") === 0 || $key === "settingsTab") {
                 continue;
             }
             if (in_array($key, self::$checkboxFields, true) && is_array($value)) {
@@ -152,7 +156,9 @@ class Admin_SettingController extends AppController
             $this->otherReferrerSite->removeAll();
         }
         Cacher::getInstance()->clean("all");
-        $this->redirect($this->moduleLink());
+        // Retour sur l'onglet d'où l'on vient, avec le message « Réglages enregistrés »
+        $tab = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $this->request->settingsTab);
+        $this->redirect($this->moduleLink() . "?saved=1" . ($tab !== '' ? "#" . $tab : ""));
     }
 
     /** Filigrane des photos (uploads/custom/watermark.<extension>) */
@@ -485,6 +491,7 @@ class Admin_SettingController extends AppController
             'autoMaxHours' => isset($all['freeAutoMaxHours']) ? (int) $all['freeAutoMaxHours'] : 30,
         );
         $free['slotTooLate'] = $free['autoMaxHours'] > $free['validationHours'];
+        $free['sensitiveThemesAllowed'] = !empty($all['freeSensitiveThemesAllowed']);
 
         $this->set("packages", $packages);
         $this->set("processors", $processors);
@@ -512,6 +519,8 @@ class Admin_SettingController extends AppController
         $this->setting->set('freeAutoValidationEnabled', empty($r->freeAutoValidationEnabled) ? '0' : '1');
         $this->setting->set('freeAutoMinHours', $min);
         $this->setting->set('freeAutoMaxHours', $max);
+        // Thèmes rencontre, tchat et voyance acceptés : ligne des cartes de la page publique des offres (migration 054)
+        $this->setting->set('freeSensitiveThemesAllowed', empty($r->freeSensitiveThemesAllowed) ? '0' : '1');
         // Remboursement d'une fiche payante refusée définitivement : choix de chaque annuaire
         $this->setting->set('refundOnFinalRefusal', empty($r->refundOnFinalRefusal) ? '0' : '1');
 
@@ -528,6 +537,7 @@ class Admin_SettingController extends AppController
             $package->validationHours = max(1, $hours($o['validationHours'] ?? 24, 24));
             $package->featuredDays = $hours($o['featuredDays'] ?? 0, 0);
             $package->autoValidationEnabled = empty($o['autoValidationEnabled']) ? '0' : '1';
+            $package->sensitiveThemesAllowed = empty($o['sensitiveThemesAllowed']) ? '0' : '1';
             $package->autoMinHours = $min;
             $package->autoMaxHours = $max;
             $package->save();

@@ -17,11 +17,83 @@ mysqli_report(MYSQLI_REPORT_OFF);
 define('SA_ROOT', dirname(__DIR__, 2) . '/');
 require SA_ROOT . 'config/version.php';
 
-const SA_ETAPES = array('welcome', 'checks', 'database', 'tables', 'admin', 'done');
+// Un seul parcours, que l'on vienne de l'installateur en un fichier ou du zip complet : l'hébergement est vérifié
+// une fois (l'installateur le fait à l'étape 1, sinon install/index.php), puis viennent les réglages, la base, etc.
+const SA_ETAPES = array('checks', 'settings', 'database', 'tables', 'admin', 'done');
+
+// Liens de l'en-tête et du pied de page (mêmes adresses dans bin/installer.template.php)
+const SA_URL_PAGE = 'https://super-webmaster.com/super-arfooo.php#installer';
+const SA_URL_FORUM = 'https://forum.super-webmaster.com/';
+const SA_URL_SW = 'https://super-webmaster.com';
+const SA_URL_GITHUB = 'https://github.com/pierrebillard/super-arfooo';
 
 function sa_e($s)
 {
     return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+}
+
+/** Rosace aux cinq pétales, le logo de Super Arfooo, en SVG */
+function sa_logo($classe = '')
+{
+    return '<svg' . ($classe !== '' ? ' class="' . $classe . '"' : '') . ' viewBox="0 0 40 40" aria-hidden="true" focusable="false"><g transform="translate(20 20)">'
+        . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#e23b2e"/><ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#f28c28" transform="rotate(72)"/>'
+        . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#3aa655" transform="rotate(144)"/><ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#2f6fdf" transform="rotate(216)"/>'
+        . '<ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#8e44c9" transform="rotate(288)"/><circle r="4.2" fill="#1c1917"/></g></svg>';
+}
+
+/** Icône d'onglet : le logo, intégré à la page (aucun fichier à charger) */
+function sa_icone_onglet()
+{
+    return 'data:image/svg+xml,' . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg"' . substr(sa_logo(), 4));
+}
+
+/** Adresse de la licence Creative Commons BY 4.0, en français pour un assistant en français */
+function sa_url_licence($lang)
+{
+    return 'https://creativecommons.org/licenses/by/4.0/' . ($lang === 'fr' ? 'deed.fr' : '');
+}
+
+/**
+ * Vérification de l'hébergement (étape 1 du parcours classique). Ne modifie rien sur le serveur : les droits des
+ * dossiers sont lus (is_writable), jamais forcés en 777.
+ * Retourne array('indispensable', 'dossiers', 'recommande', 'bloque', 'dossiersOk', 'recommandeOk').
+ */
+function sa_verifications()
+{
+    $gdWebp = function_exists('gd_info') && !empty(gd_info()['WebP Support']);
+    $phpOk = version_compare(PHP_VERSION, '8.2', '>=');
+    $indispensable = array(
+        array(sprintf(sa_t('check_php'), PHP_VERSION), $phpOk, $phpOk ? '' : sa_t('check_php_need')),
+        array(sa_t('check_mysqli'), extension_loaded('mysqli'), ''),
+        array(sa_t('check_mbstring'), extension_loaded('mbstring'), ''),
+        array(sa_t('check_gd'), extension_loaded('gd') && $gdWebp, extension_loaded('gd') && !$gdWebp ? sa_t('check_gd_nowebp') : ''),
+        array(sa_t('check_curl'), extension_loaded('curl'), ''),
+    );
+    $recommande = array(
+        array(sa_t('check_zip'), extension_loaded('zip'), ''),
+        array(sa_t('check_sodium'), extension_loaded('sodium'), ''),
+    );
+    $uploadsOk = is_writable(SA_ROOT . 'uploads/');
+    foreach (glob(SA_ROOT . 'uploads/*', GLOB_ONLYDIR) ?: array() as $d) {
+        $uploadsOk = $uploadsOk && is_writable($d);
+    }
+    $dossiers = array(
+        array('config/', is_writable(SA_ROOT . 'config/'), sa_t('folder_config')),
+        array('cache/', is_writable(SA_ROOT . 'cache/'), ''),
+        array('compiled/', is_writable(SA_ROOT . 'compiled/'), ''),
+        array('save/', is_writable(SA_ROOT . 'save/'), ''),
+        array('uploads/', $uploadsOk, sa_t('folder_uploads')),
+    );
+    $bloque = !$dossiers[0][1]; // l'assistant doit pouvoir écrire config/db.php
+    foreach ($indispensable as $c) {
+        $bloque = $bloque || !$c[1];
+    }
+    $dossiersOk = true;
+    foreach ($dossiers as $c) {
+        $dossiersOk = $dossiersOk && $c[1];
+    }
+    return array('indispensable' => $indispensable, 'dossiers' => $dossiers, 'recommande' => $recommande, 'bloque' => $bloque,
+                 'dossiersOk' => $dossiersOk, 'recommandeOk' => $recommande[0][1] && $recommande[1][1]);
 }
 
 /** Langues disponibles : code => nom lu dans languages/<code>.php */
@@ -231,6 +303,31 @@ function sa_contact_licence($cle, $site, $evenement)
         CURLOPT_HTTPHEADER => array('X-Super-Webmaster-Key: ' . $cle),
         CURLOPT_POSTFIELDS => http_build_query(array('site' => rtrim((string) $site, '/'), 'version' => $currentVersion, 'evenement' => $evenement))));
     @curl_exec($ch);
+}
+
+/**
+ * Familles des catégories de départ (database/taxonomy/categories.json), pour le choix de l'étape 5 :
+ * clé => array('nom' => nom dans la langue de l'annuaire, 'n' => nombre de catégories, famille comprise)
+ */
+function sa_familles_depart($lang)
+{
+    require_once SA_ROOT . 'components/CategoryTaxonomy.php';
+    $data = CategoryTaxonomy::load();
+    $out = array();
+    foreach ($data ? $data['families'] : array() as $f) {
+        $n = 1;
+        foreach ((array) (isset($f['children']) ? $f['children'] : array()) as $s) {
+            $n += 1 + count(isset($s['children']) ? $s['children'] : array());
+        }
+        $out[(string) $f['key']] = array('nom' => ($lang === 'fr' || empty($f['en'])) ? (string) $f['fr'] : (string) $f['en'], 'n' => $n);
+    }
+    return $out;
+}
+
+/** Nombre écrit à la façon de la langue : 2 215 en français, 2,215 en anglais */
+function sa_nombre($n, $lang)
+{
+    return number_format((int) $n, 0, '.', $lang === 'fr' ? "\u{202F}" : ',');
 }
 
 /** Message rangé en session pour l'écran suivant (affiché une fois) */

@@ -5,6 +5,6 @@
 {capture assign="h1"}{'siteTopHits_h1'|lang}{/capture}
 {include file="includes/pageTop.tpl" title="{'siteTopHits_html_title'|lang}" searchEngine=1 adPlace="overSitesList"}
 
-{include file="site/item.tpl" sites=$topHitSites}
+{if $listIsEmpty}{include file="includes/listEmpty.tpl"}{else}{include file="site/item.tpl" sites=$topHitSites}{/if}
 
 {include file="includes/footer.tpl"}

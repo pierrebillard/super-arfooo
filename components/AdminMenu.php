@@ -49,6 +49,7 @@ class AdminMenu
                 array('menuLeftIndex_partners', array(array('menuLeftIndex_manage_partners', '/admin/partner'))),
                 array('menuLeftIndex_guides', array(array('menuLeftIndex_manage_guides', '/admin/guide'))),
                 array('menuLeftIndex_comments', array(array('menuLeftIndex_manage_comments', '/admin/comment', null, 'comments'))),
+                array('menuLeftIndex_contact', array(array('menuLeftIndex_contact_unsent', '/admin/main/contactMessages', null, 'unsentContact'))),
                 array('menuLeftIndex_sitemap', array(array('menuLeftIndex_generate_sitemap', '/admin/sitemap'))),
             ),
             'ad' => array(
@@ -212,6 +213,10 @@ class AdminMenu
             'comments' => array("{$p}comments c INNER JOIN {$p}sites s ON s.siteId = c.siteId", "c.validated = '0'"),
             'adOrders' => array("{$p}adbookings", "status = 'pending'"),
         );
+        // Messages de contact gardés faute d'envoi : un fichier, pas une table
+        if ($key === 'unsentContact') {
+            return $cache[$key] = UnsentContactMessages::count();
+        }
         $n = 0;
         if (isset($queries[$key]) && ($key !== 'adOrders' || SponsoredAds::installed())) {
             try {

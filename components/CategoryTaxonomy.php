@@ -85,9 +85,11 @@ class CategoryTaxonomy
     /**
      * Importe l'arborescence. $map : taxonomyKey => categoryId existant à relier (et à déplacer si son parent diffère).
      * $matchByName : relier aussi les catégories existantes de même nom au même niveau.
+     * $families : clés des familles à importer (avec tout ce qu'elles contiennent) ; null : toutes. L'assistant
+     * d'installation s'en sert pour un annuaire thématique, qui n'a pas besoin des 30 familles.
      * Retourne le compte rendu : created, linked, moved, completed.
      */
-    public function import(array $map = array(), $matchByName = true)
+    public function import(array $map = array(), $matchByName = true, ?array $families = null)
     {
         $data = self::load();
         if (!$data) {
@@ -113,6 +115,9 @@ class CategoryTaxonomy
         $moved = false;
         $position = 0;
         foreach ($data['families'] as $family) {
+            if ($families !== null && !in_array((string) $family['key'], $families, true)) {
+                continue;
+            }
             $this->importNode($family, 0, '', $existing, $byKey, $matchByName, $moved, ++$position);
         }
 

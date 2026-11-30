@@ -6,6 +6,12 @@
  */
 require __DIR__ . '/includes/commun.php';
 
+// Choix de l'étape 2 : langue de l'annuaire et forme des adresses
+if (isset($_POST['selectedLanguage'])) {
+    $_SESSION['selectedLanguage'] = (string) $_POST['selectedLanguage'];
+    $_SESSION['urlRewriting'] = (isset($_POST['urlRewriting']) && $_POST['urlRewriting'] === '0') ? '0' : '1';
+    $_SESSION['siteRootUrl'] = sa_adresse_annuaire();
+}
 if (empty($_SESSION['selectedLanguage'])) {
     header('Location: index.php');
     exit;
@@ -27,7 +33,17 @@ $titrePage = sa_t('step_database');
 include __DIR__ . '/includes/header.php';
 ?>
 <h1><?php echo sa_e(sa_t('db_title')); ?></h1>
-<p class="sa-lead"><?php echo sa_e(sa_t('db_lead')); ?></p>
+<p class="sa-lead"><?php echo sa_e(sa_t('db_lead')); ?><br><?php echo sa_e(sa_t('db_lead2')); ?></p>
+
+<details class="sa-details sa-hosts">
+  <summary><?php echo sa_e(sa_t('hosts_title')); ?></summary>
+  <ul>
+<?php foreach (array('ovh' => 'OVHcloud', 'o2switch' => 'o2switch', 'hostinger' => 'Hostinger', 'ionos' => 'IONOS', 'planethoster' => 'PlanetHoster') as $code => $nom): ?>
+    <li><strong><?php echo sa_e($nom); ?></strong> <?php echo sa_e(sa_t('host_' . $code)); ?></li>
+<?php endforeach; ?>
+  </ul>
+  <p><?php echo sa_e(sa_t('host_other')); ?></p>
+</details>
 
 <?php if ($erreur): ?>
 <p class="sa-msg sa-msg--ko" role="alert"><?php echo sa_e($erreur); ?></p>

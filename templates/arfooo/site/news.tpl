@@ -8,6 +8,6 @@
 {/if}{/capture}
 {include file="includes/pageTop.tpl" title="{'siteNews_html_title'|lang}" searchEngine=1 adPlace="overSitesList"}
 
-{include file="site/item.tpl" sites=$newSites}
+{if $listIsEmpty}{include file="includes/listEmpty.tpl"}{else}{include file="site/item.tpl" sites=$newSites}{/if}
 
 {include file="includes/footer.tpl"}

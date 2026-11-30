@@ -4,7 +4,7 @@ Super Arfooo est un script d'annuaire de sites en PHP, pour PHP 8.2 à 8.5. [Sup
 
 Il est gratuit et open source. Vous pouvez l'installer, le modifier et le redistribuer, à condition de citer ses auteurs : c'est la licence Creative Commons BY 4.0, détaillée dans [LICENSE.md](LICENSE.md).
 
-Version actuelle : **1.1.2**, du 30 novembre 2026. Avant une mise à jour, sauvegardez la base (Système > Sauvegarder la base, dans l'administration) et copiez les fichiers de l'annuaire.
+Version actuelle : **1.2.0**, du 30 novembre 2026. Avant une mise à jour, sauvegardez la base (Système > Sauvegarder la base, dans l'administration) et copiez les fichiers de l'annuaire.
 
 ## Ce que fait Super Arfooo
 
@@ -39,10 +39,10 @@ L'assistant d'installation vérifie tout cela et bloque la suite s'il manque PHP
 ### En 5 minutes, avec un seul fichier
 
 1. Chez votre hébergeur, créez une base de données vide. Notez son nom, l'utilisateur et le mot de passe : l'assistant vous les demandera.
-2. Créez votre compte Super Webmaster, gratuit, et générez-y une clé de licence. Téléchargez `installer.php` depuis ce compte : c'est un seul petit fichier, et votre clé est déjà dedans.
+2. Créez votre compte Super Webmaster, gratuit, et générez-y une clé de licence. Téléchargez `install-super-arfooo.php` depuis ce compte : c'est un seul petit fichier, et votre clé est déjà dedans.
 3. Déposez-le à la racine de votre site, ou dans le dossier de l'annuaire. Le gestionnaire de fichiers de votre hébergeur suffit ; un logiciel FTP marche aussi.
-4. Ouvrez `https://votre-site/installer.php`. Pour prouver que le site est le vôtre, il vous demande un code à 6 chiffres qu'il vient d'écrire dans le fichier `installer-code.php`, à côté de lui : ouvrez ce fichier avec le gestionnaire de fichiers et recopiez le code.
-5. L'installateur vérifie votre hébergement, télécharge Super Arfooo, contrôle sa signature et met les fichiers en place. L'assistant habituel prend ensuite le relais : base de données, puis compte administrateur. `installer.php` et le fichier du code s'effacent d'eux-mêmes.
+4. Ouvrez `https://votre-site/install-super-arfooo.php`. Pour prouver que le site est le vôtre, il vous demande un code à 6 chiffres qu'il vient d'écrire dans le fichier `installer-code.php`, à côté de lui : ouvrez ce fichier avec le gestionnaire de fichiers et recopiez le code.
+5. L'installateur vérifie votre hébergement, télécharge Super Arfooo, contrôle sa signature et met les fichiers en place. L'assistant habituel prend ensuite le relais, sans revérifier l'hébergement : langue et adresses, base de données, puis compte administrateur. `install-super-arfooo.php` et le fichier du code s'effacent d'eux-mêmes.
 
 Ça bloque ? L'installateur dit pourquoi. Le cas le plus courant : l'hébergeur interdit au site de télécharger des fichiers. Prenez alors la méthode classique.
 
@@ -58,7 +58,7 @@ L'assistant d'installation vérifie tout cela et bloque la suite s'il manque PHP
 - Ajoutez la tâche planifiée décrite plus bas.
 - La clé de licence est gratuite et n'expire pas : 8 par compte Super Webmaster, une par annuaire. Elle ouvre ce qui vient de Super Webmaster : l'installateur, les mises à jour en un clic, le PageRank des fiches, une place dans la liste des annuaires Super Arfooo de super-webmaster.com, avec un lien vers votre annuaire. L'installateur la porte déjà ; sinon elle se saisit dans l'assistant, ou plus tard dans Système > Clé de licence. Un annuaire sans clé s'installe et tourne quand même, sans ces services.
 
-Avec une clé de licence, l'installation est annoncée à Super Webmaster : la clé, l'adresse de l'annuaire et sa version. Sans clé, une case cochée par défaut envoie un simple avis (adresse, version, date) ; décochez-la si vous préférez rester discret.
+Avec une clé de licence, l'installation est annoncée à Super Webmaster : la clé, l'adresse de l'annuaire et sa version. Sans clé, rien n'est envoyé.
 
 ## Tâche planifiée
 

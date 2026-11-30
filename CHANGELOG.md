@@ -2,6 +2,41 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.2.0 (30 novembre 2026)
+
+Version tirée du test complet d'une installation, fait comme un annuairiste débutant, et du contrôle d'un annuaire en service.
+
+### Installation
+
+- Le fichier à envoyer sur l'hébergement s'appelle maintenant install-super-arfooo.php. L'ancien nom, installer.php, marche toujours.
+- Un seul parcours en six étapes, avec une barre qui montre où vous en êtes : vérification, réglages, base de données, création, administrateur, terminé. L'hébergement n'est plus vérifié deux fois.
+- L'installation reste en clair, aux couleurs du logo. En haut, un lien vers le forum des annuairistes ; en bas, la licence Creative Commons BY 4.0, le forum et GitHub.
+- Un bloc « Où créer la base chez votre hébergeur ? » donne la marche à suivre chez OVHcloud, IONOS, o2switch, Hostinger et PlanetHoster. Chez OVHcloud, le nom de la base est aussi le nom d'utilisateur.
+- Catégories de départ : toutes (2 215), seulement certaines familles (une case par famille, avec son nombre de catégories), ou aucune. Un annuaire thématique n'a plus à supprimer des centaines de catégories hors sujet.
+- Les adresses lisibles sont présentées comme le bon choix pour le référencement, avec un exemple ; les adresses classiques comme un repli.
+- La case « Prévenir Super Webmaster de cette installation » disparaît : sans clé de licence, l'annuaire n'envoie plus rien.
+
+### Administration
+
+- Tableau de bord : une liste « Premiers pas » avec sa jauge (nom et apparence, mentions légales, description de l'annuaire, e-mails, catégories, clés anti-robot), dont les cases se cochent seules quand c'est fait. Une carte rappelle d'ajouter les clés anti-robot tant qu'elles manquent.
+- Première connexion après l'installation : vous arrivez sur Réglages, avec un mot d'accueil. Après un enregistrement, « Réglages enregistrés » s'affiche et vous restez sur l'onglet en cours.
+- Connexion de l'administration : formulaire centré, champs sur toute la largeur, pied de page avec le forum et GitHub. « Se déconnecter » ne se coupe plus sur deux lignes. L'en-tête mène au forum d'entraide.
+- Thèmes : une carte par thème, avec une vignette, son nom, sa description et un bouton « Utiliser ce thème ». Le thème en service passe en premier, avec un lien vers Apparence.
+- Système : un bouton « Vérifier maintenant » relit tout de suite la dernière version publiée, sans attendre le lendemain.
+- Offres : une colonne « Rencontre, tchat, voyance » règle, offre par offre, si ces sites sont acceptés. Un annuaire de voyance peut donc les accepter dans l'offre gratuite. Quand toutes les offres les acceptent, la ligne disparaît des cartes de la page publique.
+- Partenaires : le texte du lien, l'adresse et la présentation deviennent facultatifs. Une bannière seule s'affiche seule, sans lien si vous ne donnez pas d'adresse.
+- Messages de contact : quand l'e-mail d'un visiteur n'a pas pu partir, son message est gardé. Le tableau de bord le signale, et la page Annuaire > Contact > Messages non envoyés les affiche.
+
+### Site public
+
+- Les paiements Stripe et PayPal, et le badge des fiches, portent le nom de votre annuaire (réglé dans Apparence) au lieu de « superarfooo ».
+- Le pied de page reprend la description de votre annuaire au lieu de « Annuaire de sites web généraliste ».
+- Pages Nouveautés et classements vides : un message et le bouton d'inscription, hors de Google et du plan du site tant qu'elles sont vides. Le texte de la page Top qualité décrit le vrai calcul de la note.
+- E-mails qui ne partent pas : la lettre d'information, l'inscription d'un webmaster et la page Contact le disent au visiteur au lieu d'annoncer un envoi qui n'a pas eu lieu.
+- La durée de création de la page ne s'affiche plus qu'à l'administrateur connecté. Le copyright va de l'année d'ouverture de l'annuaire à l'année en cours.
+- Partage sur les réseaux : nom de l'annuaire et logo d'Apparence. La couleur de la barre du navigateur suit le mode clair ou sombre.
+- Une ville ou une région appelée avec un mauvais nom renvoie vers la bonne adresse (301). La page « Mot de passe oublié » ouverte seule s'affiche en page complète.
+
 ## 1.1.2 (30 novembre 2026)
 
 - Partenaires et guides : un bouton envoie l'image depuis votre ordinateur, sans l'héberger ailleurs. JPG, PNG, GIF ou WebP, 5 Mo au plus. La bannière d'un partenaire est gardée telle quelle (un bouton GIF animé reste animé) ; l'image d'un guide passe en WebP, plus léger. Le champ d'adresse reste là pour une image hébergée ailleurs, et l'image actuelle s'affiche en aperçu.

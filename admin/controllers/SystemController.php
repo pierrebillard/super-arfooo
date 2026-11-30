@@ -16,6 +16,20 @@ class Admin_SystemController extends AppController
     function indexAction()
     {
         $this->checkScriptVersion();
+        // Retour du bouton « Vérifier maintenant » : relu à l'instant, ou Super Webmaster n'a pas répondu
+        $checked = (string) ($_GET['checked'] ?? '');
+        $this->set("checkedNow", in_array($checked, array('ok', 'ko'), true) ? $checked : '');
+    }
+
+    /** « Vérifier maintenant » : relit la dernière version tout de suite, sans attendre le cache de 24 heures */
+    function checkNowAction()
+    {
+        $state = '';
+        if ($this->validAdminPost()) {
+            $result = UpdateChecker::refresh();
+            $state = $result['ok'] ? 'ok' : 'ko';
+        }
+        $this->redirect($this->moduleLink("index") . ($state !== '' ? "?checked=" . $state : ""));
     }
 
     /**

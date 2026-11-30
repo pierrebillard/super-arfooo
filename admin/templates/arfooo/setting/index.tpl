@@ -37,7 +37,15 @@ setting.settingJSON = {$settingJSON|htmlspecialchars_decode};
 <a href="#{if $section.anchor}{$section.anchor}{else}general{/if}" class="settings-tab" data-pane="{if $section.anchor}{$section.anchor}{else}general{/if}">{if $section.title}{$section.title}{else}{$generalTab}{/if}</a>
 {/foreach}
 </nav>
+{if $welcome}
+<div class="settings-welcome" role="status">
+<strong>{'settingIndex_welcome_title'|lang}</strong>
+<p>{'settingIndex_welcome_text'|lang} <a href="{'/admin/main/index'|url}">{'settingIndex_welcome_link'|lang}</a></p>
+</div>
+{/if}
+{if $saved}<div class="column_in_good_version settings-saved" role="status"><strong>{'settingIndex_saved'|lang}</strong></div>{/if}
 <form action="{'/admin/setting/save'|url}" method="post" enctype="multipart/form-data" id="settingEditForm">
+<input type="hidden" name="settingsTab" value="" id="settingsTab" />
 {foreach from=$settingsSections value=section}
 <section class="settings-pane" id="{if $section.anchor}{$section.anchor}{else}general{/if}">
 <div class="title_h_2">
@@ -79,6 +87,9 @@ setting.settingJSON = {$settingJSON|htmlspecialchars_decode};
             found = found || on;
         }
         if (!found) { return show(panes[0].id, focus); }
+        // Onglet en cours : l'enregistrement y ramène (SettingController::saveAction)
+        var field = document.getElementById('settingsTab');
+        if (field) { field.value = id; }
         for (var j = 0; j < tabs.length; j++) {
             var active = tabs[j].getAttribute('data-pane') === id;
             tabs[j].classList.toggle('is-active', active);

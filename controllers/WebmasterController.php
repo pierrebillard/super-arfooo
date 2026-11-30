@@ -13,6 +13,9 @@ class WebmasterController extends AppController
     /** Vrai quand une modification de fiche publiée a été mise en attente de modération */
     private $pendingRevisionSaved = false;
 
+    /** Vrai quand l'e-mail qui confirme l'adresse d'une fiche proposée sans compte n'a pas pu partir */
+    private $siteEmailNotSent = false;
+
     /** Actions ouvertes aux visiteurs non connectés */
     private static $guestActions = array(
         "login", "lostPassword", "sendLostPassword", "resetPassword", "saveResetPassword", "isEmailAcceptable", "register", "submitDisabled",
@@ -130,10 +133,18 @@ class WebmasterController extends AppController
         $user->save();
 
         if ($confirm) {
-            $this->set("message", _t("The registration was successful! You must confirm your email. Check your inbox."));
             $verification = $this->verification->addVerification($user->userId, "userEmail");
             $link = Config::get("siteRootUrl") . $this->moduleLink("confirmUserEmail/" . $verification->code, false);
-            Mailer::getInstance()->sendEmailConfirmation("userEmail", $user->email, $link);
+            if (!Mailer::getInstance()->sendEmailConfirmation("userEmail", $user->email, $link)) {
+                // E-mail refusé par le serveur d'envoi : sans lui, le compte ne pourrait jamais s'ouvrir, et
+                // l'adresse resterait prise (« adresse déjà utilisée » au nouvel essai). Le compte est retiré.
+                $verification->del();
+                $user->del();
+                $this->set("status", "error");
+                $this->set("message", _t("register_email_not_sent"));
+                return;
+            }
+            $this->set("message", _t("The registration was successful! You must confirm your email. Check your inbox."));
         } else {
             $this->set("message", _t("The registration was successful! You can login now."));
         }
@@ -398,7 +409,7 @@ class WebmasterController extends AppController
         if (!$registered && Config::get("emailConfirmationEnabled")) {
             $verification = $this->verification->addVerification($site->siteId, "siteEmail");
             $link = Config::get("siteRootUrl") . $this->moduleLink("confirmSiteEmail/" . $verification->code, false);
-            Mailer::getInstance()->sendEmailConfirmation("siteEmail", $site->webmasterEmail, $link);
+            $this->siteEmailNotSent = !Mailer::getInstance()->sendEmailConfirmation("siteEmail", $site->webmasterEmail, $link);
         }
         return true;
     }
@@ -508,6 +519,11 @@ class WebmasterController extends AppController
             return;
         }
         $this->set("redirectUrl", $this->moduleLink("submitWebsite"));
+        if ($this->siteEmailNotSent) {
+            // Fiche bien enregistrée, mais le webmaster ne recevra pas l'e-mail qu'on lui aurait demandé d'ouvrir
+            $this->set("message", _t("site_email_not_sent"));
+            return;
+        }
         $this->set("message", _t(Config::get("emailConfirmationEnabled") && !$registered
             ? "The site was successfully submitted. You must confirm your email. Check your inbox."
             : "The site was successfully submitted."));
@@ -760,7 +776,7 @@ class WebmasterController extends AppController
                 . (isset($root['port']) ? ':' . $root['port'] : '');
         $detailsUrl = $origin . AppRouter::getObjectUrl($site, "siteDetails");
         $badgeUrl = $origin . AppRouter::getRewrittedUrl("/site/badge/" . $site->siteId);
-        $alt = _t('badge_line1') . ' ' . _t('includesHeader_brand_a') . _t('includesHeader_brand_b');
+        $alt = _t('badge_line1') . ' ' . implode('', Appearance::brandParts());
         $badgeCode = '<a href="' . htmlspecialchars($detailsUrl, ENT_QUOTES) . '">'
                    . '<img src="' . htmlspecialchars($badgeUrl, ENT_QUOTES) . '" width="200" height="44" alt="'
                    . htmlspecialchars($alt, ENT_QUOTES) . '"></a>';
@@ -829,10 +845,18 @@ class WebmasterController extends AppController
         $this->redirect($this->moduleLink());
     }
 
-    /** Formulaire « mot de passe oublié » (fenêtre de la page de connexion) */
+    /**
+     * Formulaire « mot de passe oublié » : fenêtre de la page de connexion (chargée par jquery.popup.js), ou page
+     * complète quand l'adresse est ouverte directement (lien ouvert dans un nouvel onglet, moteur, favori) : le
+     * morceau de fenêtre s'affichait seul, sans mise en page ni balise <html>.
+     */
     function lostPasswordAction()
     {
         $this->popupPage();
+        header('Vary: X-Requested-With');
+        if (strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) !== 'xmlhttprequest') {
+            $this->viewFile = "lostPasswordPage";
+        }
     }
 
     /** Envoi du lien de réinitialisation à l'adresse d'un compte webmaster (réponse JSON) */
@@ -970,6 +994,12 @@ class WebmasterController extends AppController
             $everyone[$p['code']] = true;
         }
         $paid = array('privilege' => 1, 'vip' => 1, 'pro' => 1);
+        // Thèmes rencontre, tchat et voyance : offre par offre (Réglages > Offres), plus seulement Pro écrit en dur.
+        // Ligne retirée quand toutes les offres les acceptent : il n'y a rien à comparer.
+        $sensitive = array('free' => (string) Config::get('freeSensitiveThemesAllowed', '0') === '1');
+        foreach ($packages as $p) {
+            $sensitive[$p['code']] = (string) $p['sensitiveThemesAllowed'] === '1';
+        }
 
         // Une ligne = un avantage ; la même liste sur chaque carte pour comparer d'un coup d'œil
         $rows = array(
@@ -982,8 +1012,10 @@ class WebmasterController extends AppController
             array('key' => 'offer_row_priority', 'for' => $paid),
             array('key' => 'offer_row_proofreading', 'for' => $paid),
             array('key' => 'offer_row_featured', 'for' => array('vip' => 1, 'pro' => 1)),
-            array('key' => 'offer_row_sensitive', 'for' => array('pro' => 1)),
         );
+        if (in_array(false, $sensitive, true)) {
+            $rows[] = array('key' => 'offer_row_sensitive', 'for' => array_filter($sensitive));
+        }
 
         $settings = Config::getAll();
         $offers = array(array(
@@ -1036,9 +1068,16 @@ class WebmasterController extends AppController
         return Config::get('language') === 'en' ? number_format($n, 0, '.', ',') : number_format($n, 0, ',', "\u{202F}");
     }
 
-    /** Inscriptions de fiches fermées par l'administrateur */
+    /**
+     * Inscriptions de fiches fermées par l'administrateur. Page jamais indexée ; quand les inscriptions sont
+     * ouvertes, elle n'a plus lieu d'être et renvoie au formulaire d'inscription.
+     */
     function submitDisabledAction()
     {
+        if (Config::get("inscriptionsOfSitesEnabled")) {
+            $this->redirect($this->moduleLink("submitWebsite"));
+        }
+        $this->set("metaRobots", "noindex, follow");
     }
 
     /** Attente du retour du paiement ; dès qu'il est réglé, direction le formulaire de la fiche payante */

@@ -3,8 +3,8 @@
  * Super Arfooo - Assistant d'installation, étape 6 : création du compte administrateur et fin
  *
  * Contrôle côté serveur des champs de l'étape 5 (retour à l'étape 5 avec un message en cas d'erreur), compte créé
- * une seule fois même si la page est rechargée, options (catégories de départ, clé Super Webmaster, avis
- * d'installation), puis liste de fin : supprimer install/ (bouton qui le fait), tâche planifiée, liens.
+ * une seule fois même si la page est rechargée, options (catégories de départ, clé Super Webmaster),
+ * puis liste de fin : supprimer install/ (bouton qui le fait), tâche planifiée, liens.
  */
 require __DIR__ . '/includes/commun.php';
 
@@ -49,8 +49,15 @@ if (empty($_SESSION['sa_termine'])) {
     if (strncasecmp($swKey, 'SA-', 3) === 0) {
         $swKey = strtoupper($swKey); // clé de licence recopiée en minuscules
     }
+    // Catégories de départ : all (toutes), some (familles cochées), none (aucune)
+    $choixCategories = (string) ($_POST['starterCategories'] ?? 'none');
+    if (!in_array($choixCategories, array('all', 'some', 'none'), true)) {
+        $choixCategories = 'none';
+    }
+    $famillesConnues = array_keys(sa_familles_depart($lang));
+    $familles = array_values(array_intersect(array_map('strval', (array) ($_POST['families'] ?? array())), $famillesConnues));
     $_SESSION['sa_admin'] = array('login' => $login, 'email' => $email, 'swAccountKey' => $swKey,
-        'starterCategories' => !empty($_POST['starterCategories']) ? '1' : '', 'notifySuperWebmaster' => !empty($_POST['notifySuperWebmaster']) ? '1' : '',
+        'starterCategories' => $choixCategories, 'families' => $familles,
         'geoPreset' => (string) ($_POST['geoPreset'] ?? ''), 'restrictCountries' => !empty($_POST['restrictCountries']) ? '1' : '');
     $erreur = '';
     if (mb_strlen($login) < 3 || mb_strlen($login) > 40) {
@@ -63,6 +70,8 @@ if (empty($_SESSION['sa_termine'])) {
         $erreur = sa_t('err_pass2');
     } elseif ($swKey !== '' && !preg_match('/^[A-Za-z0-9_-]{32,128}$/', $swKey)) {
         $erreur = sa_t('err_swkey');
+    } elseif ($choixCategories === 'some' && !$familles) {
+        $erreur = sa_t('err_families');
     }
     if ($erreur !== '') {
         sa_flash('admin_error', $erreur);
@@ -100,23 +109,16 @@ if (empty($_SESSION['sa_termine'])) {
     mysqli_query($db, "UPDATE `" . $prefixe . "settings` SET `value` = '" . (!empty($_POST['restrictCountries']) ? '1' : '0')
         . "' WHERE `key` = 'restrictCountries'");
 
-    // Catégories de départ (familles, sous-catégories et activités, avec leurs mots de détection)
+    // Catégories de départ (familles, sous-catégories et activités, avec leurs mots de détection) : toutes, ou
+    // seulement les familles cochées. Celles qui manquent s'importent plus tard (administration, Catégories de départ).
     $erreurCategories = '';
-    if (!empty($_POST['starterCategories'])) {
+    if ($choixCategories !== 'none') {
         require_once SA_ROOT . 'components/CategoryTaxonomy.php';
         try {
-            (new CategoryTaxonomy($db, $prefixe))->import(array(), false);
+            (new CategoryTaxonomy($db, $prefixe))->import(array(), false, $choixCategories === 'some' ? $familles : null);
         } catch (Throwable $e) {
             $erreurCategories = $e->getMessage();
         }
-    }
-
-    // Avis d'installation à Super Webmaster : adresse de l'annuaire, version et date seulement. Avec une clé de licence,
-    // l'annonce ci-dessus l'a déjà dit.
-    if (!empty($_POST['notifySuperWebmaster']) && $swKey === '') {
-        @mail('contact@super-webmaster.com', 'Nouvelle installation de Super Arfooo ' . $currentVersion,
-            "Annuaire : " . filter_var((string) $_SESSION['siteRootUrl'], FILTER_SANITIZE_URL) . "\nVersion : " . $currentVersion
-            . "\nDate : " . date('Y-m-d H:i') . "\n", "Content-Type: text/plain; charset=UTF-8");
     }
 
     $_SESSION['sa_termine'] = array('categories' => $erreurCategories, 'sansCle' => $swKey === '');

@@ -97,9 +97,36 @@ class ContactController extends AppController
             return $this->fail($error);
         }
         if (!Mailer::getInstance()->sendContactEmailToAdmin($this->request->title, $this->request->description, $this->request->yourEmail)) {
-            return $this->fail(self::ERROR_NOT_SENT);
+            // Le message n'est pas perdu : une copie est gardée dans save/ (le texte reste aussi dans le formulaire)
+            return $this->fail($this->keepUnsentMessage() ? 'contact_saved_not_sent' : self::ERROR_NOT_SENT);
         }
         $this->set("status", "ok");
+    }
+
+    /** Messages de la page Contact que le serveur d'envoi a refusés, un par ligne (JSON) */
+    const UNSENT_FILE = 'save/messages-contact-non-envoyes.php';
+
+    /**
+     * Garde une copie d'un message de la page Contact qui n'a pas pu partir. Fichier PHP qui s'arrête dès sa
+     * première ligne : jamais lisible depuis le Web, même sans le .htaccess de save/ (serveur Nginx).
+     * @return bool vrai si la copie est écrite
+     */
+    private function keepUnsentMessage()
+    {
+        $file = CODE_ROOT_DIR . self::UNSENT_FILE;
+        $line = json_encode(array(
+            'date' => date('Y-m-d H:i:s'),
+            'email' => utf8_substr(trim((string) $this->request->yourEmail), 0, 254),
+            'title' => utf8_substr(trim((string) $this->request->title), 0, 255),
+            'message' => utf8_substr(trim((string) $this->request->description), 0, 10000),
+            'ip' => (string) $this->request->getIp(),
+        // JSON_HEX_TAG : jamais de « <? » dans le fichier, qui ne doit contenir aucun code en dehors de sa première ligne
+        ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($line === false) {
+            return false;
+        }
+        $head = is_file($file) ? '' : "<?php exit; ?>\n";
+        return @file_put_contents($file, $head . $line . "\n", FILE_APPEND | LOCK_EX) !== false;
     }
 
     /** Fiche publiée ouverte aux contacts, sinon page introuvable (l'ancien formulaire acceptait toutes les fiches) */

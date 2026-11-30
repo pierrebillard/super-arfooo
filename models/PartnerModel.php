@@ -24,7 +24,10 @@ class PartnerModel extends Model
             } catch (Throwable $e) {
                 return array();
             }
-            $partners = is_array($partners) ? $partners : array();
+            // Ni texte ni image : rien à montrer (le formulaire l'empêche, la base pourrait l'avoir reçu autrement)
+            $partners = array_values(array_filter(is_array($partners) ? $partners : array(), function ($p) {
+                return trim((string) $p['name']) !== '' || trim((string) $p['imageSrc']) !== '';
+            }));
             $cache->save($partners, "partners", true, array("partner"));
         }
         return $partners;

@@ -31,7 +31,7 @@
         </svg>{/if}
         <span class="brand-name">{if $appearance.appearanceBrandA || $appearance.appearanceBrandB}{$appearance.appearanceBrandA}<b>{$appearance.appearanceBrandB}</b>{else}{'includesHeader_brand_a'|lang}<b>{'includesHeader_brand_b'|lang}</b>{/if}</span>
       </a>
-      <p class="footer-pitch">{'includesFooter_pitch'|lang}</p>
+      <p class="footer-pitch">{$footerPitch}</p>
     </div>
 
     <nav aria-label="{'includesFooter_directory'|lang}">
@@ -87,7 +87,7 @@
 
   <div class="footer-copy">
     <span>{if empty($setting.hideModernizedCredit)}{'includesFooter_powered'|lang} <a href="{'includesFooter_product_url'|lang}" title="{'includesFooter_product_title'|lang}">{'includesFooter_product_name'|lang}</a>{'includesFooter_modernized'|lang} <a href="{'includesFooter_legacy_url'|lang}" title="{'includesFooter_legacy_title'|lang}">{'includesFooter_legacy_name'|lang}</a>. {/if}{'includesFooter_credit'|lang}</span>
-    <span>&copy; {'includesFooter_date'|lang}{display_time}</span>
+    <span>&copy; {$copyrightYears}{display_time}</span>
   </div>
 </div>
 </footer>

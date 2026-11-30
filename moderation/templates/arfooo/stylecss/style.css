@@ -1898,3 +1898,26 @@ img.categories[src*="defaultCategoryImage"] {
   background: var(--paper-3);
   color: var(--ink-2);
 }
+/* 1.2.0 : « Se déconnecter » en bouton sur sa propre ligne, jamais coupé (même bloc que l'administration) */
+#menuleft_login .login-info { display: block; }
+#menuleft_login .login-info strong { overflow-wrap: anywhere; }
+#menuleft_login a.link_logout,
+#menuleft_login a.link_logout:link,
+#menuleft_login a.link_logout:visited {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 3px 11px;
+  border: 1px solid #f1c5c0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--danger);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+#menuleft_login a.link_logout:hover,
+#menuleft_login a.link_logout:focus-visible {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}

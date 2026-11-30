@@ -1,11 +1,13 @@
-{* Formulaire d'un partenaire (ajout et modification) : $form, $token, $formAction, $formButton *}
+{* Formulaire d'un partenaire (ajout et modification) : $form, $token, $formAction, $formButton.
+   Texte, adresse et présentation facultatifs : il faut seulement un texte ou une bannière (Admin_PartnerController::readForm) *}
 <form action="{$formAction}" method="post" enctype="multipart/form-data">
+<p class="partner-form-note">{'partner_form_note'|lang}</p>
 <input type="hidden" name="token" value="{$token}" />
 <table class="table2" cellspacing="1">
 <tbody>
-{capture assign="rowField"}<input type="text" class="input_text_large" name="name" value="{$form.name}" maxlength="100" required="required" /><br /><small>{'partner_name_help'|lang}</small>{/capture}
+{capture assign="rowField"}<input type="text" class="input_text_large" name="name" value="{$form.name}" maxlength="100" /><br /><small>{'partner_name_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="partner_name"}
-{capture assign="rowField"}<input type="text" inputmode="url" class="input_text_large" name="url" value="{$form.url}" maxlength="255" required="required" placeholder="https://" />{/capture}
+{capture assign="rowField"}<input type="text" inputmode="url" class="input_text_large" name="url" value="{$form.url}" maxlength="255" placeholder="https://" /><br /><small>{'partner_url_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="partner_url"}
 {capture assign="rowField"}<textarea class="textarea_large" name="description" rows="3" cols="50" maxlength="300">{$form.description}</textarea><br /><small>{'partner_description_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="partner_description"}

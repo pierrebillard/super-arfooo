@@ -53,11 +53,26 @@ class SiteController extends AppController
         $this->redirect(AppRouter::getObjectUrl($record, $kind), 301);
     }
 
+    /**
+     * Liste vide (nouveautés, classements) : la page dit qu'il n'y a encore aucun site et propose l'inscription,
+     * et elle ne va pas dans Google (elle sort aussi du plan du site : SeoSitemap::listPageHasSites)
+     */
+    private function setListState($sites)
+    {
+        $empty = empty($sites);
+        $this->set("listIsEmpty", $empty);
+        if ($empty) {
+            $this->set("metaRobots", "noindex, follow");
+        }
+    }
+
     /** Dernières fiches publiées */
     function newsAction()
     {
         $this->openListPage("newsEnabled", "news");
-        $this->set("newSites", $this->siteList->getNewValidatedSites());
+        $sites = $this->siteList->getNewValidatedSites();
+        $this->set("newSites", $sites);
+        $this->setListState($sites);
     }
 
     /**
@@ -162,7 +177,8 @@ class SiteController extends AppController
         if ($childNames) {
             $list = implode(', ', array_slice($childNames, 0, 3));
             if (count($childNames) > 3) {
-                $list .= ' ' . str_replace('[n]', count($childNames) - 3, _t('categoryPage_more_children'));
+                $more = count($childNames) - 3;
+                $list .= ' ' . str_replace('[n]', $more, _t($more === 1 ? 'categoryPage_more_child' : 'categoryPage_more_children'));
             }
             $meta = str_replace(array('[name]', '[children]'), array($name, $list), _t('categoryPage_meta_children'));
         } elseif ($parentName !== '') {
@@ -206,14 +222,18 @@ class SiteController extends AppController
     function topHitsAction()
     {
         $this->openListPage("hitsEnabled", "topHits", "hitsCountInListItem");
-        $this->set("topHitSites", $this->siteList->getValidatedTopVisitedSites());
+        $sites = $this->siteList->getValidatedTopVisitedSites();
+        $this->set("topHitSites", $sites);
+        $this->setListState($sites);
     }
 
     /** Fiches les mieux notées */
     function topNotesAction()
     {
         $this->openListPage("notationsEnabled", "topNotes", "notesCountInListItem");
-        $this->set("topNoteSites", $this->siteList->getValidatedTopElectedSites());
+        $sites = $this->siteList->getValidatedTopElectedSites();
+        $this->set("topNoteSites", $sites);
+        $this->setListState($sites);
     }
 
     /** Fiches classées par note (toutes, ou une note de 1 à 10) */
@@ -225,7 +245,9 @@ class SiteController extends AppController
             ($pageRank >= 1 && $pageRank <= 10) || $this->return404();
         }
         $this->set("pageRank", $pageRank);
-        $this->set("topRankSites", $this->siteList->getValidatedTopRankSites($pageRank));
+        $sites = $this->siteList->getValidatedTopRankSites($pageRank);
+        $this->set("topRankSites", $sites);
+        $this->setListState($sites);
     }
 
     /** Fiches qui envoient le plus de visiteurs vers l'annuaire */
@@ -233,7 +255,9 @@ class SiteController extends AppController
     {
         $this->openListPage("topReferrersEnabled", "topReferrers", "referrersCountInListItem");
         $this->otherReferrerSite->checkReset();
-        $this->set("topReferrerSites", $this->siteList->getValidatedTopReferrersSites());
+        $sites = $this->siteList->getValidatedTopReferrersSites();
+        $this->set("topReferrerSites", $sites);
+        $this->setListState($sites);
     }
 
     /**
@@ -853,9 +877,11 @@ class SiteController extends AppController
 
         $e = function ($s) { return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8'); };
         $line1 = $e(_t('badge_line1'));
-        $brandA = $e(_t('includesHeader_brand_a'));
-        $brandB = $e(_t('includesHeader_brand_b'));
-        $label = $e(_t('badge_line1') . ' ' . _t('includesHeader_brand_a') . _t('includesHeader_brand_b'));
+        // Nom de l'annuaire réglé dans Apparence (sinon celui du script), en deux parties comme dans l'en-tête
+        list($a, $b) = Appearance::brandParts();
+        $brandA = $e($a);
+        $brandB = $e($b);
+        $label = $e(_t('badge_line1') . ' ' . $a . $b);
 
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="44" viewBox="0 0 200 44" role="img" aria-label="' . $label . '">'
              . '<title>' . $label . '</title>'

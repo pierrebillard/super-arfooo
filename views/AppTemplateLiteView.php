@@ -57,8 +57,16 @@ class AppTemplateLiteView extends TemplateLiteView
         $tpl->assign("canonicalUrl", $origin . self::canonicalPath(isset($root['path']) ? $root['path'] : '/'));
         $tpl->assign("siteOrigin", $origin);
 
-        $tpl->assign("appearance", self::appearance());
+        $appearance = self::appearance();
+        $tpl->assign("appearance", $appearance);
         $tpl->assign("appearanceCss", Appearance::css());
+        // Logo d'Apparence en adresse complète : image de partage (og:image) des pages qui n'ont pas la leur
+        $logo = $appearance['appearanceLogo'];
+        $tpl->assign("ogLogo", ($logo !== '' && $logo[0] === '/' && substr($logo, 0, 2) !== '//') ? $origin . $logo : $logo);
+        $tpl->assign("brandName", htmlspecialchars(Appearance::brandName(), ENT_QUOTES, 'UTF-8'));
+        $tpl->assign("paperColors", Appearance::paperColors());
+        $tpl->assign("footerPitch", self::footerPitch());
+        $tpl->assign("copyrightYears", self::copyrightYears());
         // Nom et version du script (config/version.php), dans l'en-tête de l'administration
         $tpl->assign("scriptInfo", array_map(function ($v) {
             return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
@@ -105,6 +113,32 @@ class AppTemplateLiteView extends TemplateLiteView
             return $home;
         }
         return AppRouter::getRewrittedUrl('/' . $internal);
+    }
+
+    /**
+     * Phrase sous le nom de l'annuaire, en pied de page : la description du site réglée par l'administrateur,
+     * sinon une phrase neutre (la phrase livrée disait « généraliste » sur tous les annuaires, même spécialisés)
+     */
+    private static function footerPitch()
+    {
+        $text = trim(html_entity_decode(strip_tags((string) Config::get("siteDescription")), ENT_QUOTES, 'UTF-8'));
+        if ($text === '') {
+            $text = Translate::getInstance(Config::get("language"))->getPhrase("includesFooter_pitch");
+        }
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+
+    /**
+     * Années du « © » en pied de page : depuis l'ouverture de l'annuaire (réglage directoryOpeningDate, posé à
+     * l'installation) jusqu'à l'année en cours, ou l'année en cours seule. Calculé à chaque page : le texte de la
+     * langue (« 2007 - 2026 », date d'Arfooo) était figé dans le gabarit compilé.
+     */
+    private static function copyrightYears()
+    {
+        $now = (int) date('Y');
+        $opened = (string) Config::get("directoryOpeningDate");
+        $from = preg_match('/^(\d{4})-\d{2}-\d{2}/', $opened, $m) ? (int) $m[1] : 0;
+        return ($from >= 1995 && $from < $now) ? $from . ' - ' . $now : (string) $now;
     }
 
     /** Apparence réglée dans l'administration (couleurs, logo, illustrations, mode clair ou sombre) */
@@ -363,13 +397,27 @@ class AppTemplateLiteView extends TemplateLiteView
         self::$adsLoaded = true;
     }
 
-    /** {display_time} : durée de la page et nombre de requêtes, en pied de page */
+    /**
+     * {display_time} : durée de la page et nombre de requêtes, en pied de page (« Page générée en 0,036 s,
+     * 7 requêtes SQL »). Seulement pour l'administrateur connecté : ce détail technique n'a rien à faire
+     * sous les yeux des visiteurs.
+     */
     public static function displayTime($params, &$tpl)
     {
+        if (Session::getInstance()->get("role") !== "administrator") {
+            return "";
+        }
         $translate = self::$translate ? self::$translate : Translate::getInstance(Config::get("language"));
+        $seconds = microtime(true) - $GLOBALS['scriptStartTime'];
+        $en = Config::get("language") === "en";
+        // « Requêtes SQL » devient « requêtes SQL » ; « SQL queries » garde son sigle
+        $queries = (string) $translate->getPhrase("includesFooter_queries");
+        if (preg_match('/^\p{Lu}\p{Ll}/u', $queries)) {
+            $queries = mb_strtolower(mb_substr($queries, 0, 1)) . mb_substr($queries, 1);
+        }
         return "&nbsp; &nbsp; " . $translate->getPhrase("includesFooter_generatedIn") . " "
-             . sprintf("%.3f", microtime(true) - $GLOBALS['scriptStartTime']) . " "
-             . $translate->getPhrase("includesFooter_queries") . ": " . Display::get("queriesCount", 0);
+             . number_format($seconds, 3, $en ? "." : ",", "") . " s, "
+             . (int) Display::get("queriesCount", 0) . " " . $queries;
     }
 
     public static function preFilterLangMatchCallback($matches)

@@ -12,7 +12,15 @@ if (empty($_SESSION['selectedLanguage']) || empty($_SESSION['sa_installation']))
 $lang = sa_charge_langue($_SESSION['selectedLanguage']);
 $erreur = sa_flash('admin_error');
 $reprise = sa_flash('admin_notice');
-$v = isset($_SESSION['sa_admin']) ? $_SESSION['sa_admin'] : array('login' => '', 'email' => '', 'swAccountKey' => sa_cle_licence_posee(), 'starterCategories' => '1', 'notifySuperWebmaster' => '1');
+$v = isset($_SESSION['sa_admin']) ? $_SESSION['sa_admin'] : array('login' => '', 'email' => '', 'swAccountKey' => sa_cle_licence_posee(), 'starterCategories' => 'all', 'families' => array());
+// Catégories de départ : toutes, aucune, ou seulement certaines familles (database/taxonomy/categories.json)
+$familles = sa_familles_depart($lang);
+$totalCategories = 0;
+foreach ($familles as $f) {
+    $totalCategories += $f['n'];
+}
+$choixCategories = in_array($v['starterCategories'], array('all', 'some', 'none'), true) ? $v['starterCategories'] : 'all';
+$famillesCochees = isset($v['families']) && is_array($v['families']) ? $v['families'] : array();
 // Pays couverts par la navigation par localité : choix proposé d'après la langue de l'annuaire
 require_once SA_ROOT . 'components/GeoPresets.php';
 $pays = isset($v['geoPreset']) && GeoPresets::exists($v['geoPreset']) ? $v['geoPreset'] : GeoPresets::forLanguage($lang);
@@ -59,10 +67,29 @@ include __DIR__ . '/includes/header.php';
   </div>
 
   <h2><?php echo sa_e(sa_t('options_title')); ?></h2>
-  <label class="sa-option">
-    <input type="checkbox" name="starterCategories" value="1"<?php echo !empty($v['starterCategories']) ? ' checked' : ''; ?> />
-    <span><strong><?php echo sa_e(sa_t('starter_categories')); ?></strong><small><?php echo sa_e(sa_t('starter_help')); ?></small></span>
-  </label>
+<?php if ($familles): ?>
+  <fieldset class="sa-field sa-cats">
+    <legend><?php echo sa_e(sa_t('starter_title')); ?></legend>
+    <p class="sa-hint"><?php echo sa_e(sa_t('starter_help')); ?></p>
+    <label class="sa-choice">
+      <input type="radio" name="starterCategories" value="all"<?php echo $choixCategories === 'all' ? ' checked' : ''; ?> />
+      <span class="sa-choice__text"><strong><?php echo sa_e(sprintf(sa_t('starter_all'), sa_nombre($totalCategories, $lang))); ?></strong><small><?php echo sa_e(sa_t('starter_all_help')); ?></small></span>
+    </label>
+    <label class="sa-choice">
+      <input type="radio" name="starterCategories" value="some"<?php echo $choixCategories === 'some' ? ' checked' : ''; ?> />
+      <span class="sa-choice__text"><strong><?php echo sa_e(sa_t('starter_some')); ?></strong><small><?php echo sa_e(sa_t('starter_some_help')); ?></small></span>
+    </label>
+    <div class="sa-families" id="familles" data-show-when="starterCategories=some">
+<?php foreach ($familles as $cle => $f): ?>
+      <label class="sa-family"><input type="checkbox" name="families[]" value="<?php echo sa_e($cle); ?>"<?php echo in_array($cle, $famillesCochees, true) ? ' checked' : ''; ?> /><span><?php echo sa_e($f['nom']); ?> <small><?php echo sa_e(sa_nombre($f['n'], $lang)); ?></small></span></label>
+<?php endforeach; ?>
+    </div>
+    <label class="sa-choice">
+      <input type="radio" name="starterCategories" value="none"<?php echo $choixCategories === 'none' ? ' checked' : ''; ?> />
+      <span class="sa-choice__text"><strong><?php echo sa_e(sa_t('starter_none')); ?></strong><small><?php echo sa_e(sa_t('starter_none_help')); ?></small></span>
+    </label>
+  </fieldset>
+<?php endif; ?>
   <div class="sa-field">
     <label for="geoPreset"><?php echo sa_e(sa_t('geo_preset')); ?></label>
     <select name="geoPreset" id="geoPreset">
@@ -75,10 +102,6 @@ include __DIR__ . '/includes/header.php';
   <label class="sa-option">
     <input type="checkbox" name="restrictCountries" value="1"<?php echo !empty($v['restrictCountries']) ? ' checked' : ''; ?> />
     <span><strong><?php echo sa_e(sa_t('geo_restrict')); ?></strong><small><?php echo sa_e(sa_t('geo_restrict_help')); ?></small></span>
-  </label>
-  <label class="sa-option">
-    <input type="checkbox" name="notifySuperWebmaster" value="1"<?php echo !empty($v['notifySuperWebmaster']) ? ' checked' : ''; ?> />
-    <span><strong><?php echo sa_e(sa_t('notify')); ?></strong><small><?php echo sa_e(sa_t('notify_help')); ?></small></span>
   </label>
   <div class="sa-field">
     <label for="swAccountKey"><?php echo sa_e(sa_t('sw_key')); ?></label>

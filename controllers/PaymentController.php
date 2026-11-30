@@ -145,7 +145,7 @@ class PaymentController extends AppController
         $payment->packageId = $package->packageId;
         $payment->amount = $package->amount;
         $payment->currency = $processors[$processorId]['currency'] ? $processors[$processorId]['currency'] : 'EUR';
-        $payment->description = _t('includesHeader_brand_a') . _t('includesHeader_brand_b') . ' : '
+        $payment->description = Appearance::brandName() . ' : '
                               . sprintf(_t('payment_item_name'), $package->name);
         $payment->ip = $this->request->getIp();
         $payment->userId = (int) $site->webmasterId;
@@ -177,7 +177,7 @@ class PaymentController extends AppController
             } else {
                 $gateway = new PayPalCheckout($record);
                 $checkout = $gateway->createOrder($payment, $returnUrl, $cancelUrl,
-                    _t('includesHeader_brand_a') . _t('includesHeader_brand_b'));
+                    Appearance::brandName());
             }
         } catch (RuntimeException $e) {
             error_log("Arfooo accélération " . $processorId . " n°" . $payment->paymentId . " : " . $e->getMessage());
@@ -220,7 +220,7 @@ class PaymentController extends AppController
         $payment->packageId = $package->packageId;
         $payment->amount = $package->amount;
         $payment->currency = $processor['currency'] ? $processor['currency'] : 'EUR';
-        $payment->description = _t('includesHeader_brand_a') . _t('includesHeader_brand_b') . ' : '
+        $payment->description = Appearance::brandName() . ' : '
                               . sprintf(_t('payment_item_name'), $package->name);
         $payment->ip = $this->request->getIp();
         $payment->userId = $this->userId;
@@ -248,7 +248,7 @@ class PaymentController extends AppController
             } else {
                 $gateway = new PayPalCheckout($record);
                 $checkout = $gateway->createOrder($payment, $returnUrl, $cancelUrl,
-                    _t('includesHeader_brand_a') . _t('includesHeader_brand_b'));
+                    Appearance::brandName());
             }
         } catch (RuntimeException $e) {
             error_log("Arfooo paiement " . $processorId . " n°" . $payment->paymentId . " : " . $e->getMessage());

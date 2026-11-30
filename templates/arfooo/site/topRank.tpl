@@ -23,6 +23,6 @@
 	<span class="quality-notice-text">{'siteTopRank_info_notice'|lang}</span>
 </div>
 
-{include file="site/item.tpl" sites=$topRankSites}
+{if $listIsEmpty}{include file="includes/listEmpty.tpl"}{else}{include file="site/item.tpl" sites=$topRankSites}{/if}
 
 {include file="includes/footer.tpl"}

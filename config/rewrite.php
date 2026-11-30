@@ -54,8 +54,7 @@ $rewrites = array(
     '#^/rss-c([0-9]+).xml$#' => '/rss/category/\1',
     '#^/rss-s([0-9]+).xml$#' => '/rss/site/\1',
 
-    // Fenêtres d'une fiche : note, avis, signalement
-    '#^/vote_s([0-9]+).html$#' => '/vote/popup/\1',
+    // Fenêtres d'une fiche : avis, signalement (la règle vote_sN.html, sans contrôleur derrière, est retirée)
     '#^/comment_s([0-9]+).html$#' => '/comment/popup/\1',
     '#^/problem_reporting_s([0-9]+).html$#' => '/contact/problemPopup/\1',
 
@@ -112,7 +111,6 @@ $reverseRewrites = array(
     '#^/site/topRank$#' => '/top-rank.html',
     '#^/site/topRank/(.*)$#' => '/top-rank-\1.html',
     '#^/site/topReferrers$#' => '/top-referrers.html',
-    '#^/vote/popup/(.*)$#' => '/vote_s\1.html',
     '#^/webmaster/deleteSite/(.*)$#' => '/webmaster-delete-site-\1.html',
     '#^/webmaster/editSite/(.*)$#' => '/webmaster-edit-site-\1.html',
     '#^/webmaster/login$#' => '/webmaster-login.html',

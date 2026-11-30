@@ -27,7 +27,8 @@ window.setInterval(function () {ldelim}
 
 <div id="top1" class="admin-brand">
   <a class="admin-brand__home" href="{'/admin/main/index'|url}"><svg class="admin-brand__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><g transform="translate(20 20)"><ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#e23b2e"/><ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#f28c28" transform="rotate(72)"/><ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#3aa655" transform="rotate(144)"/><ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#2f6fdf" transform="rotate(216)"/><ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#8e44c9" transform="rotate(288)"/><circle r="4.2" fill="#0f172a"/></g></svg><span class="admin-brand__name">{$scriptInfo.project}</span><span class="admin-brand__version">{$scriptInfo.current}</span></a>
-  <span class="admin-brand__by">{'adminBrand_by'|lang} <a href="https://super-webmaster.com/" target="_blank" rel="noopener">{$scriptInfo.maintainer}</a></span>
+  {* Aide entre annuairistes : le forum, à la place de « par Super Webmaster » *}
+  <a class="admin-brand__forum" href="{'adminForum_url'|lang}" target="_blank" rel="noopener" title="{'adminBrand_forum_title'|lang}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-3.6 3v-3H4.5A1.5 1.5 0 0 1 3 11.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>{'adminBrand_forum'|lang}</span></a>
   <a class="admin-brand__site" href="{$setting.siteRootUrl}" target="_blank" rel="noopener">{'adminBrand_view_site'|lang}</a>
 </div>
 

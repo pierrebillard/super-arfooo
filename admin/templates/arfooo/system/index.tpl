@@ -58,6 +58,19 @@
 </table>
 </div>
 
+{* Relecture immédiate du fichier de version (sinon une fois par jour au plus) *}
+{if $updateCheckEnabled}
+<div class="column_in check-now">
+<form action="{'/admin/system/checkNow'|url}" method="post" class="inline-form" onsubmit="this.querySelector('button').disabled=true;">
+<input type="hidden" name="token" value="{$token}" />
+<button type="submit" class="button check-now__button">{'systemIndex_check_now'|lang}</button>
+</form>
+{if $checkedNow == 'ok'}<span class="check-now__result is-ok" role="status">{'systemIndex_checked_ok'|lang}</span>
+{elseif $checkedNow == 'ko'}<span class="check-now__result is-ko" role="status">{'systemIndex_checked_ko'|lang}</span>
+{else}<small class="check-now__help">{'systemIndex_check_now_help'|lang}</small>{/if}
+</div>
+{/if}
+
 {if $pendingMigrationsCount}{include file='system/migrationBanner.tpl'}{/if}
 
 {* Recherche automatique des nouvelles versions *}

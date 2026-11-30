@@ -1,5 +1,5 @@
 {* Modification d'un partenaire. Admin_PartnerController::editAction *}
-{capture assign="crumbs"}<a href="{'/admin/'|url}">{'menuMenuHeader_directory'|lang}</a> &gt; <a href="{'/admin/partner'|url}">{'menuLeftIndex_manage_partners'|lang}</a> &gt; {$form.name}{/capture}
+{capture assign="crumbs"}<a href="{'/admin/'|url}">{'menuMenuHeader_directory'|lang}</a> &gt; <a href="{'/admin/partner'|url}">{'menuLeftIndex_manage_partners'|lang}</a> &gt; {if $form.name}{$form.name}{else}{'partner_image_only'|lang}{/if}{/capture}
 {capture assign="h1"}{'partnerEdit_h1'|lang}{/capture}
 {include file='includes/pageTop.tpl' page="index" menu="index" title="{'partnerEdit_h1'|lang}"}
 

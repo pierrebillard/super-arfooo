@@ -21,6 +21,19 @@
         other.addEventListener('input', check);
     });
 
+    // Bloc montré seulement pour un choix donné (familles de catégories quand « seulement certaines » est coché).
+    // Sans JavaScript, le bloc reste visible.
+    document.querySelectorAll('[data-show-when]').forEach(function (bloc) {
+        var regle = bloc.getAttribute('data-show-when').split('=');
+        var radios = document.querySelectorAll('input[name="' + regle[0] + '"]');
+        var maj = function () {
+            var choisi = document.querySelector('input[name="' + regle[0] + '"]:checked');
+            bloc.hidden = !choisi || choisi.value !== regle[1];
+        };
+        radios.forEach(function (r) { r.addEventListener('change', maj); });
+        maj();
+    });
+
     // Bouton occupé pendant l'envoi (création des tables, des catégories)
     document.querySelectorAll('form').forEach(function (f) {
         f.addEventListener('submit', function () {

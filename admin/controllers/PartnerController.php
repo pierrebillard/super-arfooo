@@ -6,6 +6,7 @@
  * retour : ils les rangent ici, avec les sites amis. La page publique /partenaires.html et le lien du pied de page
  * n'apparaissent qu'avec au moins un partenaire visible (controllers/PartnerController.php).
  * Les envois passent par un formulaire avec le jeton de l'administration (validAdminPost).
+ * Texte du lien, adresse et présentation sont facultatifs (1.2.0) : il faut seulement un texte ou une image.
  */
 
 class Admin_PartnerController extends AppController
@@ -90,13 +91,16 @@ class Admin_PartnerController extends AppController
      */
     private function readForm()
     {
+        // Texte, adresse et présentation sont facultatifs : une bannière seule s'affiche seule, sans lien si l'adresse
+        // manque. Il faut seulement un texte ou une image, sinon le partenaire n'aurait rien à montrer.
         $name = trim(preg_replace('/\s+/u', ' ', (string) $this->request->name));
-        $url = self::normalizeUrl((string) $this->request->url);
+        $rawUrl = trim((string) $this->request->url);
+        $url = self::normalizeUrl($rawUrl);
         $image = trim((string) $this->request->imageSrc);
-        if ($name === '' || mb_strlen($name) > 100) {
+        if (mb_strlen($name) > 100) {
             return "name";
         }
-        if ($url === '') {
+        if ($rawUrl !== '' && $url === '') {
             return "url";
         }
         if ($image !== '' && !self::isLocalPath($image)) {
@@ -112,6 +116,9 @@ class Admin_PartnerController extends AppController
         }
         if ($uploaded !== '') {
             $image = $uploaded;
+        }
+        if ($name === '' && $image === '') {
+            return "empty";
         }
         $description = trim(preg_replace('/\s+/u', ' ', (string) $this->request->description));
         return array(

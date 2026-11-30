@@ -588,4 +588,77 @@ class Appearance
         }
         return $out;
     }
+
+    /**
+     * Nom de l'annuaire en deux parties, tel que l'en-tête l'affiche : celui réglé dans Apparence,
+     * sinon le nom livré avec le script (fichier de langue). Texte brut, à échapper avant affichage.
+     * @return array array(première partie, seconde partie en gras)
+     */
+    public static function brandParts()
+    {
+        $s = self::settings();
+        $a = trim($s['appearanceBrandA']);
+        $b = trim($s['appearanceBrandB']);
+        if ($a === '' && $b === '') {
+            return array(_t('includesHeader_brand_a'), _t('includesHeader_brand_b'));
+        }
+        return array($a, $b);
+    }
+
+    /**
+     * Nom court de l'annuaire, en texte brut : celui réglé dans Apparence (les deux parties collées, comme dans
+     * l'en-tête), sinon le titre du site (Réglages), sinon le nom livré avec le script. Sert au libellé des
+     * paiements (Stripe, PayPal) et à og:site_name.
+     */
+    public static function brandName()
+    {
+        $s = self::settings();
+        // Parties collées telles quelles : l'espace que l'administrateur a pu mettre entre elles reste
+        $brand = trim($s['appearanceBrandA'] . $s['appearanceBrandB']);
+        if ($brand !== '') {
+            return $brand;
+        }
+        $title = trim(html_entity_decode((string) Config::get('siteTitle'), ENT_QUOTES, 'UTF-8'));
+        if ($title !== '') {
+            return $title;
+        }
+        return _t('includesHeader_brand_a') . _t('includesHeader_brand_b');
+    }
+
+    /**
+     * Couleur de fond des pages, en clair et en sombre, pour la balise theme-color (barre du navigateur sur
+     * téléphone). Dans l'ordre où le navigateur les applique : palette du thème d'Apparence, feuille du thème
+     * public (css/theme.css d'un thème enfant), feuille du thème de base, puis les valeurs du thème de base.
+     * @return array array('light' => '#rrggbb', 'dark' => '#rrggbb')
+     */
+    public static function paperColors()
+    {
+        $colors = array('light' => '', 'dark' => '');
+        $theme = self::THEMES[self::themeId()];
+        if ($theme['palette']) {
+            $colors['light'] = $theme['palette']['light']['paper'];
+            $colors['dark'] = $theme['palette']['dark']['paper'];
+        }
+        $name = basename((string) Config::get('templateName'));
+        $info = Theme::info($name);
+        $sheets = array();
+        if ($info['hasThemeCss']) {
+            $sheets[] = CODE_ROOT_DIR . 'templates/' . $name . '/css/theme.css';
+        }
+        $sheets[] = CODE_ROOT_DIR . 'templates/' . (!empty($info['parent']) ? basename($info['parent']) : $name) . '/css/style.css';
+        foreach ($sheets as $file) {
+            if (($colors['light'] !== '' && $colors['dark'] !== '') || !is_file($file)) {
+                continue;
+            }
+            $css = (string) file_get_contents($file);
+            $blocks = array('light' => '/^:root\s*\{([^}]*)\}/m', 'dark' => '/^\[data-theme="dark"\]\s*\{([^}]*)\}/m');
+            foreach ($blocks as $mode => $pattern) {
+                if ($colors[$mode] === '' && preg_match($pattern, $css, $m)
+                    && preg_match('/--paper\s*:\s*(#[0-9a-f]{3,6})\s*;/i', $m[1], $p)) {
+                    $colors[$mode] = self::hex($p[1]);
+                }
+            }
+        }
+        return array('light' => $colors['light'] ?: '#ffffff', 'dark' => $colors['dark'] ?: '#12141c');
+    }
 }

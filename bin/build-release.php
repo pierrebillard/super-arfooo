@@ -15,7 +15,8 @@
  *          super-arfooo-<version>.zip  les fichiers suivis par git, dans un dossier « super-arfooo/ »,
  *                                      avec la clé publique et l'adresse du fichier de version ;
  *          version.json                le fichier de version signé, lu par les annuaires et par l'installateur ;
- *          installer.php               l'installateur en un seul fichier.
+ *          install-super-arfooo.php    l'installateur en un seul fichier (avant la version 1.2.0 : installer.php ;
+ *                                      c'est aussi le nom à proposer au téléchargement).
  *        Ces trois fichiers se publient tels quels à l'adresse --base-url.
  *
  * Jamais accessible depuis un navigateur.
@@ -140,7 +141,7 @@ $class = preg_replace('/^<\?php\s*/', '', file_get_contents($root . 'components/
 // L'emplacement '__LICENCE_KEY__' reste tel quel : Super Webmaster y écrit la clé du compte qui télécharge l'installateur
 $installer = str_replace(array("'__CHANNEL__'", "'__PUBLIC_KEY__'", "'__API__'", '/*__RELEASE_PACKAGE__*/'),
                          array(var_export($channel, true), var_export($publicKey, true), var_export($api, true), $class), $tpl);
-file_put_contents($out . 'installer.php', $installer);
+file_put_contents($out . 'install-super-arfooo.php', $installer);
 
 printf("Version %s : %d fichiers, %s (%.1f Mo)\n", $version, count($files), $zipPath, filesize($zipPath) / 1048576);
-echo "Fichier de version : {$out}version.json\nInstallateur : {$out}installer.php\nÀ publier dans : $baseUrl\n";
+echo "Fichier de version : {$out}version.json\nInstallateur : {$out}install-super-arfooo.php\nÀ publier dans : $baseUrl\n";

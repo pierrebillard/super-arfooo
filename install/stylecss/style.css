@@ -1,33 +1,39 @@
-/* Super Arfooo - assistant d'installation
-   Même famille que l'administration (DESIGN.md) : papier chaud, encre, un seul accent orange, filets de 1 px,
-   angles de 10 et 14 px, police du système. Mode sombre selon l'appareil. */
+/* Super Arfooo - assistant d'installation (couleurs des pétales du logo)
+   Toujours en clair, quel que soit le réglage de l'appareil : papier blanc, encre, filets de 1 px, angles de
+   10 et 14 px, police du système, et les cinq couleurs des pétales du logo. Le bleu porte les actions, le vert
+   ce qui est fait, l'orange les avertissements, le rouge les erreurs. Mêmes couleurs dans
+   bin/installer.template.php (l'installateur en un fichier). */
 
 :root {
+  --petal-red: #e23b2e;
+  --petal-orange: #f28c28;
+  --petal-green: #3aa655;
+  --petal-blue: #2f6fdf;
+  --petal-violet: #8e44c9;
+  --petals: linear-gradient(90deg, var(--petal-red) 0 20%, var(--petal-orange) 20% 40%, var(--petal-green) 40% 60%, var(--petal-blue) 60% 80%, var(--petal-violet) 80% 100%);
+
   --ink: #1c1917;
   --ink-2: #44403c;
   --ink-3: #6b645c;
   --paper: #ffffff;
-  --paper-2: #f6f4f0;
-  --paper-3: #ece8e1;
-  --line: #e5e0d8;
-  --line-strong: #d6cfc5;
-  --accent: #cf3e1c;
-  --accent-strong: #b5341a;
-  --accent-soft: #fbe9e3;
-  --accent-link: #b93a1a;
+  --paper-2: #f6f5f2;
+  --paper-3: #eceae5;
+  --line: #e4e1db;
+  --line-strong: #d3cec6;
+  --accent: var(--petal-blue);
+  --accent-strong: #2458bd;
+  --accent-soft: #e9f0fc;
+  --accent-link: #2458bd;
   --on-accent: #ffffff;
-  --valid: #1f7a4d;
-  --valid-soft: #e4f2ea;
-  --valid-line: #bfe0cc;
-  --warn: #8a5300;
-  --warn-soft: #fdf3dc;
-  --warn-line: #f0d9a8;
-  --danger: #b42318;
-  --danger-soft: #fdeceb;
-  --danger-line: #f5c2bd;
-  --band: #1c1917;
-  --band-ink: #f2eee9;
-  --band-ink-2: #b9b1a7;
+  --valid: #22783a;
+  --valid-soft: #e9f6ed;
+  --valid-line: #bfe3c9;
+  --warn: #8f4d00;
+  --warn-soft: #fef3e6;
+  --warn-line: #f6d2a6;
+  --danger: #b8281d;
+  --danger-soft: #fdecea;
+  --danger-line: #f4c2bd;
   --radius-sm: 7px;
   --radius: 10px;
   --radius-lg: 14px;
@@ -36,36 +42,8 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #f2eee9;
-    --ink-2: #cfc8bf;
-    --ink-3: #a39b91;
-    --paper: #171513;
-    --paper-2: #100f0d;
-    --paper-3: #2a2622;
-    --line: #322d28;
-    --line-strong: #4a443d;
-    --accent: #ef6a3c;
-    --accent-strong: #ff8a5c;
-    --accent-soft: #3a1f15;
-    --accent-link: #ff8a5c;
-    --on-accent: #1c1917;
-    --valid: #5fbf8a;
-    --valid-soft: #13261c;
-    --valid-line: #24503a;
-    --warn: #f0b354;
-    --warn-soft: #2e2210;
-    --warn-line: #5a4318;
-    --danger: #ff8a7a;
-    --danger-soft: #331715;
-    --danger-line: #6a2c26;
-    --band: #0b0a09;
-    color-scheme: dark;
-  }
-}
-
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -81,34 +59,40 @@ a:hover { color: var(--accent-strong); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 code { font-family: var(--mono); font-size: .9em; }
 
-/* Bandeau de la marque */
-.sa-bar { background: var(--band); color: var(--band-ink); }
-.sa-bar__in { max-width: 820px; margin: 0 auto; padding: 0 16px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.sa-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-.sa-brand__mark { width: 30px; height: 30px; flex: none; }
-.sa-brand__name { font-weight: 800; font-size: 1.06rem; letter-spacing: -.01em; white-space: nowrap; }
-.sa-brand__version { font-size: .75rem; font-weight: 600; color: var(--band-ink-2); border: 1px solid #3d3833; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
-.sa-bar__help { color: var(--band-ink); font-size: .9rem; text-decoration: none; opacity: .85; white-space: nowrap; }
-.sa-bar__help:hover { color: #fff; opacity: 1; text-decoration: underline; }
+/* Bandeau de la marque : blanc, souligné des cinq couleurs des pétales */
+.sa-bar { background: var(--paper); color: var(--ink); position: relative; }
+.sa-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--petals); }
+.sa-bar__in { max-width: 820px; margin: 0 auto; padding: 0 16px 4px; height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.sa-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink); text-decoration: none; }
+.sa-brand:hover { color: var(--ink); }
+.sa-brand:hover .sa-brand__name { text-decoration: underline; text-underline-offset: 3px; }
+.sa-brand__mark { width: 32px; height: 32px; flex: none; transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
+.sa-brand:hover .sa-brand__mark { transform: rotate(72deg); }
+.sa-brand__name { font-weight: 800; font-size: 1.08rem; letter-spacing: -.01em; white-space: nowrap; }
+.sa-brand__version { font-size: .75rem; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.sa-bar__help { margin: 0; font-size: .9rem; color: var(--ink-3); white-space: nowrap; }
+.sa-bar__help a { font-weight: 650; text-decoration: none; }
+.sa-bar__help a:hover { text-decoration: underline; }
 
 /* Page */
-.sa-main { max-width: 820px; margin: 0 auto; padding: 28px 16px 56px; }
+.sa-main { max-width: 820px; margin: 0 auto; padding: 28px 16px 40px; }
 
-/* Suivi des étapes */
-.sa-steps { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); counter-reset: step; }
+/* Suivi des étapes : fait en vert, en cours en bleu, à venir en gris */
+.sa-steps { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .sa-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; }
-.sa-steps li + li::before { content: ""; position: absolute; top: 14px; right: 50%; width: 100%; height: 1px; background: var(--line-strong); z-index: 0; }
-.sa-steps li.is-done + li::before, .sa-steps li.is-current::before { background: var(--ink); }
+.sa-steps li + li::before { content: ""; position: absolute; top: 14px; right: 50%; width: 100%; height: 2px; background: var(--line-strong); z-index: 0; }
+.sa-steps li.is-done + li::before { background: var(--petal-green); }
 .sa-steps__n {
   position: relative; z-index: 1;
-  width: 29px; height: 29px; display: grid; place-items: center;
+  width: 30px; height: 30px; display: grid; place-items: center;
   border-radius: 50%; border: 1px solid var(--line-strong); background: var(--paper);
   color: var(--ink-3); font-size: .85rem; font-weight: 700;
 }
-.sa-steps__n svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.sa-steps li.is-done .sa-steps__n { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.sa-steps__n svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sa-steps li.is-done .sa-steps__n { background: var(--petal-green); border-color: var(--petal-green); color: #fff; }
 .sa-steps li.is-current .sa-steps__n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .sa-steps__label { font-size: .78rem; color: var(--ink-3); line-height: 1.3; overflow-wrap: anywhere; }
+.sa-steps li.is-done .sa-steps__label { color: var(--ink-2); }
 .sa-steps li.is-current .sa-steps__label { color: var(--ink); font-weight: 700; }
 .sa-steps__mobile { display: none; margin: 0 0 10px; font-size: .85rem; color: var(--ink-3); }
 
@@ -121,11 +105,14 @@ code { font-family: var(--mono); font-size: .9em; }
   animation: sa-arrivee .32s cubic-bezier(.16, 1, .3, 1) both;
 }
 @keyframes sa-arrivee { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .sa-card { animation: none; } }
+@keyframes sa-fondu-entree { from { opacity: 0; } to { opacity: 1; } }
 
 h1 { margin: 0 0 10px; font-size: 1.85rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
-h2 { margin: 30px 0 10px; font-size: 1.02rem; font-weight: 750; letter-spacing: -.01em; }
+h2 { margin: 30px 0 10px; font-size: 1.1rem; font-weight: 750; letter-spacing: -.01em; }
+h3 { margin: 22px 0 8px; font-size: .95rem; font-weight: 700; color: var(--ink-2); }
 .sa-lead { margin: 0 0 24px; color: var(--ink-2); max-width: 64ch; }
+.sa-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sa-langs { margin: 0; font-size: .9rem; }
 
 /* Formulaires */
 .sa-form { display: grid; gap: 20px; }
@@ -146,6 +133,7 @@ input::placeholder { color: var(--ink-3); }
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 18px; height: 18px; margin: 3px 0 0; flex: none; }
 .sa-hint { margin: 0; font-size: .875rem; color: var(--ink-3); }
 .sa-hint--block { margin-top: -10px; }
+.sa-hint--para { margin-bottom: 4px; max-width: 64ch; }
 
 .sa-password { position: relative; }
 .sa-password input { padding-right: 86px; }
@@ -165,16 +153,32 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 18
 .sa-choice:hover, .sa-option:hover { border-color: var(--line-strong); }
 .sa-choice:has(input:checked), .sa-option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .sa-choice__text, .sa-option span { display: grid; gap: 3px; min-width: 0; }
+.sa-choice small { color: var(--ink-2); font-size: .875rem; }
 .sa-choice code { color: var(--ink-3); overflow-wrap: anywhere; }
 .sa-option small { color: var(--ink-3); font-size: .875rem; }
 .sa-option + .sa-option { margin-top: -10px; }
 
+/* Familles des catégories de départ */
+.sa-families { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; padding: 12px 16px; margin-left: 30px; border-left: 3px solid var(--accent-soft); }
+.sa-family { display: flex; gap: 9px; align-items: flex-start; padding: 4px 0; cursor: pointer; font-size: .92rem; line-height: 1.4; }
+.sa-family input { margin-top: 1px; }
+.sa-family small { color: var(--ink-3); font-size: .82rem; margin-left: 2px; }
+.sa-family:has(input:checked) { color: var(--ink); font-weight: 600; }
+
+/* Test des adresses lisibles : point qui pulse */
 .sa-test { margin: 2px 0 0; font-size: .875rem; color: var(--ink-3); padding-left: 24px; position: relative; }
-.sa-test::before { content: ""; position: absolute; left: 4px; top: .45em; width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); }
+.sa-test::before { content: ""; position: absolute; left: 4px; top: .45em; width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); animation: sa-fondu 1.4s ease-in-out infinite alternate; }
 .sa-test.is-ok { color: var(--valid); }
-.sa-test.is-ok::before { background: var(--valid); }
+.sa-test.is-ok::before { background: var(--petal-green); animation: sa-pouls 1.8s ease-out infinite; }
 .sa-test.is-ko { color: var(--warn); }
-.sa-test.is-ko::before { background: var(--warn); }
+.sa-test.is-ko::before { background: var(--petal-orange); animation: none; }
+.sa-test.is-empty::before { display: none; }
+@keyframes sa-pouls {
+  0% { box-shadow: 0 0 0 0 rgba(58, 166, 85, .55); }
+  70% { box-shadow: 0 0 0 9px rgba(58, 166, 85, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(58, 166, 85, 0); }
+}
+@keyframes sa-fondu { from { opacity: 1; } to { opacity: .35; } }
 
 /* Listes de vérification */
 .sa-checks { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -189,9 +193,9 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 18
 .sa-ico { width: 20px; height: 20px; flex: none; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sa-ico circle { stroke: currentColor; }
 .sa-ico path { stroke: currentColor; stroke-width: 2.2; }
-.sa-ico--ok { color: var(--valid); }
-.sa-ico--ko { color: var(--danger); }
-.sa-ico--warn { color: var(--warn); }
+.sa-ico--ok { color: var(--petal-green); }
+.sa-ico--ko { color: var(--petal-red); }
+.sa-ico--warn { color: var(--petal-orange); }
 
 /* Messages */
 .sa-msg { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 0; padding: 12px 15px; border: 1px solid; border-radius: var(--radius); }
@@ -206,10 +210,25 @@ h1 + .sa-msg { margin-top: 6px; margin-bottom: 18px; }
 .sa-details summary { cursor: pointer; font-weight: 650; }
 .sa-details ul { margin: 10px 0 0; padding-left: 18px; font-size: .9rem; color: var(--ink-2); }
 
+/* Aide par hébergeur (étape 3) */
+.sa-hosts { margin: -8px 0 24px; background: var(--paper-2); }
+.sa-hosts summary { color: var(--accent-link); }
+.sa-hosts ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+.sa-hosts li { padding-left: 14px; border-left: 3px solid var(--line-strong); }
+.sa-hosts li:nth-child(5n+1) { border-left-color: var(--petal-red); }
+.sa-hosts li:nth-child(5n+2) { border-left-color: var(--petal-orange); }
+.sa-hosts li:nth-child(5n+3) { border-left-color: var(--petal-green); }
+.sa-hosts li:nth-child(5n+4) { border-left-color: var(--petal-blue); }
+.sa-hosts li:nth-child(5n+5) { border-left-color: var(--petal-violet); }
+.sa-hosts strong { color: var(--ink); display: block; }
+.sa-hosts p { margin: 12px 0 2px; font-size: .9rem; color: var(--ink-2); }
+
 /* Fin de l'installation */
 .sa-todo { list-style: none; counter-reset: todo; margin: 0; padding: 0; display: grid; gap: 14px; }
 .sa-todo li { counter-increment: todo; position: relative; min-width: 0; padding: 18px 20px 18px 62px; border: 1px solid var(--line); border-radius: var(--radius); }
-.sa-todo li::before { content: counter(todo); position: absolute; left: 20px; top: 18px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 700; font-size: .85rem; }
+.sa-todo li::before { content: counter(todo); position: absolute; left: 20px; top: 18px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--petal-violet); color: #fff; font-weight: 700; font-size: .85rem; }
+.sa-todo li:nth-child(2)::before { background: var(--petal-blue); }
+.sa-todo li:nth-child(3)::before { background: var(--petal-green); }
 .sa-todo h2 { margin: 2px 0 4px; }
 .sa-todo p { margin: 0 0 12px; color: var(--ink-2); }
 .sa-todo form { margin: 0; }
@@ -240,7 +259,20 @@ h1 + .sa-msg { margin-top: 6px; margin-bottom: 18px; }
 .sa-btn--ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .sa-btn--ghost:hover { background: var(--paper-2); color: var(--ink); border-color: var(--ink-3); }
 
-.sa-foot { margin: 18px 4px 0; font-size: .8rem; color: var(--ink-3); text-align: center; }
+/* Pied de page */
+.sa-foot { margin: 22px 4px 0; font-size: .8rem; color: var(--ink-3); text-align: center; line-height: 1.7; }
+.sa-foot p { margin: 0; }
+.sa-foot a { color: var(--ink-2); white-space: nowrap; }
+.sa-foot a:hover { color: var(--accent-strong); }
+
+/* Mouvement réduit demandé par le visiteur : plus de déplacement, seulement des fondus */
+@media (prefers-reduced-motion: reduce) {
+  .sa-card { animation-name: sa-fondu-entree; }
+  .sa-brand:hover .sa-brand__mark { transform: none; }
+  .sa-test.is-ok::before { animation: sa-fondu 1.6s ease-in-out infinite alternate; }
+  .sa-btn.is-busy::before { animation: sa-fondu .8s ease-in-out infinite alternate; }
+  .sa-btn:active { transform: none; }
+}
 
 /* Téléphone */
 @media (max-width: 640px) {
@@ -248,6 +280,7 @@ h1 + .sa-msg { margin-top: 6px; margin-bottom: 18px; }
   .sa-card { padding: 24px 18px 22px; border-radius: var(--radius); }
   h1 { font-size: 1.5rem; }
   .sa-grid { grid-template-columns: 1fr; }
+  .sa-families { grid-template-columns: 1fr; margin-left: 0; }
   .sa-steps { margin-bottom: 8px; }
   .sa-steps__label { display: none; }
   .sa-steps__mobile { display: block; text-align: center; }
@@ -256,5 +289,5 @@ h1 + .sa-msg { margin-top: 6px; margin-bottom: 18px; }
   .sa-btn { width: 100%; }
   .sa-todo li { padding: 16px 16px 16px 54px; }
   .sa-todo li::before { left: 14px; top: 16px; }
-  .sa-brand__version { display: none; }
+  .sa-brand__version, .sa-bar__ask { display: none; }
 }

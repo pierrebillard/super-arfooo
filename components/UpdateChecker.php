@@ -25,11 +25,27 @@ class UpdateChecker
         );
     }
 
+    /** Dernière relecture forcée (refresh) : vrai si le fichier de version a bien été lu */
+    private static $fetchOk = true;
+
     /**
-     * Dernière version publiée, ou null (vérification coupée, fichier absent ou illisible)
+     * Relit tout de suite le fichier de version, sans attendre la fin du cache de 24 heures
+     * (bouton « Vérifier maintenant » de Système). Si Super Webmaster ne répond pas, la dernière réponse connue est
+     * gardée. Renvoie array('latest' => comme latest(), 'ok' => le fichier a-t-il été lu).
      */
-    public static function latest()
+    public static function refresh()
     {
+        $latest = self::latest(true);
+        return array('latest' => $latest, 'ok' => self::$fetchOk);
+    }
+
+    /**
+     * Dernière version publiée, ou null (vérification coupée, fichier absent ou illisible).
+     * $force : relit le fichier même si le cache a moins de 24 heures.
+     */
+    public static function latest($force = false)
+    {
+        self::$fetchOk = !$force;
         $all = Config::getAll();
         if (isset($all['updateCheckEnabled']) && !$all['updateCheckEnabled']) {
             return null;
@@ -40,7 +56,7 @@ class UpdateChecker
         }
         $cacheFile = CODE_ROOT_DIR . 'cache/update_info.json';
         $data = null;
-        if (is_file($cacheFile) && (time() - filemtime($cacheFile)) < self::CACHE_SECONDS) {
+        if (!$force && is_file($cacheFile) && (time() - filemtime($cacheFile)) < self::CACHE_SECONDS) {
             $data = json_decode((string) file_get_contents($cacheFile), true);
         } else {
             $ctx = stream_context_create(array('http' => array(
@@ -55,7 +71,14 @@ class UpdateChecker
             // réponse est gardée avec le fichier de version : 401, clé inconnue ou révoquée ; 409, clé d'un autre annuaire.
             $contact = SuperWebmasterAccount::contact('contact');
             $data['licence'] = $contact === null ? 0 : (int) $contact['code'];
-            @file_put_contents($cacheFile, json_encode($data));
+            self::$fetchOk = $data['version'] !== '';
+            $previous = is_file($cacheFile) ? json_decode((string) file_get_contents($cacheFile), true) : null;
+            if ($force && !self::$fetchOk && is_array($previous) && !empty($previous['version'])) {
+                // Relecture demandée mais pas de réponse : on garde ce qu'on savait (le cache n'est pas rafraîchi)
+                $data = $previous;
+            } else {
+                @file_put_contents($cacheFile, json_encode($data));
+            }
         }
         if (!is_array($data) || empty($data['version']) || !preg_match('/^[0-9][0-9a-z.\-]*$/i', $data['version'])) {
             return null;

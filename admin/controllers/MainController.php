@@ -13,7 +13,7 @@ class Admin_MainController extends AppController
         $this->requireRole("administrator", "/admin/main/login", array("login", "lostPassword"));
     }
 
-    /** Tableau de bord : chiffres de l'annuaire et annonces de Super Webmaster */
+    /** Tableau de bord : premiers pas d'un annuaire neuf, chiffres de l'annuaire, annonces de Super Webmaster */
     function indexAction()
     {
         $this->set("databaseSize", $this->database->getTotalSize());
@@ -27,6 +27,93 @@ class Admin_MainController extends AppController
         $this->set("directoryVersion", UpdateChecker::versionInfo()['current']);
         $this->set("latestUpdate", UpdateChecker::latest());
         $this->set("pendingMigrationsCount", count(UpdateChecker::pendingMigrations()));
+
+        // Carte anti-robot tant que Turnstile ne protège rien (clé manquante ou case décochée), liste « Premiers pas »
+        $all = Config::getAll();
+        $turnstileReady = !empty($all['turnstileEnabled']) && trim((string) ($all['turnstileSiteKey'] ?? '')) !== ''
+            && trim((string) ($all['turnstileSecretKey'] ?? '')) !== '';
+        $this->set("turnstileMissing", !$turnstileReady);
+        $steps = $this->firstSteps($all, $turnstileReady);
+        $done = count(array_filter($steps, function ($s) { return $s['done']; }));
+        $this->set("firstSteps", $done < count($steps) ? $steps : array());
+        $this->set("firstStepsDone", $done);
+        $this->set("firstStepsPercent", $steps ? (int) round(100 * $done / count($steps)) : 100);
+        $this->set("token", $this->adminFormToken());
+        $this->set("unsentContactCount", UnsentContactMessages::count());
+    }
+
+    /** Messages de la page Contact qui n'ont pas pu partir par e-mail (components/UnsentContactMessages.php) */
+    function contactMessagesAction()
+    {
+        $this->set("messages", UnsentContactMessages::all());
+        $this->set("token", $this->adminFormToken());
+        $this->set("cleared", !empty($_GET['cleared']));
+    }
+
+    /** « Tout effacer » : supprime le fichier des messages gardés */
+    function clearContactMessagesAction()
+    {
+        if ($this->validAdminPost() && UnsentContactMessages::clear()) {
+            $this->redirect($this->moduleLink("contactMessages") . "?cleared=1");
+        }
+        $this->redirect($this->moduleLink("contactMessages"));
+    }
+
+    /**
+     * Liste « Premiers pas » : une ligne par réglage à faire sur un annuaire neuf, cochée d'elle-même quand le
+     * réglage est rempli. Seule « Ranger les catégories » se coche à la main (rien ne dit qu'elles sont rangées).
+     * Liste vide si l'administrateur l'a masquée (réglage adminChecklist, migration 053).
+     */
+    private function firstSteps(array $all, $turnstileReady)
+    {
+        $state = array_filter(explode('|', (string) ($all['adminChecklist'] ?? '')));
+        if (in_array('hidden', $state, true)) {
+            return array();
+        }
+        // Apparence : un réglage de la page Apparence (logo, couleurs, nom affiché...) ou un autre thème que celui d'origine
+        $appearance = (string) ($all['templateName'] ?? 'arfooo') !== 'arfooo';
+        foreach (Appearance::settings() as $value) {
+            $appearance = $appearance || trim($value) !== '';
+        }
+        // Description : remplie et différente du texte d'attente posé par l'installation
+        $description = $this->customMessage->findByPk("directoryDescription");
+        $text = $description ? trim(strip_tags(html_entity_decode((string) $description->description, ENT_QUOTES, 'UTF-8'))) : '';
+        $descriptionDone = $text !== '' && strpos($text, "celui de l'installation") === false
+            && strpos($text, 'the one from installation') === false;
+        // E-mails : adresse d'expédition choisie, ou serveur SMTP réglé
+        $mail = trim((string) ($all['mailFromAddress'] ?? '')) !== ''
+            || ((string) ($all['mailTransport'] ?? '') === 'smtp' && trim((string) ($all['smtpHost'] ?? '')) !== '');
+
+        $steps = array(
+            array('key' => 'appearance', 'done' => $appearance, 'href' => '/admin/setting/appearance'),
+            array('key' => 'legal', 'done' => $this->customMessage->hasLegalNotice(), 'href' => '/admin/setting/legalNotice'),
+            array('key' => 'description', 'done' => $descriptionDone, 'href' => '/admin/setting/description'),
+            array('key' => 'email', 'done' => $mail, 'href' => '/admin/setting/email#envoi'),
+            array('key' => 'categories', 'done' => in_array('categories', $state, true), 'href' => '/admin/category', 'manual' => true),
+            array('key' => 'antispam', 'done' => $turnstileReady, 'href' => '/admin/setting/antispam'),
+        );
+        foreach ($steps as &$step) {
+            $parts = explode('#', $step['href'], 2);
+            $step['href'] = AppRouter::getRewrittedUrl($parts[0]) . (isset($parts[1]) ? '#' . $parts[1] : '');
+            $step['manual'] = !empty($step['manual']);
+        }
+        unset($step);
+        return $steps;
+    }
+
+    /** Liste « Premiers pas » : « C'est fait » sur une ligne à cocher à la main, ou « Masquer cette liste » */
+    function firstStepsAction()
+    {
+        if ($this->validAdminPost()) {
+            $state = array_filter(explode('|', (string) Config::get('adminChecklist', '')));
+            $word = (string) $this->request->step === 'categories' ? 'categories' : ((string) $this->request->step === 'hide' ? 'hidden' : '');
+            if ($word !== '' && !in_array($word, $state, true)) {
+                $state[] = $word;
+                $this->setting->set('adminChecklist', implode('|', $state));
+                Cacher::getInstance()->clean("tag", array("setting"));
+            }
+        }
+        $this->redirect($this->moduleLink("index"));
     }
 
     /** Connexion par identifiant (les nouvelles versions sont annoncées par UpdateChecker, plus par script.arfooo.com) */
@@ -38,6 +125,12 @@ class Admin_MainController extends AppController
                 // droit à l'écran qui la termine, le tableau de bord lirait des colonnes pas encore créées
                 if (UpdateChecker::pendingMigrations()) {
                     $this->redirect(AppRouter::getRewrittedUrl("/admin/system/databaseUpdate"));
+                }
+                // Première connexion après l'installation : droit aux Réglages, une seule fois (migration 053)
+                if ((string) Config::get('adminFirstLoginPending', '0') === '1') {
+                    $this->setting->set('adminFirstLoginPending', '0');
+                    Cacher::getInstance()->clean("tag", array("setting"));
+                    $this->redirect(AppRouter::getRewrittedUrl("/admin/setting") . "?welcome=1");
                 }
                 $this->redirect($this->moduleLink("index"));
             }

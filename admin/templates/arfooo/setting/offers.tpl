@@ -36,6 +36,7 @@
   <th>{'adminOffers_featured'|lang}</th>
   <th>{'adminOffers_auto'|lang}</th>
   <th>{'adminOffers_slot'|lang}</th>
+  <th>{'adminOffers_sensitive'|lang}</th>
   <th>{'adminOffers_net'|lang}</th>
 </tr>
 </thead>
@@ -48,6 +49,7 @@
   <td><label><input type="checkbox" name="freeAutoValidationEnabled" value="1"{if $free.autoValidationEnabled} checked="checked"{/if} /> {'adminOffers_on'|lang}</label></td>
   <td>{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="freeAutoMinHours" value="{$free.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="freeAutoMaxHours" value="{$free.autoMaxHours}" min="0" max="720" /> h
   {if $free.slotTooLate}<br /><span class="text_red">{'adminOffers_slot_late'|lang}</span>{/if}</td>
+  <td><label><input type="checkbox" name="freeSensitiveThemesAllowed" value="1"{if $free.sensitiveThemesAllowed} checked="checked"{/if} /> {'adminOffers_accepted'|lang}</label></td>
   <td>-</td>
 </tr>
 {foreach from=$packages value=p}
@@ -59,11 +61,16 @@
   <td><label><input type="checkbox" name="offer[{$p.packageId}][autoValidationEnabled]" value="1"{if $p.autoValidationEnabled == '1'} checked="checked"{/if} /> {'adminOffers_on'|lang}</label></td>
   <td>{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMinHours]" value="{$p.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMaxHours]" value="{$p.autoMaxHours}" min="0" max="720" /> h
   {if $p.slotTooLate}<br /><span class="text_red">{'adminOffers_slot_late'|lang}</span>{/if}</td>
+  <td><label><input type="checkbox" name="offer[{$p.packageId}][sensitiveThemesAllowed]" value="1"{if $p.sensitiveThemesAllowed == '1'} checked="checked"{/if} /> {'adminOffers_accepted'|lang}</label></td>
   <td>{foreach from=$p.nets value=n}{$n.name} : <strong>{$n.net} {$currencySymbol}</strong> <small>({'adminOffers_fee'|lang} {$n.fee} {$currencySymbol})</small><br />{/foreach}</td>
 </tr>
 {/foreach}
 </tbody>
 </table>
+</div>
+
+<div class="column_in">
+<p><small>{'adminOffers_sensitive_help'|lang}</small></p>
 </div>
 
 <div class="column_in">

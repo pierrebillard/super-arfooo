@@ -5,6 +5,6 @@
 {capture assign="h1"}{'siteTopReferrers_h1'|lang}{/capture}
 {include file="includes/pageTop.tpl" title="{'siteTopReferrers_html_title'|lang}" searchEngine=1 adPlace="overSitesList"}
 
-{include file="site/item.tpl" sites=$topReferrerSites}
+{if $listIsEmpty}{include file="includes/listEmpty.tpl"}{else}{include file="site/item.tpl" sites=$topReferrerSites}{/if}
 
 {include file="includes/footer.tpl"}
