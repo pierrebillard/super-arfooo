@@ -27,6 +27,8 @@ Header set Cache-Control "public, max-age=31536000, immutable"
 <FilesMatch "\.(png|jpe?g|gif|webp|svg|ico)$">
 Header set Cache-Control "public, max-age=604800"
 </FilesMatch>
+# HTTPS imposé au navigateur pour un an (HSTS), seulement quand la page arrive déjà en HTTPS
+Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
 </IfModule>
 
 # Certains hébergeurs demandent la ligne suivante (retirer le # du début)

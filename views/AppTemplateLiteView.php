@@ -61,7 +61,9 @@ class AppTemplateLiteView extends TemplateLiteView
         $tpl->assign("appearance", $appearance);
         $tpl->assign("appearanceCss", Appearance::css());
         // Logo d'Apparence en adresse complète : image de partage (og:image) des pages qui n'ont pas la leur
-        $logo = $appearance['appearanceLogo'];
+        // (Réglages : une image de partage au format 1200 × 630 remplace le logo quand elle est donnée)
+        $share = trim((string) Config::get('defaultShareImage'));
+        $logo = $share !== '' && preg_match('#^(https?://|/[^/])#i', $share) ? $share : $appearance['appearanceLogo'];
         $tpl->assign("ogLogo", ($logo !== '' && $logo[0] === '/' && substr($logo, 0, 2) !== '//') ? $origin . $logo : $logo);
         $tpl->assign("brandName", htmlspecialchars(Appearance::brandName(), ENT_QUOTES, 'UTF-8'));
         $tpl->assign("paperColors", Appearance::paperColors());

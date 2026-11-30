@@ -120,10 +120,11 @@ class SiteController extends AppController
         $parts = preg_split('/^[ \t]*\[suite\][ \t]*\r?$/mi', (string) $category->description, 2);
         $this->set("categoryIntro", trim($parts[0]));
         $this->set("categoryOutro", isset($parts[1]) ? trim($parts[1]) : '');
-        // Catégorie sans aucune fiche, même dans ses sous-catégories : page vide, pas dans Google
-        // (elle reste accessible et ses liens sont suivis ; elle sort aussi du plan du site)
+        // Catégorie sans aucune fiche, même dans ses sous-catégories, et sans vrai texte : page vide, pas dans Google
+        // (elle reste accessible et ses liens sont suivis ; elle sort aussi du plan du site). Avec un texte d'au moins
+        // 150 mots (réglage emptyCategoryIndexMinWords), elle reste indexée : SeoSitemap::categoryIndexable.
         $hasSites = SeoSitemap::categoryHasSites($categoryId);
-        if (!$hasSites) {
+        if (!$hasSites && !SeoSitemap::categoryIndexable($category)) {
             $this->set("metaRobots", "noindex, follow");
         }
         $this->set("categoryHasSites", $hasSites);
@@ -133,9 +134,20 @@ class SiteController extends AppController
         $exact = clone $category;
         $exact->page = $page;
         $this->set("canonicalUrl", $this->siteOrigin() . AppRouter::getObjectUrl($exact, "category"));
-        $this->set("categoryJsonLd", $this->buildCategoryJsonLd($category, $parents));
+        $this->set("categoryJsonLd", $this->buildCategoryJsonLd($category, $parents, $sites, $this->siteOrigin() . AppRouter::getObjectUrl($exact, "category")));
         $this->set("siteCategoryLink", $this->moduleLink("category/"));
         $this->set("sitesInCategory", $sites);
+        // Rubriques voisines (même famille), en bas d'une sous-catégorie : maillage entre rubriques proches
+        $neighbours = array();
+        if (!empty($category->parentCategoryId)) {
+            $byPosition = (new Criteria())->addOrder("position, name");
+            foreach ($this->category->getChilds($category->parentCategoryId, false, $byPosition, "categoryId, name, urlName, parentCategoryId") as $row) {
+                if ((int) $row['categoryId'] !== (int) $categoryId) {
+                    $neighbours[] = array('name' => $row['name'], 'url' => AppRouter::getObjectUrl($row, "category"));
+                }
+            }
+        }
+        $this->set("categoryNeighbours", $neighbours);
         $this->setCategorySeo($category);
 
         $c = new Criteria();
@@ -248,6 +260,12 @@ class SiteController extends AppController
         $sites = $this->siteList->getValidatedTopRankSites($pageRank);
         $this->set("topRankSites", $sites);
         $this->setListState($sites);
+        // Classement filtré par note (top-rank-1.html à top-rank-10.html) : variante de la page principale, presque
+        // la même liste. Hors de Google, adresse de référence sur top-rank.html (doublons signalés par l'audit)
+        if ($pageRank) {
+            $this->set("metaRobots", "noindex, follow");
+            $this->set("canonicalUrl", $this->siteOrigin() . AppRouter::getRewrittedUrl("/site/topRank"));
+        }
     }
 
     /** Fiches qui envoient le plus de visiteurs vers l'annuaire */
@@ -481,7 +499,7 @@ class SiteController extends AppController
     }
 
     /** Fil d'Ariane d'une catégorie en données structurées Schema.org (les mêmes liens que le fil affiché) */
-    private function buildCategoryJsonLd($category, $parents)
+    private function buildCategoryJsonLd($category, $parents, $sites = array(), $pageUrl = '')
     {
         $origin = $this->siteOrigin();
         $items = array(array('@type' => 'ListItem', 'position' => 1, 'name' => _t('show_arbo_directory'),
@@ -501,7 +519,38 @@ class SiteController extends AppController
             $items[] = array('@type' => 'ListItem', 'position' => count($items) + 1, 'name' => (string) $name,
                              'item' => $origin . AppRouter::getObjectUrl($row, 'category'));
         }
-        return json_encode(array('@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items),
+        $breadcrumb = array('@type' => 'BreadcrumbList', 'itemListElement' => $items);
+        if ($pageUrl === '') {
+            return json_encode(array('@context' => 'https://schema.org') + $breadcrumb,
+                JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_PRETTY_PRINT);
+        }
+        // Page de catégorie : une page de liste (CollectionPage) avec son fil d'Ariane et les fiches qu'elle montre
+        // (ItemList), ce que les moteurs et les IA lisent pour comprendre de quoi parle la page et ce qu'elle classe
+        $root = (string) Config::get('siteRootUrl');
+        $txt = function ($s) {
+            return trim(html_entity_decode(strip_tags((string) $s), ENT_QUOTES, 'UTF-8'));
+        };
+        $page = array('@type' => 'CollectionPage', '@id' => $pageUrl, 'url' => $pageUrl,
+                      'name' => $txt(!empty($category->headerDescription) ? $category->headerDescription : $category->name),
+                      'isPartOf' => array('@type' => 'WebSite', '@id' => $root . '#site', 'url' => $root),
+                      'inLanguage' => Config::get('language') === 'en' ? 'en' : 'fr',
+                      'breadcrumb' => $breadcrumb);
+        if (!empty($category->metaDescription)) {
+            $page['description'] = $txt($category->metaDescription);
+        }
+        $list = array();
+        foreach ((array) $sites as $site) {
+            $title = is_array($site) ? ($site['siteTitle'] ?? '') : ($site->siteTitle ?? '');
+            if ($title === '') {
+                continue;
+            }
+            $list[] = array('@type' => 'ListItem', 'position' => count($list) + 1, 'name' => $txt($title),
+                            'url' => $origin . AppRouter::getObjectUrl($site, 'siteDetails'));
+        }
+        if ($list) {
+            $page['mainEntity'] = array('@type' => 'ItemList', 'numberOfItems' => count($list), 'itemListElement' => $list);
+        }
+        return json_encode(array('@context' => 'https://schema.org', '@graph' => array($page)),
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_PRETTY_PRINT);
     }
 

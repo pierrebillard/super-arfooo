@@ -13,7 +13,7 @@
 
 <nav class="show_arbo" aria-label="{'includes_breadcrumb'|lang}">
 <a href="{$setting.siteRootUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a> &gt;
-<a href="{'/geo'|url}" class="link_showarbo">{'geo_navigation_title'|lang}</a> &gt;
+<a href="{'/geo/index'|url}" class="link_showarbo">{'geo_navigation_title'|lang}</a> &gt;
 <a href="{'/geo/country/'|cat:$countryCodeLower|url}" class="link_showarbo"><span class="geo-country-name" data-code="{$country.code}">{$country.nameLocal}</span></a> &gt;
 
 {if $parentRegion}

@@ -273,7 +273,7 @@ class Admin_SettingController extends AppController
         if ($missing !== '') {
             $this->redirect($this->moduleLink("editEmail/" . rawurlencode((string) $messageId)) . "?restored=1");
         }
-        if (in_array($messageId, array("directoryDescription", "directoryCondition", "legalNotice"), true)) {
+        if (in_array($messageId, array("directoryDescription", "directoryCondition", "legalNotice", "aboutPage"), true)) {
             Cacher::getInstance()->delete($messageId);
         }
         // Description et conditions : retour sur leur propre page (avant, sur la page des e-mails, sans message)
@@ -285,6 +285,9 @@ class Admin_SettingController extends AppController
         }
         if ($messageId === "legalNotice") {
             $this->redirect($this->moduleLink("legalNotice") . "?saved=1");
+        }
+        if ($messageId === "aboutPage") {
+            $this->redirect($this->moduleLink("about") . "?saved=1");
         }
         $this->redirect($this->moduleLink("email"));
     }
@@ -327,6 +330,14 @@ class Admin_SettingController extends AppController
             JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE));
         $text = $message ? trim(strip_tags((string) $message->description)) : '';
         $this->set("termsEmpty", $text === '' || strpos($text, 'pas encore rédigées') !== false || strpos($text, 'not been written yet') !== false);
+        $this->set("saved", !empty($_GET['saved']));
+    }
+
+    /** Page « À propos » : la page publique et son lien en pied de page n'existent qu'une fois le texte rédigé */
+    function aboutAction()
+    {
+        $this->set("message", $this->customMessage->findByPk("aboutPage"));
+        $this->set("aboutEmpty", !$this->customMessage->hasAboutPage());
         $this->set("saved", !empty($_GET['saved']));
     }
 

@@ -52,12 +52,47 @@ class MainController extends AppController
         // Carte de France cliquable (réglage franceMapOnHome), quand la navigation par localité est active
         $showMap = Config::get("geoEnabled") && Config::get("franceMapOnHome");
         $this->set("franceMap", $showMap ? FranceMap::regions() : null);
-        // Données structurées : le site, son nom et son adresse (le nom que les moteurs affichent dans leurs résultats)
-        $this->set("homeJsonLd", json_encode(array(
-            '@context' => 'https://schema.org', '@type' => 'WebSite',
-            'name' => (string) Config::get('siteTitle'), 'url' => (string) Config::get('siteRootUrl'),
-            'inLanguage' => Config::get('language') === 'en' ? 'en' : 'fr',
-        ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_PRETTY_PRINT));
+        $this->set("homeJsonLd", self::homeJsonLd());
+    }
+
+    /**
+     * Données structurées de l'accueil : le site (WebSite, avec le nom court de l'annuaire, celui que Google affiche
+     * au-dessus du résultat, et le titre long en nom secondaire) et son éditeur (Organization : logo et profils
+     * officiels du réglage directoryProfiles, sameAs). Les IA s'en servent pour savoir qui parle.
+     */
+    public static function homeJsonLd()
+    {
+        $root = (string) Config::get('siteRootUrl');
+        $brand = Appearance::brandName();
+        $title = trim(html_entity_decode((string) Config::get('siteTitle'), ENT_QUOTES, 'UTF-8'));
+        $site = array('@type' => 'WebSite', '@id' => $root . '#site', 'name' => $brand, 'url' => $root,
+                      'inLanguage' => Config::get('language') === 'en' ? 'en' : 'fr', 'publisher' => array('@id' => $root . '#organisation'));
+        if ($title !== '' && $title !== $brand) {
+            $site['alternateName'] = $title;
+        }
+        $description = trim(html_entity_decode((string) Config::get('siteDescription'), ENT_QUOTES, 'UTF-8'));
+        if ($description !== '') {
+            $site['description'] = $description;
+        }
+        $org = array('@type' => 'Organization', '@id' => $root . '#organisation', 'name' => $brand, 'url' => $root);
+        $origin = preg_replace('#^(https?://[^/]+).*$#i', '$1', $root);
+        // Logo d'Apparence : un nom de fichier de uploads/appearance/ (même contrôle que AppTemplateLiteView)
+        $logo = (string) (Appearance::settings()['appearanceLogo'] ?? '');
+        if (preg_match('#^[a-z0-9_-]+\.(png|jpe?g|webp|gif)$#i', $logo)) {
+            $org['logo'] = $origin . AppRouter::getResourceUrl('/uploads/appearance/' . $logo);
+        }
+        $profiles = array();
+        foreach (preg_split('/[\r\n]+/', (string) Config::get('directoryProfiles')) as $line) {
+            $line = trim($line);
+            if ($line !== '' && preg_match('#^https?://[^\s"<>]+$#i', $line)) {
+                $profiles[] = $line;
+            }
+        }
+        if ($profiles) {
+            $org['sameAs'] = $profiles;
+        }
+        return json_encode(array('@context' => 'https://schema.org', '@graph' => array($site, $org)),
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_PRETTY_PRINT);
     }
 
     /** 6000 donne « 6 000 » en français, « 6,000 » en anglais */

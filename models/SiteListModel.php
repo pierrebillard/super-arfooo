@@ -65,7 +65,7 @@ class SiteListModel extends SiteModel
         $c = $this->validatedCriteria();
         $c->addOrder("creationDate DESC");
         $c->setLimit(Config::get('maxNewsCount'));
-        return $this->selectWithNewFlag($c, "url, siteTitle, siteId, imageSrc, logoSrc, firstGalleryImageSrc, description, creationDate, countryCode");
+        return $this->selectWithNewFlag($c, "url, siteTitle, siteId, imageSrc, logoSrc, firstGalleryImageSrc, description, creationDate, countryCode, unclaimed");
     }
 
     /** Fiches VIP et Pro dont la mise en avant court encore (accueil, bloc « À la une ») */
@@ -128,7 +128,7 @@ class SiteListModel extends SiteModel
         $c = $this->validatedCriteria(array("visitsCount", 0, ">"));
         $c->addOrder("visitsCount DESC");
         $c->setLimit(Config::get('maxTopHitsCount'));
-        return $this->selectWithNewFlag($c, "siteId, url, imageSrc, logoSrc, firstGalleryImageSrc, siteTitle, description, visitsCount, countryCode");
+        return $this->selectWithNewFlag($c, "siteId, url, imageSrc, logoSrc, firstGalleryImageSrc, siteTitle, description, visitsCount, countryCode, unclaimed");
     }
 
     /** Classement des fiches les mieux notées */
@@ -138,7 +138,7 @@ class SiteListModel extends SiteModel
         $c->addOrder("votesAverage DESC");
         $c->addOrder("votesCount DESC");
         $c->setLimit(Config::get('maxTopNotesCount'));
-        return $this->selectWithNewFlag($c, "siteId, url, imageSrc, logoSrc, firstGalleryImageSrc, siteTitle, description, votesAverage, votesCount, countryCode");
+        return $this->selectWithNewFlag($c, "siteId, url, imageSrc, logoSrc, firstGalleryImageSrc, siteTitle, description, votesAverage, votesCount, countryCode, unclaimed");
     }
 
     /** Classement par note de qualité (colonne pageRank) */
@@ -151,7 +151,7 @@ class SiteListModel extends SiteModel
             $c->add("sites.pageRank", $pageRank);
         }
         $c->setLimit(Config::get('maxTopRankCount'));
-        return $this->selectWithNewFlag($c, "siteId, sites.url, imageSrc, logoSrc, firstGalleryImageSrc, siteTitle, description, sites.pageRank, countryCode");
+        return $this->selectWithNewFlag($c, "siteId, sites.url, imageSrc, logoSrc, firstGalleryImageSrc, siteTitle, description, sites.pageRank, countryCode, sites.unclaimed");
     }
 
     /** Classement des fiches qui envoient le plus de visiteurs */
@@ -160,7 +160,7 @@ class SiteListModel extends SiteModel
         $c = $this->validatedCriteria(array("referrerTimes", 0, ">"));
         $c->addOrder("referrerTimes DESC");
         $c->setLimit(Config::get('maxTopReferrersCount'));
-        return $this->selectWithNewFlag($c, "siteId, sites.url, imageSrc, logoSrc, firstGalleryImageSrc, siteTitle, description, referrerTimes, countryCode");
+        return $this->selectWithNewFlag($c, "siteId, sites.url, imageSrc, logoSrc, firstGalleryImageSrc, siteTitle, description, referrerTimes, countryCode, unclaimed");
     }
 
     /** Fiches validées d'une catégorie, page par page */

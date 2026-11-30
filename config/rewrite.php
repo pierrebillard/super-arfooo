@@ -15,6 +15,7 @@ $rewrites = array(
     '#^/sitemap-(pages|categories|geo)\.xml$#' => '/seo/sitemapPart/\1',
     '#^/sitemap-(sites)-([0-9]+)\.xml$#' => '/seo/sitemapPart/\1/\2',
     '#^/robots\.txt$#' => '/seo/robots',
+    '#^/llms\.txt$#' => '/seo/llms',
     '#^/([a-f0-9]{32})\.txt$#' => '/seo/indexNowKey/\1',
 
     // Classements
@@ -90,6 +91,7 @@ $rewrites = array(
 $reverseRewrites = array(
     '#^/seo/sitemap$#' => '/sitemap.xml',
     '#^/seo/robots$#' => '/robots.txt',
+    '#^/seo/llms$#' => '/llms.txt',
     '#^/category/showAll$#' => '/allcategories.html',
     '#^/comment/popup/(.*)$#' => '/comment_s\1.html',
     '#^/contact$#' => '/contact.html',

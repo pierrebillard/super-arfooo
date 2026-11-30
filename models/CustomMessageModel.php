@@ -53,6 +53,26 @@ class CustomMessageModel extends Model
         return $message;
     }
 
+    /** Page « À propos » : qui est derrière l'annuaire et comment il fonctionne (message aboutPage) */
+    function getAboutPage()
+    {
+        $cache = Cacher::getInstance();
+        $message = $cache->load("aboutPage");
+        if (!is_array($message)) {
+            $record = $this->findByPk("aboutPage");
+            $message = $record ? $record->toArray() : array('title' => '', 'description' => '');
+            $cache->save($message, "aboutPage", true, array("custommessage"));
+        }
+        return $message;
+    }
+
+    /** Vrai si la page « À propos » est rédigée (lien du pied de page) */
+    function hasAboutPage()
+    {
+        $message = $this->getAboutPage();
+        return trim(strip_tags(html_entity_decode((string) ($message['description'] ?? ''), ENT_QUOTES, 'UTF-8'))) !== '';
+    }
+
     /** Vrai si les mentions légales sont rédigées (lien du pied de page) */
     function hasLegalNotice()
     {

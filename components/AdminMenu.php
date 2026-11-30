@@ -104,6 +104,7 @@ class AdminMenu
                     array('menuLeftSettings_dir_desc', '/admin/setting/description'),
                     array('menuLeftSettings_terms', '/admin/setting/condition'),
                     array('menuLeftSettings_legal', '/admin/setting/legalNotice'),
+                    array('menuLeftSettings_about', '/admin/setting/about'),
                     array('menuLeftSettings_email', '/admin/setting/email'),
                 )),
                 array('menuLeftSettings_pay_sys', array(

@@ -2,6 +2,22 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.3.1 (1er décembre 2026)
+
+Version tirée de l'audit SEO et IA d'un annuaire en service.
+
+- Fichier llms.txt fabriqué par l'annuaire, à l'adresse /llms.txt : son nom, sa description, chaque famille avec ses rubriques et leur description, les pages utiles et les 50 dernières fiches. Les assistants d'IA qui le lisent comprennent en une fois ce que contient l'annuaire.
+- Données structurées. L'accueil présente le site sous le nom court de l'annuaire (le titre long reste en nom secondaire) et son éditeur, avec son logo et ses profils officiels. Une catégorie devient une page de liste, avec son fil d'Ariane et les fiches qu'elle montre. Les offres, le contact, les mentions légales, les classements et les pages par pays, qui n'avaient rien, reçoivent une description de base.
+- Page À propos : Réglages > À propos. Qui édite l'annuaire, comment les fiches sont relues, ce que vous refusez. La page et son lien en pied de page apparaissent dès que le texte est enregistré.
+- Catégories vides : celle qui porte un vrai texte, 150 mots ou plus, reste dans Google, dans le plan du site et dans le llms.txt. Le seuil se règle dans Réglages ; 0 rend l'ancien comportement.
+- Rubriques voisines : en bas d'une sous-catégorie, des liens vers les autres rubriques de la même famille.
+- Image de partage : une adresse d'image au format 1200 × 630, dans Réglages, remplace le logo quand une page est partagée sur un réseau social.
+- Profils officiels de l'annuaire (page Facebook, compte X, fiche Google...), un par ligne dans Réglages : ils sont cités dans les données structurées de l'accueil.
+- Correction de la 1.3.0 : sur les pages Nouveautés et Top qualité, le lien d'une fiche non revendiquée est en nofollow, comme dans les catégories.
+- Le classement filtré par note (top-rank-1.html à top-rank-10.html) sort de Google et renvoie vers top-rank.html, dont il répétait presque toute la liste.
+- Le lien Par localité mène à /geo/, l'adresse de référence ; le lien Gestion d'un visiteur non connecté mène directement à la connexion, sans passer par une redirection.
+- Le .htaccess d'une nouvelle installation impose le HTTPS aux navigateurs (en-tête HSTS). Celui d'un annuaire déjà installé n'est jamais modifié par une mise à jour.
+
 ## 1.3.0 (1er décembre 2026)
 
 - Fiches non revendiquées. Quand vous inscrivez vous-même un site, sans webmaster, choisissez « Fiche ajoutée par l'annuaire » dans la modification de la fiche. Son lien vers le site passe en nofollow, et la fiche affiche « C'est votre site ? Revendiquez cette fiche ». La mise à jour 056 ajoute ce réglage ; vos fiches actuelles ne changent pas.

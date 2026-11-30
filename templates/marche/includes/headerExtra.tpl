@@ -28,7 +28,7 @@
   </a>
 {/if}
 {if !empty($setting.geoEnabled)}
-  <a class="head-link" href="{'/geo'|url}">
+  <a class="head-link" href="{'/geo/index'|url}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.500-5.600-6.500-10.500a6.500 6.500 0 0 1 13 0C18.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.300"/></svg>
     <span>{'menuMenuheader_geo'|lang}</span>
   </a>
@@ -39,7 +39,7 @@
     <span>{'menuMenuheader_guides'|lang}</span>
   </a>
 {/if}
-  <a class="head-link" href="{if isset($session.role) && $session.role == "administrator"}{'/admin'|url}{elseif isset($session.role) && $session.role == "moderator"}{'/moderation'|url}{else}{'/webmaster/manage'|url}{/if}">
+  <a class="head-link" href="{if isset($session.role) && $session.role == "administrator"}{'/admin'|url}{elseif isset($session.role) && $session.role == "moderator"}{'/moderation'|url}{else}{if isset($session.role) && $session.role == "webmaster"}{'/webmaster/manage'|url}{else}{'/webmaster/login'|url}{/if}{/if}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1.200-3.600 4-5.500 7.500-5.500s6.300 1.900 7.500 5.500"/></svg>
     <span>{if isset($session.role) && $session.role == "administrator"}{'menuMenuheader_admin'|lang}{elseif isset($session.role) && $session.role == "moderator"}{'menuMenuheader_moderation'|lang}{elseif isset($session.role) && $session.role == "webmaster"}{'menuMenuheader_account'|lang}{else}{'menuMenuheader_login'|lang}{/if}</span>
   </a>

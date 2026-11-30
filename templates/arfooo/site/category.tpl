@@ -68,4 +68,14 @@ setting.categoryId = {$category.categoryId};
 </div>
 {/if}
 
+{* Rubriques de la même famille (SiteController::categoryAction) *}
+{if !empty($categoryNeighbours)}
+<nav class="category-neighbours" aria-labelledby="category-neighbours-title">
+<h2 id="category-neighbours-title">{'siteCategory_neighbours'|lang}</h2>
+<ul>
+{foreach from=$categoryNeighbours item=n}<li><a href="{$n.url}">{$n.name}</a></li>{/foreach}
+</ul>
+</nav>
+{/if}
+
 {include file="includes/footer.tpl"}

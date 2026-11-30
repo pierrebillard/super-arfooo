@@ -272,16 +272,24 @@ class FrontController extends Controller
             return $result !== null ? $result : $controller->render();
         }
         $page = $controller->render();
-        echo self::isPublicHtmlPage($dir, $controllerName) ? EmailShield::protect($page) : $page;
+        // Page publique : adresses e-mail cachées aux robots, et données structurées de base si elle n'en a pas
+        // (la page des offres et l'inscription, dans l'espace webmaster, reçoivent les données mais gardent les adresses)
+        if (self::isPublicHtmlPage($dir, $controllerName)) {
+            $page = PageJsonLd::complete(EmailShield::protect($page));
+        } elseif (self::isPublicHtmlPage($dir, $controllerName, true)) {
+            $page = PageJsonLd::complete($page);
+        }
+        echo $page;
     }
 
     /**
      * Page publique en HTML : ses adresses e-mail sont cachées aux robots (EmailShield). Pas l'administration ni la
      * modération, pas l'espace du webmaster connecté (il y voit sa propre adresse), pas le XML ni le JSON.
+     * $withWebmaster : compte aussi l'espace webmaster (données structurées, pas EmailShield).
      */
-    private static function isPublicHtmlPage($dir, $controllerName)
+    private static function isPublicHtmlPage($dir, $controllerName, $withWebmaster = false)
     {
-        if ($dir !== "" || strtolower($controllerName) === "webmaster" || !class_exists("EmailShield")) {
+        if ($dir !== "" || (!$withWebmaster && strtolower($controllerName) === "webmaster") || !class_exists("EmailShield")) {
             return false;
         }
         foreach (headers_list() as $header) {

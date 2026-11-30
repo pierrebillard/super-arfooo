@@ -94,6 +94,138 @@ class SeoSitemap
         return (bool) self::db()->sqlGet($sql);
     }
 
+    /**
+     * Nombre de mots du texte d'une catégorie (chapeau et texte du bas, balises retirées). Une catégorie encore
+     * vide mais qui porte un vrai texte (seuil emptyCategoryIndexMinWords, 150 mots par défaut, 0 = jamais) reste
+     * dans Google et dans le plan du site : elle répond à une recherche par son texte, comme une page de guide.
+     */
+    public static function categoryTextWords($description)
+    {
+        $text = preg_replace('/^[ \t]*\[suite\][ \t]*$/mi', ' ', (string) $description);
+        $text = trim(html_entity_decode(strip_tags($text), ENT_QUOTES, 'UTF-8'));
+        return $text === '' ? 0 : count(preg_split('/\s+/u', $text));
+    }
+
+    /** Seuil de mots au-delà duquel une catégorie vide reste indexée (0 : jamais) */
+    public static function emptyCategoryMinWords()
+    {
+        return max(0, (int) Config::get('emptyCategoryIndexMinWords', 150));
+    }
+
+    /** Catégorie à indexer : au moins une fiche, ou un texte assez long */
+    public static function categoryIndexable($category)
+    {
+        $id = (int) (is_array($category) ? $category['categoryId'] : $category->categoryId);
+        if (self::categoryHasSites($id)) {
+            return true;
+        }
+        $min = self::emptyCategoryMinWords();
+        $description = is_array($category) ? ($category['description'] ?? '') : $category->description;
+        return $min > 0 && self::categoryTextWords($description) >= $min;
+    }
+
+    /**
+     * /llms.txt (format de llmstxt.org) : présentation de l'annuaire pour les assistants d'IA, en Markdown. Nom,
+     * description, puis chaque famille avec ses rubriques indexées (lien et description), les pages utiles et les
+     * dernières fiches. Les catégories hors de Google (vides et sans texte) n'y figurent pas.
+     */
+    public static function llmsTxt()
+    {
+        $txt = function ($s) {
+            return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $s), ENT_QUOTES, 'UTF-8')));
+        };
+        $link = function ($name, $url, $desc = '') use ($txt) {
+            $name = str_replace(array('[', ']'), array('(', ')'), $txt($name));
+            return '- [' . $name . '](' . $url . ')' . ($txt($desc) !== '' ? ': ' . $txt($desc) : '');
+        };
+        $out = array('# ' . Appearance::brandName(), '');
+        $description = $txt(Config::get('siteDescription'));
+        if ($description !== '') {
+            $out[] = '> ' . $description;
+            $out[] = '';
+        }
+        $intro = Model::factoryInstance('customMessage')->findByPk('directoryDescription');
+        $intro = $intro ? $txt($intro->description) : '';
+        if ($intro !== '') {
+            $out[] = mb_substr($intro, 0, 1200, 'UTF-8');
+            $out[] = '';
+        }
+
+        // Familles et rubriques, dans l'ordre de l'annuaire
+        $c = new Criteria();
+        $c->addOrder('position, name');
+        $all = Model::factoryInstance('category')->findAll($c, 'categoryId, parentCategoryId, name, urlName, description, metaDescription');
+        $nonEmpty = array_flip(self::nonEmptyCategoryIds());
+        $min = self::emptyCategoryMinWords();
+        $keep = function ($cat) use ($nonEmpty, $min) {
+            return isset($nonEmpty[(int) $cat['categoryId']]) || ($min > 0 && self::categoryTextWords($cat['description']) >= $min);
+        };
+        $children = array();
+        foreach ($all as $cat) {
+            $children[(int) $cat['parentCategoryId']][] = $cat;
+        }
+        foreach ($children[0] ?? array() as $family) {
+            if (!$keep($family)) {
+                continue;
+            }
+            $out[] = '## ' . $txt($family['name']);
+            $out[] = '';
+            $out[] = $link($family['name'], AppRouter::getObjectUrl($family, 'category', true), $family['metaDescription']);
+            foreach ($children[(int) $family['categoryId']] ?? array() as $sub) {
+                if ($keep($sub)) {
+                    $out[] = $link($sub['name'], AppRouter::getObjectUrl($sub, 'category', true), $sub['metaDescription']);
+                }
+            }
+            $out[] = '';
+        }
+
+        // Pages utiles
+        $pages = array();
+        if (Config::get('allCategoriesPageEnabled')) {
+            $pages[] = $link(_t('llms_all_categories'), self::url('/category/showAll'));
+        }
+        if (Config::get('newsEnabled') && self::listPageHasSites('/site/news')) {
+            $pages[] = $link(_t('llms_news'), self::url('/site/news'));
+        }
+        if (Config::get('geoEnabled')) {
+            $pages[] = $link(_t('llms_geo'), self::url('/geo/index'));
+        }
+        $pages[] = $link(_t('llms_submit'), self::url('/webmaster/chooseSiteType'));
+        $messages = Model::factoryInstance('customMessage');
+        if ($messages->hasAboutPage()) {
+            $pages[] = $link(_t('llms_about'), self::url('/info/about'));
+        }
+        if (Config::get('contactPageEnabled')) {
+            $pages[] = $link(_t('llms_contact'), self::url('/contact'));
+        }
+        if ($messages->hasLegalNotice()) {
+            $pages[] = $link(_t('llms_legal'), self::url('/info/legalNotice'));
+        }
+        $out[] = '## ' . _t('llms_pages');
+        $out[] = '';
+        $out = array_merge($out, $pages, array(''));
+
+        // Dernières fiches publiées (50 au plus)
+        $c = new Criteria();
+        $c->add('status', 'validated');
+        $c->addOrder('creationDate DESC');
+        $c->setLimit(50);
+        $siteModel = Model::factoryInstance('site');
+        $sites = $siteModel->findAll($c, 'siteId, siteTitle, shortDescription, categoryId');
+        if ($sites) {
+            // Catégories parentes : elles font partie de l'adresse de la fiche (même méthode que siteUrls)
+            $siteModel->attachParents($sites);
+            $out[] = '## ' . _t('llms_latest');
+            $out[] = '';
+            foreach ($sites as $site) {
+                $out[] = $link($site['siteTitle'], AppRouter::getObjectUrl($site, 'siteDetails', true), $site['shortDescription']);
+            }
+            $out[] = '';
+        }
+        $out[] = _t('llms_sitemap') . ' ' . self::root() . 'sitemap.xml';
+        return implode("\n", $out) . "\n";
+    }
+
     public static function sitesCount()
     {
         return (int) self::db()->sqlGet("SELECT COUNT(*) FROM " . self::table('sites') . " WHERE status = 'validated'");
@@ -246,6 +378,17 @@ class SeoSitemap
     private static function categoryUrls()
     {
         $ids = self::nonEmptyCategoryIds();
+        // Catégories vides mais avec un vrai texte (categoryIndexable) : dans le plan du site aussi
+        $min = self::emptyCategoryMinWords();
+        if ($min > 0) {
+            $known = array_flip($ids);
+            foreach (Model::factoryInstance('category')->findAll(new Criteria(), 'categoryId, description') as $category) {
+                $id = (int) $category['categoryId'];
+                if (!isset($known[$id]) && self::categoryTextWords($category['description']) >= $min) {
+                    $ids[] = $id;
+                }
+            }
+        }
         if (!$ids) {
             return array();
         }

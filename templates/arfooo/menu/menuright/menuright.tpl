@@ -5,7 +5,7 @@
 <ul>
 <li class="header">{'menuright_members_area'|lang}</li>
 {* « Gestion » mène chacun à son espace : l'administrateur et le modérateur n'ont pas d'espace webmaster *}
-<li><a href="{if isset($session.role) && $session.role == "administrator"}{'/admin'|url}{elseif isset($session.role) && $session.role == "moderator"}{'/moderation'|url}{else}{'/webmaster/manage'|url}{/if}" title="{'Members area management'|lang}">{'menuright_management'|lang}</a></li>
+<li><a href="{if isset($session.role) && $session.role == "administrator"}{'/admin'|url}{elseif isset($session.role) && $session.role == "moderator"}{'/moderation'|url}{else}{if isset($session.role) && $session.role == "webmaster"}{'/webmaster/manage'|url}{else}{'/webmaster/login'|url}{/if}{/if}" title="{'Members area management'|lang}">{'menuright_management'|lang}</a></li>
 {if isset($session.role) && $session.role == "webmaster"}
 <li><a href="{'/webmaster/changePassword'|url}" title="{'Change password'|lang}">{'menuright_change_password'|lang}</a></li>
 <li><a href="{'/webmaster/logoff'|url}" title="{'Members area management'|lang}">{'menuright_logout'|lang}</a></li>

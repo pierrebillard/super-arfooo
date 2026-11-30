@@ -30,6 +30,12 @@ class SeoController extends AppController
         $this->output(SeoSitemap::robotsTxt(), 'text/plain');
     }
 
+    /** /llms.txt : présentation de l'annuaire pour les assistants d'IA (un fichier llms.txt posé à la racine l'emporte) */
+    function llmsAction()
+    {
+        $this->output(SeoSitemap::llmsTxt(), 'text/plain');
+    }
+
     /** /<clé>.txt : fichier de vérification IndexNow, seulement si IndexNow est activé */
     function indexNowKeyAction($key = '')
     {

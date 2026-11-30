@@ -5,7 +5,7 @@
 
 <nav class="show_arbo" aria-label="{'includes_breadcrumb'|lang}">
 <a href="{$setting.siteRootUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a> &gt;
-<a href="{'/geo'|url}" class="link_showarbo">{'geo_navigation_title'|lang}</a>
+<a href="{'/geo/index'|url}" class="link_showarbo">{'geo_navigation_title'|lang}</a>
 </nav>
 
 <div class="title_h_1">

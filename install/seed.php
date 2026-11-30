@@ -62,6 +62,7 @@ return array(
         '054_themes_sensibles.sql',
         '055_partenaires_affichage.sql',
         '056_fiches_non_revendiquees.sql',
+        '057_a_propos_partage_profils.sql',
     ),
     'rows' => array(
         'adslots' => array(
@@ -93,6 +94,7 @@ return array(
                 array('newSiteProblem', 'Un problème a été signalé sur une fiche', 'Un visiteur vient de signaler un problème sur une fiche. Vous le trouverez dans l\'administration, rubrique Problèmes signalés.<br /><br /><a href="[url of your directory]">[url of your directory]</a>', 'Envoyé à l\'administrateur à chaque problème signalé', '0', 'email'),
                 array('webmasterContact', 'Annuaire [directory short name] : un visiteur vous écrit', '<p>Bonjour,</p><p>Un visiteur vous a écrit depuis la fiche de votre site :</p><p>[message]</p><p>Pour lui répondre : <b>[sender email]</b></p>', 'Message d\'un visiteur au webmaster d\'une fiche', '0', 'email'),
                 array('correctionSite', 'Annuaire [directory short name] : modification nécessaire pour que votre site soit validé', '<p>Bonjour,</p><p>Il reste un point à reprendre sur votre site [url site] :</p><p><strong>[reason]</strong></p><p><a href="[edit link]">Modifier ma fiche</a></p><p>Dès que vous l\'enregistrez, elle revient chez le modérateur.</p><div class="encart"><p><strong>Continuez votre référencement naturel</strong><br />Inscrivez aussi votre site sur l\'annuaire de Super Webmaster : aucun lien retour, ça prend vraiment 3 minutes.</p><p><a href="https://super-webmaster.com/annuaire/" style="background:#ffffff">Inscrire mon site <img src="https://super-webmaster.com/img/sw/favicon-192.png" width="22" height="22" alt="" style="display:inline-block;vertical-align:middle;margin:-3px 0 0 8px;border:0;width:22px;height:22px"></a></p></div><div class="encart"><p><strong>Devenez annuairiste avec le script Super Arfooo</strong><br />Un script d\'annuaire gratuit compatible PHP 8 : PayPal et Stripe acceptés, thèmes personnalisables, 2 215 catégories prêtes.</p><p><a href="https://super-webmaster.com/super-arfooo.php" style="background:#ffffff">Devenir annuairiste <img src="https://super-webmaster.com/img/super-arfooo-email.png" width="22" height="22" alt="" style="display:inline-block;vertical-align:middle;margin:-3px 0 0 8px;border:0;width:22px;height:22px"></a></p></div>', 'Envoyé au webmaster quand un modérateur demande une correction', '0', 'email'),
+                array('aboutPage', '', '', '', '0', 'custom'),
             ),
         ),
         'geo_countries' => array(
@@ -1244,6 +1246,9 @@ return array(
                 array('adminChecklist', ''),
                 array('freeSensitiveThemesAllowed', '0'),
                 array('partnersDisplay', 'page'),
+                array('defaultShareImage', ''),
+                array('directoryProfiles', ''),
+                array('emptyCategoryIndexMinWords', '150'),
             ),
         ),
     ),

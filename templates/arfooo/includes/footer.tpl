@@ -48,7 +48,7 @@
         <li><a href="{'/category/showAll'|url}">{'menuMenuheader_categories'|lang}</a></li>
 {/if}
 {if !empty($setting.geoEnabled)}
-        <li><a href="{'/geo'|url}">{'menuMenuheader_geo'|lang}</a></li>
+        <li><a href="{'/geo/index'|url}">{'menuMenuheader_geo'|lang}</a></li>
 {/if}
 {if !empty($hasGuides)}
         <li><a href="{'/guide'|url}">{'includesFooter_guides'|lang}</a></li>
@@ -65,7 +65,10 @@
 {elseif isset($session.role) && $session.role == "moderator"}
         <li><a href="{'/moderation'|url}">{'menuMenuheader_moderation'|lang}</a></li>
 {else}
-        <li><a href="{'/webmaster/manage'|url}">{if isset($session.role) && $session.role == "webmaster"}{'menuMenuheader_account'|lang}{else}{'menuMenuheader_login'|lang}{/if}</a></li>
+        <li><a href="{if isset($session.role) && $session.role == "webmaster"}{'/webmaster/manage'|url}{else}{'/webmaster/login'|url}{/if}">{if isset($session.role) && $session.role == "webmaster"}{'menuMenuheader_account'|lang}{else}{'menuMenuheader_login'|lang}{/if}</a></li>
+{/if}
+{if !empty($hasAboutPage)}
+        <li><a href="{'/info/about'|url}">{'includesFooter_about'|lang}</a></li>
 {/if}
         <li><a href="{'/info/useCondition'|url}">{'includesFooter_terms'|lang}</a></li>
 {if !empty($hasLegalNotice)}

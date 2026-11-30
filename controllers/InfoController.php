@@ -33,4 +33,23 @@ class InfoController extends AppController
         $this->set("legalNotice", $message);
         $this->set("legalNoticeHtml", $html);
     }
+
+    /**
+     * À propos : qui édite l'annuaire et comment les fiches sont choisies (Réglages > À propos). Google et les
+     * assistants d'IA cherchent cette page pour savoir à qui ils ont affaire. Introuvable tant qu'elle est vide.
+     */
+    function aboutAction()
+    {
+        if (!$this->customMessage->hasAboutPage()) {
+            $this->return404();
+        }
+        $message = $this->customMessage->getAboutPage();
+        $html = htmlspecialchars_decode((string) ($message['description'] ?? ''));
+        if (preg_match('/<(p|h[1-6]|ul|ol|div)[\s>]/i', $html)) {
+            $html = preg_replace('/>\s*[\r\n]+\s*</', '><', $html);
+        } else {
+            $html = nl2br($html);
+        }
+        $this->set("aboutHtml", $html);
+    }
 }
