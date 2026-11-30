@@ -446,3 +446,19 @@ select:focus {
 .search-bar {
   background-color: #282256;
 }
+
+/* Écrans moyens : le menu en Cinzel majuscules prend plus de place, il se resserre pour que le bouton
+   « Inscrire mon site » ne chevauche pas le bouton clair / sombre */
+@media (max-width: 1360px) {
+  #menutop2 li a {
+    font-size: 13.5px;
+    letter-spacing: 0.02em;
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  #top1.site-header .btn {
+    font-size: 13px;
+    padding: 10px 14px;
+    letter-spacing: 0.03em;
+  }
+}

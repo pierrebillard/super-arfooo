@@ -235,7 +235,27 @@ class Admin_SystemController extends AppController
     function checkSecurityAction()
     {
         $this->checkScriptVersion();
-        $this->set("installDirExists", is_dir(CODE_ROOT_DIR . "install"));
+        $this->set("installDirExists", self::installDirPresent());
+    }
+
+    /**
+     * Le dossier install/ est-il encore là avec des fichiers ? Le bouton « Supprimer le dossier install/ » de
+     * l'assistant vide le dossier, mais certains hébergeurs (OVH) refusent d'effacer le dossier d'où tourne le
+     * programme : il restait vide, sans danger, et l'alerte s'affichait quand même. Un dossier vide est effacé ici,
+     * depuis l'administration, et ne déclenche plus l'alerte.
+     */
+    public static function installDirPresent()
+    {
+        $dir = CODE_ROOT_DIR . "install";
+        if (!is_dir($dir)) {
+            return false;
+        }
+        $rest = array_diff(scandir($dir) ?: array(), array('.', '..'));
+        if ($rest === array()) {
+            @rmdir($dir);
+            return false;
+        }
+        return true;
     }
 
     function optimizeAction()
@@ -305,7 +325,7 @@ class Admin_SystemController extends AppController
     {
         $this->set("phpVersion", phpversion());
         $this->set("databaseVersion", $this->database->getServerVersion());
-        $this->set("installDirExists", file_exists(CODE_ROOT_DIR . "install"));
+        $this->set("installDirExists", self::installDirPresent());
         foreach (array("cacheDirWritable" => "cache", "saveDirWritable" => "save",
                        "imagesThumbsDirWritable" => "uploads/images_thumbs",
                        "imagesCategoriesDirWritable" => "uploads/images_categories") as $var => $dir) {

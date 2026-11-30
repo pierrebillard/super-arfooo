@@ -409,3 +409,16 @@ select:focus {
 #bottom .footer-grid {
   border-bottom-color: #3a3d5c;
 }
+
+/* Écrans moyens : la police pixel est large, le menu se resserre pour laisser sa place au bouton clair / sombre */
+@media (max-width: 1360px) {
+  #menutop2 li a {
+    font-size: 16px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  #top1.site-header .btn {
+    font-size: 10px;
+    padding: 10px 12px;
+  }
+}
