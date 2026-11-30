@@ -67,7 +67,7 @@ class TemplateLiteView extends View
         // Lien « Mentions légales » du pied de page public : seulement quand le texte est rédigé
         if ($controller->localDir === "") {
             $tpl->assign("hasLegalNotice", Model::factoryInstance('customMessage')->hasLegalNotice());
-            $tpl->assign("hasPartners", Model::factoryInstance('partner')->hasVisible());
+            $tpl->assign("hasPartners", PartnerModel::onPage() && Model::factoryInstance('partner')->hasVisible());
             $tpl->assign("hasGuides", Model::factoryInstance('guide')->hasPublished());
         }
         // Administration : pastille sur « Système » quand une nouvelle version est publiée (fichier de version gardé

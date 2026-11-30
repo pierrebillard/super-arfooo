@@ -22,6 +22,7 @@ class Admin_PartnerController extends AppController
         $this->set("partners", $this->partner->getAllForAdmin());
         $this->set("token", $this->adminFormToken());
         $this->set("notice", (string) ($_GET['notice'] ?? ''));
+        $this->set("partnersDisplay", PartnerModel::display());
         $this->set("form", array('name' => '', 'url' => '', 'description' => '', 'imageSrc' => '', 'nofollow' => 0,
             'active' => 1, 'position' => $this->nextPosition()));
     }
@@ -36,6 +37,18 @@ class Admin_PartnerController extends AppController
         $this->set("partnerId", (int) $partnerId);
         $this->set("token", $this->adminFormToken());
         $this->set("notice", (string) ($_GET['notice'] ?? ''));
+    }
+
+    /** Emplacement des partenaires sur le site public : page dédiée, accueil, ou les deux */
+    function saveDisplayAction()
+    {
+        $value = (string) $this->request->partnersDisplay;
+        if (!$this->validAdminPost() || !in_array($value, array("page", "home", "both"), true)) {
+            $this->redirect($this->moduleLink() . "?notice=token");
+        }
+        $this->setting->set("partnersDisplay", $value);
+        Cacher::getInstance()->clean("tag", array("setting"));
+        $this->redirect($this->moduleLink() . "?notice=display_saved");
     }
 
     function saveNewAction()

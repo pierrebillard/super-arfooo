@@ -27,7 +27,7 @@
 
 <form action="{'/admin/setting/saveOffers'|url}" method="post">
 <div class="column_in_table2">
-<table class="table1" cellspacing="1">
+<table class="table1 offers-table" cellspacing="1">
 <thead>
 <tr>
   <th>{'adminOffers_offer'|lang}</th>
@@ -44,10 +44,10 @@
 <tr class="line1">
   <td><strong>{'adminOffers_free'|lang}</strong></td>
   <td>0,00 {$currencySymbol}</td>
-  <td><input type="number" class="input_text_small" name="freeValidationHours" value="{$free.validationHours}" min="1" max="720" /> h</td>
+  <td><span class="offer-field"><input type="number" class="input_text_small" name="freeValidationHours" value="{$free.validationHours}" min="1" max="720" /> h</span></td>
   <td>-</td>
   <td><label><input type="checkbox" name="freeAutoValidationEnabled" value="1"{if $free.autoValidationEnabled} checked="checked"{/if} /> {'adminOffers_on'|lang}</label></td>
-  <td>{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="freeAutoMinHours" value="{$free.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="freeAutoMaxHours" value="{$free.autoMaxHours}" min="0" max="720" /> h
+  <td><span class="offer-field">{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="freeAutoMinHours" value="{$free.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="freeAutoMaxHours" value="{$free.autoMaxHours}" min="0" max="720" /> h</span>
   {if $free.slotTooLate}<br /><span class="text_red">{'adminOffers_slot_late'|lang}</span>{/if}</td>
   <td><label><input type="checkbox" name="freeSensitiveThemesAllowed" value="1"{if $free.sensitiveThemesAllowed} checked="checked"{/if} /> {'adminOffers_accepted'|lang}</label></td>
   <td>-</td>
@@ -55,14 +55,14 @@
 {foreach from=$packages value=p}
 <tr class="line{cycle values='2,1'}">
   <td><strong>{$p.name}</strong></td>
-  <td><input type="text" class="input_text_small" name="offer[{$p.packageId}][amount]" value="{$p.amount}" /> {$currencySymbol}</td>
-  <td><input type="number" class="input_text_small" name="offer[{$p.packageId}][validationHours]" value="{$p.validationHours}" min="1" max="720" /> h</td>
-  <td><input type="number" class="input_text_small" name="offer[{$p.packageId}][featuredDays]" value="{$p.featuredDays}" min="0" max="365" /> {'adminOffers_days'|lang}</td>
+  <td><span class="offer-field"><input type="text" inputmode="decimal" class="input_text_small" name="offer[{$p.packageId}][amount]" value="{$p.amount}" /> {$currencySymbol}</span></td>
+  <td><span class="offer-field"><input type="number" class="input_text_small" name="offer[{$p.packageId}][validationHours]" value="{$p.validationHours}" min="1" max="720" /> h</span></td>
+  <td><span class="offer-field"><input type="number" class="input_text_small" name="offer[{$p.packageId}][featuredDays]" value="{$p.featuredDays}" min="0" max="365" /> {'adminOffers_days'|lang}</span></td>
   <td><label><input type="checkbox" name="offer[{$p.packageId}][autoValidationEnabled]" value="1"{if $p.autoValidationEnabled == '1'} checked="checked"{/if} /> {'adminOffers_on'|lang}</label></td>
-  <td>{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMinHours]" value="{$p.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMaxHours]" value="{$p.autoMaxHours}" min="0" max="720" /> h
+  <td><span class="offer-field">{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMinHours]" value="{$p.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMaxHours]" value="{$p.autoMaxHours}" min="0" max="720" /> h</span>
   {if $p.slotTooLate}<br /><span class="text_red">{'adminOffers_slot_late'|lang}</span>{/if}</td>
   <td><label><input type="checkbox" name="offer[{$p.packageId}][sensitiveThemesAllowed]" value="1"{if $p.sensitiveThemesAllowed == '1'} checked="checked"{/if} /> {'adminOffers_accepted'|lang}</label></td>
-  <td>{foreach from=$p.nets value=n}{$n.name} : <strong>{$n.net} {$currencySymbol}</strong> <small>({'adminOffers_fee'|lang} {$n.fee} {$currencySymbol})</small><br />{/foreach}</td>
+  <td>{foreach from=$p.nets value=n}<span class="offer-net">{$n.name} : <strong>{$n.net}&nbsp;{$currencySymbol}</strong><small>{'adminOffers_fee'|lang} {$n.fee}&nbsp;{$currencySymbol}</small></span>{/foreach}</td>
 </tr>
 {/foreach}
 </tbody>

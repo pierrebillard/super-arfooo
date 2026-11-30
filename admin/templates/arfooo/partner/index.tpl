@@ -3,7 +3,7 @@
 {capture assign="h1"}{'partnerIndex_h1'|lang}{/capture}
 {include file='includes/pageTop.tpl' page="index" menu="index" title="{'partnerIndex_h1'|lang}"}
 
-{if $notice == 'added' || $notice == 'saved' || $notice == 'deleted'}
+{if $notice == 'added' || $notice == 'saved' || $notice == 'deleted' || $notice == 'display_saved'}
 <div class="column_in_good_version"><strong>{"partner_notice_$notice"|t}</strong></div>
 {elseif $notice != ''}
 <div class="column_in_bad_version"><strong>{"partner_error_$notice"|t}</strong></div>
@@ -11,7 +11,19 @@
 
 <div class="column_in">
 <p>{'partnerIndex_desc'|lang}</p>
-{if $partners}<p><a href="{'/partner'|url}" target="_blank">{'partnerIndex_view'|lang}</a></p>{/if}
+{if $partners && $partnersDisplay != 'home'}<p><a href="{'/partner'|url}" target="_blank">{'partnerIndex_view'|lang}</a></p>{/if}
+</div>
+
+{* Où s'affichent les partenaires : page dédiée, bas de l'accueil, ou les deux (réglage partnersDisplay) *}
+<div class="column_in">
+<form action="{'/admin/partner/saveDisplay'|url}" method="post" class="partner-display">
+<input type="hidden" name="token" value="{$token}" />
+<p><strong>{'partner_display_title'|lang}</strong></p>
+<label class="inline-check"><input type="radio" name="partnersDisplay" value="page"{if $partnersDisplay == 'page'} checked="checked"{/if} /> {'partner_display_page'|lang}</label><br />
+<label class="inline-check"><input type="radio" name="partnersDisplay" value="home"{if $partnersDisplay == 'home'} checked="checked"{/if} /> {'partner_display_home'|lang}</label><br />
+<label class="inline-check"><input type="radio" name="partnersDisplay" value="both"{if $partnersDisplay == 'both'} checked="checked"{/if} /> {'partner_display_both'|lang}</label>
+<p><input type="submit" class="button" value="{'button_save'|lang}" /></p>
+</form>
 </div>
 
 {if $partners}

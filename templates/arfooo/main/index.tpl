@@ -92,6 +92,8 @@
   </div>
 </section>
 
+{include file="partner/homeBlock.tpl"}
+
 {displayAd place="underRandomSites"}
 
 {displayAd place="underIntroductionText"}

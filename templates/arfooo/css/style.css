@@ -6521,3 +6521,10 @@ a.spot-link:hover .spot-title {
   .guide-intro { font-size: 1.06rem; }
   .guide-body h2 { font-size: 1.3rem; }
 }
+
+/* --- Accueil : bloc « Nos partenaires » (réglage partnersDisplay), bannières et liens alignés, sans présentation */
+.home-partner-list { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin: 0; padding: 0; list-style: none; }
+.home-partner { display: flex; align-items: center; }
+.home-partner-banner img { display: block; max-width: 468px; max-height: 60px; width: auto; height: auto; }
+.home-partner-name { font-size: 14px; }
+@media (max-width: 560px) { .home-partner-banner img { max-width: 100%; } }

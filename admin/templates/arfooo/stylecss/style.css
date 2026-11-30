@@ -3258,3 +3258,46 @@ body#login #bottom_login.login-footer {
 .unsent-clear { margin: 0 0 24px; text-align: right; }
 #middle .unsent-clear__button { border-color: var(--danger); background: var(--danger); }
 #middle .unsent-clear__button:hover { border-color: #8f1c13; background: #8f1c13; }
+
+/* Réglages > Offres : chaque champ reste sur la même ligne que son unité (€, h, jours), le créneau « entre ... et
+   ... h » aussi, et le montant perçu de chaque moyen de paiement tient sur une ligne */
+.offers-table td {
+  vertical-align: middle;
+}
+
+.offers-table .offer-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.offers-table .offer-field input.input_text_small {
+  width: 64px;
+  min-width: 0;
+  margin: 0;
+}
+
+.offers-table .offer-net {
+  display: block;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.offers-table .offer-net + .offer-net {
+  margin-top: 6px;
+}
+
+.offers-table .offer-net small {
+  display: block;
+  color: #78716c;
+}
+
+.offers-table label {
+  white-space: nowrap;
+}
+
+/* Écran étroit : le tableau défile de côté au lieu d'écraser ses colonnes */
+.column_in_table2:has(.offers-table) {
+  overflow-x: auto;
+}

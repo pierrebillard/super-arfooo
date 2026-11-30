@@ -39,6 +39,45 @@ class PartnerModel extends Model
         return count($this->getVisible()) > 0;
     }
 
+    /** Où l'administrateur affiche ses partenaires (Annuaire > Partenaires) : « page », « home » ou « both » */
+    public static function display()
+    {
+        $value = (string) Config::get("partnersDisplay");
+        return in_array($value, array("page", "home", "both"), true) ? $value : "page";
+    }
+
+    /** Page /partenaires.html et lien du pied de page */
+    public static function onPage()
+    {
+        return self::display() !== "home";
+    }
+
+    /** Bloc « Nos partenaires » en bas de l'accueil */
+    public static function onHome()
+    {
+        return self::display() !== "page";
+    }
+
+    /**
+     * Partenaires prêts à afficher, avec le texte de remplacement de leur bannière : le texte du lien ; sans texte,
+     * le nom de domaine quand l'image est le seul lien (un lien doit avoir un nom), sinon vide (image décorative).
+     * Les fichiers envoyés ont un nom tiré au hasard (components/UploadedFile.php) : il ne dirait rien au visiteur.
+     */
+    public static function forDisplay(array $partners)
+    {
+        foreach ($partners as &$p) {
+            if ((string) $p['name'] !== '') {
+                $p['imageAlt'] = (string) $p['name'];
+            } elseif ((string) $p['url'] === '') {
+                $p['imageAlt'] = '';
+            } else {
+                $p['imageAlt'] = preg_replace('/^www[.]/i', '', (string) parse_url((string) $p['url'], PHP_URL_HOST));
+            }
+        }
+        unset($p);
+        return $partners;
+    }
+
     /** Tous les partenaires, masqués compris, pour l'administration */
     function getAllForAdmin()
     {

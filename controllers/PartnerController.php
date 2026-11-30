@@ -11,30 +11,11 @@ class PartnerController extends AppController
 {
     function indexAction()
     {
-        $partners = $this->partner->getVisible();
+        // Partenaires affichés sur l'accueil seulement (réglage partnersDisplay) : pas de page dédiée
+        $partners = PartnerModel::onPage() ? $this->partner->getVisible() : array();
         if (!$partners) {
             $this->return404();
         }
-        foreach ($partners as &$p) {
-            $p['imageAlt'] = self::imageAlt($p);
-        }
-        unset($p);
-        $this->set("partners", $partners);
-    }
-
-    /**
-     * Texte de remplacement de la bannière : le texte du lien ; sans texte, le nom de domaine quand l'image est le
-     * seul lien (un lien doit avoir un nom), sinon vide (image décorative). Les fichiers envoyés ont un nom tiré au
-     * hasard (components/UploadedFile.php) : il ne dirait rien au visiteur.
-     */
-    private static function imageAlt(array $p)
-    {
-        if ((string) $p['name'] !== '') {
-            return (string) $p['name'];
-        }
-        if ((string) $p['url'] === '') {
-            return '';
-        }
-        return preg_replace('/^www\./i', '', (string) parse_url((string) $p['url'], PHP_URL_HOST));
+        $this->set("partners", PartnerModel::forDisplay($partners));
     }
 }

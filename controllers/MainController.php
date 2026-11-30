@@ -45,6 +45,8 @@ class MainController extends AppController
             ? sprintf(_t('homeLadder_note'), $this->formatCount($min), $this->formatCount($max)) : '');
 
         $this->set("latestSites", $this->siteList->getLatestValidatedForHome(6));
+        // Bloc « Nos partenaires » en bas de l'accueil, selon Annuaire > Partenaires (réglage partnersDisplay)
+        $this->set("homePartners", PartnerModel::onHome() ? PartnerModel::forDisplay($this->partner->getVisible()) : array());
         // Offres VIP et Pro : bloc « À la une », seulement quand une mise en avant est en cours
         $this->set("featuredSites", $this->siteList->getFeaturedForHome(6));
         // Carte de France cliquable (réglage franceMapOnHome), quand la navigation par localité est active

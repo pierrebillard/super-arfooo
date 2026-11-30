@@ -2,6 +2,11 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.2.1 (30 novembre 2026)
+
+- Partenaires sur l'accueil : en haut de la page Annuaire > Partenaires, choisissez où ils s'affichent. Sur la page dédiée comme avant, en bas de la page d'accueil, ou les deux. Sur l'accueil, le bloc « Nos partenaires » reste compact : les bannières alignées, et le texte du lien pour un partenaire sans bannière. Un thème peut remplacer ce bloc (partner/homeBlock.tpl) pour l'habiller à sa façon. Sans réglage, rien ne change : la mise à jour 055 garde la page dédiée.
+- Réglages > Offres : chaque champ reste sur la même ligne que son unité (€, h, jours), le créneau « entre ... et ... h » aussi, et les frais de chaque moyen de paiement passent sous le montant perçu. Le tableau ne déborde plus de la page.
+
 ## 1.2.0 (30 novembre 2026)
 
 Version tirée du test complet d'une installation, fait comme un annuairiste débutant, et du contrôle d'un annuaire en service.
