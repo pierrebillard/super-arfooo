@@ -188,13 +188,24 @@ class WebmasterController extends AppController
     function changePasswordAction()
     {
         $result = isset($_GET['result']) && is_string($_GET['result']) ? $_GET['result'] : '';
-        $known = in_array($result, array('saved', 'wrong', 'mismatch', 'empty'), true);
+        $known = in_array($result, array('saved', 'wrong', 'mismatch', 'empty', 'short'), true);
         $this->set("passwordResult", $known ? $result : '');
         $this->set("passwordMessage", $known ? _t('webmasterChangePassword_' . $result) : '');
+        $this->set("passwordChosen", $this->passwordChosen());
+        $this->set("passwordMinLength", PasswordReset::MIN_LENGTH);
+    }
+
+    /** Faux pour un compte créé avec Google ou Facebook dont le webmaster n'a pas encore choisi de mot de passe (1.5.1) */
+    private function passwordChosen()
+    {
+        $user = $this->user->findByPk($this->userId);
+        return empty($user) || !isset($user->passwordChosen) || (string) $user->passwordChosen !== '0';
     }
 
     /**
      * Nouveau mot de passe : le mot de passe actuel est demandé.
+     * Compte créé avec Google ou Facebook, sans mot de passe choisi : le mot de passe actuel, aléatoire et jamais
+     * montré, n'est pas demandé (1.5.1). Au moins PasswordReset::MIN_LENGTH caractères, comme « Mot de passe oublié ».
      * La session reste ouverte ; les cookies « se souvenir de moi » des autres appareils ne valent plus.
      * (L'ancien code ne demandait rien, n'affichait aucun message et coupait la session à la page suivante.)
      */
@@ -202,16 +213,19 @@ class WebmasterController extends AppController
     {
         $new = (string) $this->request->newPassword;
         $user = $this->user->findByPk($this->userId);
+        $chosen = $this->passwordChosen();
 
         if ($new === "") {
             $result = "empty";
+        } elseif (mb_strlen($new, 'UTF-8') < PasswordReset::MIN_LENGTH) {
+            $result = "short";
         } elseif ($new !== (string) $this->request->repeatedNewPassword) {
             $result = "mismatch";
-        } elseif (empty($user) || !PasswordHash::verify((string) $this->request->currentPassword, $user->password)) {
+        } elseif (empty($user) || ($chosen && !PasswordHash::verify((string) $this->request->currentPassword, $user->password))) {
             $result = "wrong";
         } else {
             $hash = PasswordHash::hash($new);
-            $this->user->updateByPk(array("password" => $hash), $this->userId);
+            $this->user->updateByPk(array("password" => $hash, "passwordChosen" => "1"), $this->userId);
             $this->session->set("password", $hash);
             if ($this->request->getCookie("rememberToken")) {
                 $this->response->setCookie("rememberToken", $this->session->rememberToken(), time() + 60 * 60 * 24 * 30);
@@ -808,6 +822,7 @@ class WebmasterController extends AppController
             );
         }
         $this->set("socialProviders", $providers);
+        $this->set("passwordLinkKey", $this->passwordChosen() ? "webmasterManage_change_password" : "webmasterManage_choose_password");
         $social = isset($_GET['social']) && is_string($_GET['social']) ? $_GET['social'] : '';
         $this->set("socialMessageKey", in_array($social, array('created', 'linked', 'linked_elsewhere'), true) ? "social_msg_" . $social : '');
         $this->set("socialMessageOk", $social !== 'linked_elsewhere');
@@ -1006,8 +1021,9 @@ class WebmasterController extends AppController
                 }
                 $user = new UserRecord();
                 $user->email = $email;
-                // Mot de passe aléatoire jamais montré : le webmaster en choisit un par « Mot de passe oublié » s'il le veut
+                // Mot de passe aléatoire jamais montré : le webmaster en choisit un depuis « Mes sites » (passwordChosen)
                 $user->password = PasswordHash::hash(bin2hex(random_bytes(24)));
+                $user->passwordChosen = '0';
                 $user->role = 'webmaster';
                 $user->$column = $identity['id'];
                 $user->save();

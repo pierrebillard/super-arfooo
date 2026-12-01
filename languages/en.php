@@ -462,6 +462,9 @@ $language['webmasterChangePassword_saved'] = 'Your password has been changed. Yo
 $language['webmasterChangePassword_wrong'] = 'The current password is not correct. Nothing was changed.';
 $language['webmasterChangePassword_mismatch'] = 'The two entries of the new password do not match. Nothing was changed.';
 $language['webmasterChangePassword_empty'] = 'Enter a new password.';
+$language['webmasterChangePassword_short'] = 'This password is too short: at least 10 characters. Nothing was changed.';
+$language['webmasterChoosePassword_h1'] = 'Choose a password';
+$language['webmasterChoosePassword_intro'] = 'Your account was opened with Google or Facebook. With a password, you can also log in with your e-mail address.';
 
 // chooseSiteType.tpl
 
@@ -1166,6 +1169,7 @@ $language['sf_badge_missing'] = 'Badge not found on your home page yet. You can 
 $language['sf_badge_no_url'] = 'First enter your site\'s address, at the top of the form.';
 $language['webmasterManage_stats'] = 'Statistics and badge';
 $language['webmasterManage_change_password'] = 'Change password';
+$language['webmasterManage_choose_password'] = 'Choose a password';
 $language['webmasterManage_stats_note'] = 'Figures for the last 30 days. Month-by-month detail and the badge are under "Statistics and badge".';
 $language['webmasterManage_empty'] = 'You have not listed any site yet.';
 $language['siteDetails_comments'] = 'Reviews';

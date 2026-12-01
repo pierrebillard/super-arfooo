@@ -462,6 +462,9 @@ $language['webmasterChangePassword_saved'] = 'Votre mot de passe est changé. Su
 $language['webmasterChangePassword_wrong'] = 'Le mot de passe actuel ne correspond pas. Rien n\'a été changé.';
 $language['webmasterChangePassword_mismatch'] = 'Les deux saisies du nouveau mot de passe sont différentes. Rien n\'a été changé.';
 $language['webmasterChangePassword_empty'] = 'Indiquez un nouveau mot de passe.';
+$language['webmasterChangePassword_short'] = 'Ce mot de passe est trop court : 10 caractères au moins. Rien n\'a été changé.';
+$language['webmasterChoosePassword_h1'] = 'Choisir un mot de passe';
+$language['webmasterChoosePassword_intro'] = 'Votre compte a été ouvert avec Google ou Facebook. Avec un mot de passe, vous pourrez aussi vous connecter par votre adresse e-mail.';
 
 // chooseSiteType.tpl
 
@@ -1183,6 +1186,7 @@ $language['sf_badge_missing'] = 'Badge pas encore trouvé sur votre accueil. Vou
 $language['sf_badge_no_url'] = 'Indiquez d\'abord l\'adresse de votre site, en haut du formulaire.';
 $language['webmasterManage_stats'] = 'Statistiques et badge';
 $language['webmasterManage_change_password'] = 'Changer le mot de passe';
+$language['webmasterManage_choose_password'] = 'Choisir un mot de passe';
 $language['webmasterManage_stats_note'] = 'Chiffres des 30 derniers jours. Le détail mois par mois et le badge sont dans « Statistiques et badge ».';
 $language['webmasterManage_empty'] = 'Vous n\'avez encore inscrit aucun site.';
 $language['siteDetails_comments'] = 'Avis';

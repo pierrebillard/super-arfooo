@@ -2,6 +2,14 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.5.1 (2 décembre 2026)
+
+Mot de passe des comptes ouverts avec Google ou Facebook.
+
+- Un webmaster qui a ouvert son compte avec Google ou Facebook voit « Choisir un mot de passe » dans « Mes sites ». On ne lui demande pas l'ancien, qu'il n'a jamais connu. Une fois le mot de passe choisi, il se connecte aussi avec son adresse e-mail, et la page redevient « Changer le mot de passe ».
+- Un nouveau mot de passe compte 10 caractères au moins, comme avec « Mot de passe oublié ».
+- « Mes sites » sans aucune fiche : un seul bouton « Inscrire un site », celui du cadre vide.
+
 ## 1.5.0 (2 décembre 2026)
 
 Connexion avec un compte Google ou Facebook.

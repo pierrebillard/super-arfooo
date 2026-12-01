@@ -59,7 +59,7 @@ class PasswordReset
     /** Enregistre le mot de passe choisi et retire le jeton : le lien ne sert qu'une fois */
     public static function finish($token, $user, $password)
     {
-        Model::factoryInstance('user')->updateByPk(array('password' => PasswordHash::hash((string) $password)), (int) $user->userId);
+        Model::factoryInstance('user')->updateByPk(array('password' => PasswordHash::hash((string) $password), 'passwordChosen' => '1'), (int) $user->userId);
         Database::getInstance()->sqlQuery("DELETE FROM " . Config::get('DB_PREFIX') . "verifications"
             . " WHERE type = 'passwordReset' AND itemId = '" . (int) $user->userId . "'");
     }
