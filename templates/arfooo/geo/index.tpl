@@ -16,6 +16,8 @@
 <p>{'geo_index_intro'|lang}</p>
 </div>
 
+{* Les 4 premiers drapeaux, en haut de la page, se chargent tout de suite ; les autres à la demande *}
+{assign var="flagRank" value=0}
 {foreach from=$countriesByContinent key=continent item=countries}
 <div class="geo-continent-section">
 <div class="title_h">
@@ -36,6 +38,7 @@
 {foreach from=$countries item=gc}
 {assign var="gcCode" value=$gc.code|lower}
 {assign var="gcId" value=$gc.countryId}
+{math equation="x + 1" x=$flagRank assign="flagRank"}
 <a href="{'/geo/country/'|cat:$gcCode|url}" class="geo-country-card" title="{$gc.nameLocal}">
     <span class="geo-country-flag">
         <img src="https://flagcdn.com/w80/{$gcCode}.png"
@@ -43,7 +46,7 @@
              width="64" height="43"
              alt="{$gc.nameLocal}"
              class="geo-flag-img"
-             loading="lazy"
+             {if $flagRank > 4}loading="lazy"{/if}
              onerror="this.parentElement.innerHTML='<span class=geo-flag-fallback>{$gc.code}</span>'">
     </span>
     <span class="geo-country-name" data-code="{$gc.code}">{$gc.nameLocal}</span>

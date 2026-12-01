@@ -71,7 +71,8 @@
 {if $site.unclaimed == '1' && !$site.webmasterId}
 <div class="claim-banner">
 <p><strong>{'claim_banner_title'|lang}</strong> {'claim_banner_text'|lang}</p>
-<a class="btn claim-banner-btn" href="{"/webmaster/claim/$site.siteId"|url}" rel="nofollow">{'claim_banner_button'|lang}</a>
+{* Visiteur non connecté : directement la connexion, qui le ramène ensuite à la revendication (sans redirection) *}
+<a class="btn claim-banner-btn" href="{if isset($session.role) && $session.role == "webmaster"}{"/webmaster/claim/$site.siteId"|url}{else}{'/webmaster/login'|url}?claim={$site.siteId}{/if}" rel="nofollow">{'claim_banner_button'|lang}</a>
 </div>
 {/if}
 
@@ -118,7 +119,7 @@
 {elseif $setting.sitesImages && empty($site.photos) && !$siteLogoUrl}
 <div class="site-details-card">
 <div class="site-details-card-body" style="text-align:center">
-<img src="{$site.imageSrc}" alt="{$site.siteTitle}" class="site-thumbnail" />
+<img src="{$site.imageSrc}" alt="{$site.siteTitle}" class="site-thumbnail" width="640" height="480" />
 </div>
 </div>
 {/if}
@@ -289,8 +290,8 @@
 </div>
 {/if}
 
-{* Score breakdown — SEO/GEO/E-E-A-T *}
-{if $scoreBreakdown}
+{* Détail du score (SEO, GEO, E-E-A-T) : seulement pour le webmaster de la fiche et l'équipe (SiteController) *}
+{if $scoreBreakdown && $showScoreDetails}
 <div class="score-breakdown">
 <div class="score-section-title">{'siteDetails_score_breakdown'|lang} &mdash; <span class="score-total-pts">{$scoreBreakdown.total}/{$scoreBreakdown.totalMax} pts</span></div>
 {foreach from=$scoreBreakdown.categories value=cat}

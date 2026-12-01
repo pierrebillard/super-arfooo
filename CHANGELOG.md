@@ -2,6 +2,15 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.4.1 (1er décembre 2026)
+
+Suite de la 1.4.0, après un nouvel audit d'Annuaire 2 Voyance (93 sur 100).
+
+- Fiche d'un site : le détail du score qualité, critère par critère, n'est plus montré qu'au webmaster de la fiche et à l'équipe de l'annuaire. Les visiteurs voient la note. Ce bloc d'environ 150 mots, identique d'une fiche à l'autre, faisait passer les fiches courtes pour des pages en double.
+- Le bouton « Revendiquer cette fiche » mène un visiteur non connecté directement à la page de connexion, qui le ramène ensuite à la revendication. Il passait par une redirection.
+- La capture d'un site, sur sa fiche, indique sa largeur et sa hauteur.
+- Page des pays : les quatre premiers drapeaux se chargent tout de suite, les autres à la demande.
+
 ## 1.4.0 (1er décembre 2026)
 
 Version tirée d'un deuxième audit de l'annuaire Annuaire 2 Voyance, passé de 82 à 89 sur 100 avec la 1.3.

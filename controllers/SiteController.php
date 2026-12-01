@@ -326,6 +326,11 @@ class SiteController extends AppController
 
         $this->siteHtml->configureSiteHtmlDisplay($site);
         $this->set("site", $site);
+        // Détail du score qualité (les critères cochés ou non, environ 150 mots) : pour le webmaster de la fiche et
+        // l'équipe de l'annuaire. Les visiteurs voient la note seule. Avant la 1.4.1, ce bloc identique sur chaque
+        // fiche faisait passer les fiches courtes pour des pages en double aux yeux de Google.
+        $role = $this->session->get("role");
+        $this->set("showScoreDetails", $this->ownsSite($site) || in_array($role, array("administrator", "moderator"), true));
 
         // Statistiques du webmaster : une vue par visiteur et par jour, robots exclus
         $this->siteStat->recordView($site->siteId, $this->request->getIp());

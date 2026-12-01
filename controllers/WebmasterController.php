@@ -812,6 +812,12 @@ class WebmasterController extends AppController
         if (!Config::get("registrationOfWebmastersEnabled")) {
             $this->return404();
         }
+        // Bouton « Revendiquer cette fiche » d'un visiteur non connecté (1.4.1) : il arrive ici directement, avec le
+        // numéro de la fiche, au lieu de passer par /webmaster/claim/N et sa redirection. Une fois connecté ou
+        // inscrit, il revient à la revendication de cette fiche, comme avant.
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['claim']) && ctype_digit((string) $_GET['claim'])) {
+            $this->session->set("afterLogin", AppRouter::getRewrittedUrl("/webmaster/claim/" . (int) $_GET['claim']));
+        }
         if (isset($this->request->email) && isset($this->request->password)) {
             $email = $this->request->email;
             if (!$this->bannedEmail->isBanned($email) && !$this->bannedIp->isBanned($this->request->getIp())
