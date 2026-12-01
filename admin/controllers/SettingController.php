@@ -273,8 +273,13 @@ class Admin_SettingController extends AppController
         if ($missing !== '') {
             $this->redirect($this->moduleLink("editEmail/" . rawurlencode((string) $messageId)) . "?restored=1");
         }
-        if (in_array($messageId, array("directoryDescription", "directoryCondition", "legalNotice", "aboutPage"), true)) {
+        if (in_array($messageId, array("directoryDescription", "directoryCondition", "legalNotice", "aboutPage", "contactPage", "partnerPage"), true)) {
             Cacher::getInstance()->delete($messageId);
+        }
+        // Textes des pages Contact et Partenaires : retour sur leur page de réglage
+        $page = array_search($messageId, CustomMessageModel::PAGE_TEXTS, true);
+        if ($page !== false) {
+            $this->redirect($this->moduleLink("pageText/" . $page) . "?saved=1");
         }
         // Description et conditions : retour sur leur propre page (avant, sur la page des e-mails, sans message)
         if ($messageId === "directoryCondition") {
@@ -338,6 +343,26 @@ class Admin_SettingController extends AppController
     {
         $this->set("message", $this->customMessage->findByPk("aboutPage"));
         $this->set("aboutEmpty", !$this->customMessage->hasAboutPage());
+        $this->set("saved", !empty($_GET['saved']));
+    }
+
+    /**
+     * Texte libre d'une page publique (1.4.0) : encadré au-dessus du formulaire de Contact, texte sous la liste des
+     * Partenaires. Vide = la page reste comme avant.
+     */
+    function pageTextAction($page = '')
+    {
+        if (!isset(CustomMessageModel::PAGE_TEXTS[$page])) {
+            $this->redirect($this->moduleLink("pageText/contact"));
+        }
+        $messageId = CustomMessageModel::PAGE_TEXTS[$page];
+        $this->set("page", $page);
+        $this->set("messageId", $messageId);
+        $this->set("message", $this->customMessage->findByPk($messageId));
+        $this->set("textEmpty", $this->customMessage->getPageTextHtml($messageId) === '');
+        $this->set("publicUrl", $page === 'contact' ? '/contact' : '/partner');
+        $this->set("pageOpen", $page === 'contact' ? (bool) Config::get("contactPageEnabled")
+            : PartnerModel::onPage() && $this->partner->hasVisible());
         $this->set("saved", !empty($_GET['saved']));
     }
 

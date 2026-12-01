@@ -37,6 +37,10 @@ class GeoController extends AppController
         $this->set("countryCounts", $countryCounts);
         $this->set("title", _t("geo_index_title"));
         $this->set("metaDescription", _t("geo_index_meta"));
+        // Aucune fiche rattachée à un lieu : une liste de pays vides, hors de Google (et du plan du site)
+        if (!SeoSitemap::hasGeoPages()) {
+            $this->set("metaRobots", "noindex, follow");
+        }
     }
 
     /**
@@ -94,8 +98,17 @@ class GeoController extends AppController
         $this->set("regionsData", $regionsData);
         $this->set("sites", $sites);
         $this->set("totalSites", $totalSites);
-        $this->set("title", _t("geo_country_title") . " " . $country->name);
-        $this->set("metaDescription", _t("geo_country_meta") . " " . $country->name);
+        // Titre et description dans la langue de l'annuaire, avec la bonne préposition : avant, « Sites web en
+        // Belgium », « en Monaco », « en Canada » (nom anglais de la table et « en » pour tous les pays)
+        $language = Config::get("language") === "en" ? "en" : "fr";
+        $where = GeoCountryModel::inPhrase($country->code, $this->geoCountry->localizedName($country, $language), $language);
+        $this->set("title", sprintf(_t("geo_country_title_in"), $where));
+        $this->set("metaDescription", sprintf(_t("geo_country_meta_in"), $where));
+        // Pays sans aucune fiche (ni directement, ni dans ses régions) : la page reste ouverte, mais hors de Google,
+        // comme une région vide ou une catégorie vide. Elle n'est pas non plus dans le plan du site (SeoSitemap).
+        if ($totalSites == 0 && array_sum(array_column($regionsData, 'siteCount')) == 0) {
+            $this->set("metaRobots", "noindex, follow");
+        }
         $this->set("pageNavigation", [
             "baseLink" => "/geo/country/" . strtolower($country->code) . "/",
             "totalPages" => $totalPages,

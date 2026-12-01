@@ -73,6 +73,32 @@ class CustomMessageModel extends Model
         return trim(strip_tags(html_entity_decode((string) ($message['description'] ?? ''), ENT_QUOTES, 'UTF-8'))) !== '';
     }
 
+    /** Textes libres des pages publiques qu'on peut compléter dans l'administration (1.4.0) */
+    const PAGE_TEXTS = array('contact' => 'contactPage', 'partner' => 'partnerPage');
+
+    /**
+     * Texte d'une page (Réglages > Page Contact, Page Partenaires), prêt à afficher : '' s'il n'est pas rédigé.
+     * Texte de l'éditeur gardé tel quel ; texte brut : retours à la ligne conservés (comme la page À propos).
+     */
+    function getPageTextHtml($messageId)
+    {
+        $cache = Cacher::getInstance();
+        $message = $cache->load($messageId);
+        if (!is_array($message)) {
+            $record = $this->findByPk($messageId);
+            $message = $record ? $record->toArray() : array('title' => '', 'description' => '');
+            $cache->save($message, $messageId, true, array("custommessage"));
+        }
+        $html = htmlspecialchars_decode((string) ($message['description'] ?? ''));
+        if (trim(strip_tags(html_entity_decode($html, ENT_QUOTES, 'UTF-8'))) === '') {
+            return '';
+        }
+        if (preg_match('/<(p|h[1-6]|ul|ol|div)[\s>]/i', $html)) {
+            return preg_replace('/>\s*[\r\n]+\s*</', '><', $html);
+        }
+        return nl2br($html);
+    }
+
     /** Vrai si les mentions légales sont rédigées (lien du pied de page) */
     function hasLegalNotice()
     {

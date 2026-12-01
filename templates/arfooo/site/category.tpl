@@ -58,7 +58,7 @@ setting.categoryId = {$category.categoryId};
 {if !$categoryHasSites && $pageNavigation.currentPage <= 1}
 <div class="category-empty">
 <p>{'categoryPage_empty'|lang}</p>
-<a href="{'/webmaster/submitWebsite'|url}" class="btn btn-primary">{'categoryPage_empty_cta'|lang}</a>
+<a href="{submitSiteUrl}" class="btn btn-primary">{'categoryPage_empty_cta'|lang}</a>
 </div>
 {/if}
 

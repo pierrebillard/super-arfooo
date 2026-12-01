@@ -77,6 +77,15 @@ class SiteEditor
             }
         }
 
+        // Fiche déjà publiée : texte visible avant la modification, pour dater le changement (plus bas)
+        $wasPublished = $edit && $site->status == "validated";
+        $publicFields = array_diff($fields, array("status", "problemExists", "priority", "visitsCount", "referrerTimes",
+                                                  "webmasterEmail", "webmasterId", "webmasterName"));
+        $before = array();
+        foreach ($publicFields as $field) {
+            $before[$field] = (string) $site->$field;
+        }
+
         $site->fromArray($request->getArray($fields));
         // Champs numériques laissés vides (« aucun webmaster ») : ils arrivent comme une chaîne vide, qu'un serveur
         // MySQL en mode strict refuse dans une colonne entière (« Incorrect integer value »), et la fiche ne
@@ -98,6 +107,18 @@ class SiteEditor
         SiteOpenings::apply($site, $request);
         SitePublicAddress::apply($site, $request);
         SiretLookup::applyToSite($site);
+        // Fiche publiée dont le texte visible change ici (administration, modération) : date de mise à jour, reprise
+        // par le plan du site (lastmod), les données structurées (dateModified) et la ligne « Dernière mise à jour ».
+        // Avant la 1.4.0, seule une modification par le webmaster la changeait : une correction faite par
+        // l'administrateur laissait au plan du site une date trop ancienne.
+        if ($wasPublished && $site->status == "validated") {
+            foreach ($before as $field => $value) {
+                if ((string) $site->$field !== $value) {
+                    $site->lastModifiedDate = date('Y-m-d H:i:s');
+                    break;
+                }
+            }
+        }
         $site->save();
 
         // Mots-clés : en modification, une liste vide retire les anciens

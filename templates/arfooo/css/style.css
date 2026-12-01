@@ -2384,7 +2384,7 @@ a.site-row-visit:hover {
 .quality-badge.quality-4 { border-color: #22c55e; }
 .quality-badge.quality-5 { border-color: #15803d; }
 
-/* Badge inline dans les listes de sites */
+/* Badge inline dans les listes de sites (couleurs de texte foncées en 1.4.0 : contraste d'au moins 4,5 pour 1) */
 .quality-badge-inline {
   display: inline-block;
   padding: 2px 10px;
@@ -2397,27 +2397,27 @@ a.site-row-visit:hover {
 
 .quality-badge-inline.quality-1 {
   background: #fef2f2;
-  color: #dc2626;
+  color: #b91c1c;
   border: 1px solid #fecaca;
 }
 .quality-badge-inline.quality-2 {
   background: #fff7ed;
-  color: #ea580c;
+  color: #c2410c;
   border: 1px solid #fed7aa;
 }
 .quality-badge-inline.quality-3 {
   background: #fefce8;
-  color: #ca8a04;
+  color: #a16207;
   border: 1px solid #fef08a;
 }
 .quality-badge-inline.quality-4 {
   background: #f0fdf4;
-  color: #16a34a;
+  color: #15803d;
   border: 1px solid #bbf7d0;
 }
 .quality-badge-inline.quality-5 {
   background: #e3f2ea;
-  color: #15803d;
+  color: #166534;
   border: 1px solid #b7dfc6;
 }
 
@@ -6770,6 +6770,56 @@ a.spot-link:hover .spot-title {
 
 .category-neighbours h2 {
   margin: 0 0 12px;
+  font-size: 1.15rem;
+}
+
+/* Toutes les catégories (category/showAll.tpl) : une famille par intertitre, ses rubriques en liste */
+.all-categories-family {
+  margin: 22px 0 8px;
+  font-size: 1.15rem;
+}
+
+.all-categories-family:first-child {
+  margin-top: 0;
+}
+
+.all-categories-list {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
+  line-height: 1.7;
+}
+
+/* Textes des pages Contact et Partenaires (Réglages > Page Contact, Page Partenaires) */
+.column_in.page-text p,
+.column_in.page-text ul,
+.column_in.page-text ol {
+  margin: 0 0 0.8em;
+}
+
+.column_in.page-text h2,
+.column_in.page-text h3 {
+  margin: 1.1em 0 0.4em;
+}
+
+.column_in.page-text > :first-child {
+  margin-top: 0;
+}
+
+.column_in.page-text > :last-child {
+  margin-bottom: 0;
+}
+
+.page-text-box {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--accent-soft);
+  padding: 16px 20px;
+}
+
+/* Intertitre des sous-catégories d'une page de catégorie (category/list.tpl) */
+.cat-directory-title {
+  margin: 24px 0 12px;
   font-size: 1.15rem;
 }
 

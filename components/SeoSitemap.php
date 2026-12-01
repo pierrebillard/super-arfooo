@@ -326,7 +326,8 @@ class SeoSitemap
         }
         $urls[] = array(self::url('/webmaster/chooseSiteType'), '');
         // Navigation par localité et page des emplacements publicitaires, quand elles sont ouvertes
-        if (Config::get('geoEnabled')) {
+        // (la page des pays seulement si au moins une fiche est rattachée à un lieu : sinon elle est hors de Google)
+        if (self::hasGeoPages()) {
             $urls[] = array(self::url('/geo/index'), '');
         }
         if (SponsoredAds::forSale()) {
@@ -343,6 +344,8 @@ class SeoSitemap
         if ($messages->hasLegalNotice()) {
             $urls[] = array(self::url('/info/legalNotice'), '');
         }
+        // Conditions d'utilisation : page toujours ouverte et indexée, absente du plan jusqu'à la 1.3.3
+        $urls[] = array(self::url('/info/useCondition'), '');
         if (PartnerModel::onPage() && Model::factoryInstance('partner')->hasVisible()) {
             $urls[] = array(self::url('/partner'), '');
         }
@@ -432,7 +435,7 @@ class SeoSitemap
     }
 
     /** La navigation par localité est-elle ouverte, avec au moins une fiche rattachée à un lieu ? */
-    private static function hasGeoPages()
+    public static function hasGeoPages()
     {
         return Config::get('geoEnabled') && (int) self::db()->sqlGet("SELECT COUNT(*) FROM " . self::table('sites')
             . " WHERE status = 'validated' AND (geoCountryId IS NOT NULL OR geoRegionId IS NOT NULL OR geoCityId IS NOT NULL)") > 0;

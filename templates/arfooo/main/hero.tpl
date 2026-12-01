@@ -4,7 +4,7 @@
     <h1 id="home-hero-title">{$directoryDescription.title}</h1>
     <p class="home-hero-lead">{'homeHero_lead'|lang}</p>
     <div class="home-hero-actions">
-      <a class="btn btn-primary" href="{'/webmaster/submitWebsite'|url}">{'homeHero_cta_submit'|lang}</a>
+      <a class="btn btn-primary" href="{submitSiteUrl}">{'homeHero_cta_submit'|lang}</a>
       <a class="btn btn-ghost" href="#categories">{'homeHero_cta_browse'|lang}</a>
     </div>
     <ul class="home-hero-facts">

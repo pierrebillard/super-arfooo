@@ -124,6 +124,42 @@ class GeoCountryModel extends Model
         $c->add("code", strtoupper($code));
         return $this->find($c);
     }
+
+    /** Nom d'un pays dans la langue de l'annuaire (la table garde le nom anglais : « Belgium ») */
+    function localizedName($country, $language)
+    {
+        $copy = clone $country;
+        $list = $this->localized(array($copy), $language);
+        return (string) $list[0]->name;
+    }
+
+    /** Pays qui se disent « au », « aux » ou « à » en français (codes ISO) ; tous les autres : « en » */
+    private static $frenchPrepositions = array(
+        'au' => 'BD BF BI BJ BR BT BW CA CD CG CL CM CR CV DK GA GB GH GT HN JP KE KG KH KW KZ LA LB LI LK LS LU MA ML MM MN MW MX MZ NE NG NI NP PA PE PK PT PY QA RW SD SN SS SV SZ TD TG TJ TM VA VE VN YE ZW',
+        'aux' => 'AE BS FJ KM MH MV NL PH SB SC US',
+        'à' => 'AG BH CU CY DJ GD HK HT KN LC MC MG MO MT MU OM PR SG SM ST TT TW VC',
+    );
+
+    /** Pays qui prennent « the » en anglais */
+    private static $englishThe = 'AE BS CD CF CZ DO GB MH MV NL PH SB SC US';
+
+    /**
+     * « en Belgique », « au Canada », « aux États-Unis », « à Monaco » ; en anglais « in Belgium », « in the
+     * United States ». Sert au titre et à la description des pages de pays (avant : « Sites web en Monaco »).
+     */
+    static function inPhrase($code, $name, $language)
+    {
+        $code = strtoupper((string) $code);
+        if ($language === 'fr') {
+            foreach (self::$frenchPrepositions as $word => $codes) {
+                if (in_array($code, explode(' ', $codes), true)) {
+                    return $word . ' ' . $name;
+                }
+            }
+            return 'en ' . $name;
+        }
+        return 'in ' . (in_array($code, explode(' ', self::$englishThe), true) ? 'the ' : '') . $name;
+    }
 }
 
 class GeoCountryRecord extends ModelRecord

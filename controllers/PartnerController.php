@@ -17,5 +17,7 @@ class PartnerController extends AppController
             $this->return404();
         }
         $this->set("partners", PartnerModel::forDisplay($partners));
+        // Texte sous la liste (Réglages > Page Partenaires) : sites acceptés, façon de proposer un échange...
+        $this->set("partnerPageHtml", $this->customMessage->getPageTextHtml("partnerPage"));
     }
 }

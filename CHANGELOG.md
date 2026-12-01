@@ -2,7 +2,23 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
-## 1.3.3 (1er décembre 2026)
+## 1.4.0 (1er décembre 2026)
+
+Version tirée d'un deuxième audit de l'annuaire Annuaire 2 Voyance, passé de 82 à 89 sur 100 avec la 1.3.
+
+- Réglages > Page Contact : un encadré au-dessus du formulaire, pour dire ce que vous proposez et sous quel délai vous répondez. Réglages > Page Partenaires : un texte sous la liste, pour dire quels sites vous acceptez et comment proposer un échange. Vides, les deux pages restent comme avant.
+- Le bouton « Proposer un site » mène un visiteur non connecté directement à la page de connexion. Il passait par une redirection, relevée par Google sur toutes les pages.
+- Images : le logo, les vignettes et les drapeaux indiquent leur largeur et leur hauteur, et la page ne saute plus pendant le chargement. La première vignette d'une liste se charge tout de suite, les suivantes à la demande.
+- Pages par pays : le nom du pays est en français, avec la bonne préposition (« au Canada », « à Monaco », « aux États-Unis »). On lisait « Sites web en Belgium ». Un pays sans fiche sort de Google, comme une région vide ; la page des pays aussi, tant qu'aucune fiche n'a de lieu.
+- Un titre de page très court, comme « Contact » ou le nom d'un site, reçoit le nom de l'annuaire à la suite, s'il tient.
+- Intertitres : une page de catégorie annonce ses sous-catégories par un H2, au lieu de sauter du H1 au H3. Toutes les catégories : un intertitre par famille, au lieu d'une liste de 750 mots d'un seul tenant.
+- Fiche non revendiquée : les trois liens profonds et les champs supplémentaires de type adresse passent en nofollow, comme le lien principal. Ils restaient suivis.
+- Une fiche publiée que l'administration ou la modération modifie reçoit sa date de mise à jour. Le plan du site et les données structurées gardaient la date précédente.
+- Plan du site : les conditions d'utilisation y entrent ; la page newsletter, un simple formulaire, sort de Google.
+- Le numéro de version de PHP n'est plus envoyé dans les en-têtes de réponse.
+- Descriptions réécrites pour les mentions légales, les partenaires, le classement et les offres. Les badges du score qualité, dans les listes, sont plus contrastés. Le lien vers les offres, sur l'accueil, n'est plus en nofollow.
+
+## 1.3.3 (30 novembre 2026)
 
 Correction de la 1.3.2, à installer tout de suite si vous l'avez.
 
@@ -10,7 +26,7 @@ Correction de la 1.3.2, à installer tout de suite si vous l'avez.
 - Votre annuaire est resté bloqué en 1.3.2 ? Ouvrez Système > Vérifier les mises à jour et installez la 1.3.3. Vos fiches, vos réglages et vos textes n'ont pas été touchés.
 - Le contrôle fait avant chaque version refuse désormais une mise à jour de base qui lit le dossier install/.
 
-## 1.3.2 (1er décembre 2026)
+## 1.3.2 (30 novembre 2026)
 
 Version tirée d'une revue des 62 pages de l'administration, une par une.
 
@@ -25,7 +41,7 @@ Version tirée d'une revue des 62 pages de l'administration, une par une.
 - Trois textes restaient en anglais ou affichaient leur clé : lever le bannissement d'un tag, le mot de passe d'un administrateur, le compteur de caractères de la description.
 - Correction : après une mise à jour, l'administration et la modération gardaient leurs anciennes traductions tant qu'une page n'avait pas changé. Elles sont remises à neuf à chaque mise à jour ; la 059 fait ce ménage une fois pour les annuaires déjà installés.
 
-## 1.3.1 (1er décembre 2026)
+## 1.3.1 (30 novembre 2026)
 
 Version tirée de l'audit SEO et IA d'un annuaire en service.
 
@@ -41,7 +57,7 @@ Version tirée de l'audit SEO et IA d'un annuaire en service.
 - Le lien Par localité mène à /geo/, l'adresse de référence ; le lien Gestion d'un visiteur non connecté mène directement à la connexion, sans passer par une redirection.
 - Le .htaccess d'une nouvelle installation impose le HTTPS aux navigateurs (en-tête HSTS). Celui d'un annuaire déjà installé n'est jamais modifié par une mise à jour.
 
-## 1.3.0 (1er décembre 2026)
+## 1.3.0 (30 novembre 2026)
 
 - Fiches non revendiquées. Quand vous inscrivez vous-même un site, sans webmaster, choisissez « Fiche ajoutée par l'annuaire » dans la modification de la fiche. Son lien vers le site passe en nofollow, et la fiche affiche « C'est votre site ? Revendiquez cette fiche ». La mise à jour 056 ajoute ce réglage ; vos fiches actuelles ne changent pas.
 - Revendiquer une fiche. Le propriétaire du site se connecte ou crée son compte webmaster, puis prouve que le site est à lui : une balise dans sa page d'accueil, un fichier à la racine du site, ou un lien reçu à une adresse de son domaine, valable 48 heures. La fiche passe sur son compte, son lien devient suivi, et vous recevez un e-mail.

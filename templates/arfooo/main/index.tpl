@@ -6,12 +6,12 @@
 <section class="home-section home-featured" aria-labelledby="featured-title">
   <div class="section-head">
     <h2 id="featured-title">{'homeFeatured_title'|lang}</h2>
-    <a class="section-link" href="{'/webmaster/chooseSiteType'|url}" rel="nofollow">{'homeFeatured_how'|lang}</a>
+    <a class="section-link" href="{'/webmaster/chooseSiteType'|url}">{'homeFeatured_how'|lang}</a>
   </div>
   <ul class="latest-grid">
-{foreach from=$featuredSites value=site}
+{foreach from=$featuredSites value=site name=featuredRows}
     <li class="latest-card latest-card-featured">
-      <span class="latest-thumb"><img src="{$site.imageSrc}" alt="" loading="lazy" /></span>
+      <span class="latest-thumb"><img src="{$site.imageSrc}" alt="" width="640" height="480"{if $templatelite.foreach.featuredRows.iteration > 1} loading="lazy"{/if} /></span>
       <div class="latest-body">
         <span class="latest-cat"><span class="featured-chip">{'offer_featured_badge'|lang}</span>{if $site.categoryLabel} {$site.categoryLabel}{/if}</span>
         <h3 class="latest-title"><a href="{$site|objurl:'siteDetails'}">{$site.siteTitle}</a></h3>
@@ -34,9 +34,9 @@
   </div>
 {if !empty($latestSites)}
   <ul class="latest-grid">
-{foreach from=$latestSites value=site}
+{foreach from=$latestSites value=site name=latestRows}
     <li class="latest-card">
-      <span class="latest-thumb"><img src="{$site.imageSrc}" alt="" loading="lazy" /></span>
+      <span class="latest-thumb"><img src="{$site.imageSrc}" alt="" width="640" height="480"{if $templatelite.foreach.latestRows.iteration > 1} loading="lazy"{/if} /></span>
       <div class="latest-body">
 {if $site.categoryLabel}
         <span class="latest-cat">{$site.categoryLabel}</span>
@@ -56,7 +56,7 @@
   <div class="latest-empty">
     {if $appearance.appearanceEmptyImage}<img class="appearance-empty-art" src="{$appearance.appearanceEmptyImage}" alt="" />{/if}
     <p>{'homeLatest_empty'|lang}</p>
-    <a class="btn btn-primary" href="{'/webmaster/submitWebsite'|url}">{'homeHero_cta_submit'|lang}</a>
+    <a class="btn btn-primary" href="{submitSiteUrl}">{'homeHero_cta_submit'|lang}</a>
   </div>
 {/if}
 </section>

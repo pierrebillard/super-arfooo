@@ -18,4 +18,11 @@
 </ul>
 </div>
 
+{* Texte rédigé dans Réglages > Page Partenaires (rien tant qu'il est vide) *}
+{if !empty($partnerPageHtml)}
+<div class="column_in page-text">
+{$partnerPageHtml|htmlspecialchars_decode}
+</div>
+{/if}
+
 {include file="includes/footer.tpl"}

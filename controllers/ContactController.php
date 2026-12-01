@@ -19,6 +19,8 @@ class ContactController extends AppController
         if (!Config::get("contactPageEnabled")) {
             return $this->return404();
         }
+        // Encadré au-dessus du formulaire (Réglages > Page Contact), vide tant qu'il n'est pas rédigé
+        $this->set("contactPageHtml", $this->customMessage->getPageTextHtml("contactPage"));
     }
 
     function problemPopupAction($itemId)

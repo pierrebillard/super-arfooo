@@ -15,6 +15,6 @@
 {elseif isset($session.role) && $session.role == "moderator"}<li id="account"><a href="{'/moderation'|url}">{'menuMenuheader_moderation'|lang}</a></li>
 {else}<li id="account"><a href="{if isset($session.role) && $session.role == "webmaster"}{'/webmaster/manage'|url}{else}{'/webmaster/login'|url}{/if}">{if isset($session.role) && $session.role == "webmaster"}{'menuMenuheader_account'|lang}{else}{'menuMenuheader_login'|lang}{/if}</a></li>
 {/if}
-<li id="add"><a href="{'/webmaster/submitWebsite'|url}">{'menuMenuheader_submit_website'|lang}</a></li>
+<li id="add"><a href="{submitSiteUrl}">{'menuMenuheader_submit_website'|lang}</a></li>
 </ul>
 </nav>

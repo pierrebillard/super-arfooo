@@ -46,6 +46,9 @@ class CategoryController extends AppController
             CategoryModel::localizeCategories($list, Config::get('language'));
         }
         $this->set("categoriesList", $list);
+        // Page d'une catégorie : un intertitre H2 annonce ses sous-catégories, dont les noms sont en H3 (sans lui, la
+        // page passait du H1 au H3). L'accueil a déjà le sien.
+        $this->set("subcategoriesHeading", $parentId ? _t("categoryList_subcategories") : "");
         $html = $this->render();
         $cache->save($html, $cacheId, false, array("category", "site"));
         return $html;

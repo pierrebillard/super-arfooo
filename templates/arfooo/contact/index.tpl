@@ -7,6 +7,13 @@
 {capture assign="h1"}{'contactIndex_form'|lang}{/capture}
 {include file="includes/pageTop.tpl" title="{'contactIndex_html_title'|lang}"}
 
+{* Encadré rédigé dans Réglages > Page Contact (rien tant qu'il est vide) *}
+{if !empty($contactPageHtml)}
+<div class="column_in page-text page-text-box">
+{$contactPageHtml|htmlspecialchars_decode}
+</div>
+{/if}
+
 <form action="{'/contact/sendMessageToAdmin'|url}" method="post" id="contactForm">
 <fieldset class="column_in">
 {capture assign="rowField"}{'webmasterSubmitWebsite_mandatory_fields'|lang}{/capture}

@@ -5,6 +5,8 @@
 {capture assign="crumbs"}&gt;
 <a href="{'/newsletter'|url}" class="link_showarbo">{'newsletterIndex_arbo'|lang}</a>{/capture}
 {capture assign="h1"}{'newsletterIndex_h1'|lang}{/capture}
+{* Un formulaire d'abonnement ne répond à aucune recherche : hors de Google (et du plan du site), liens suivis *}
+{assign var="metaRobots" value="noindex, follow"}
 {include file="includes/pageTop.tpl" title="{'newsletterIndex_html_title'|lang}"}
 
 <form action="{'/newsletter/setEmail'|url}" method="post" id="newsletterForm">

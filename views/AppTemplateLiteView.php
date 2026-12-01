@@ -37,11 +37,11 @@ class AppTemplateLiteView extends TemplateLiteView
                        "domain" => "domain", "strtoascii" => "modifierStrToAscii",
                        "adminmenu" => "modifierAdminMenu", "topmenu" => "modifierTopMenu",
                        "t" => "modifierTranslate", "words" => "modifierWords",
-                       "thumbSrcset" => "thumbSrcset") as $name => $method) {
+                       "thumbSrcset" => "thumbSrcset", "pagetitle" => "modifierPageTitle") as $name => $method) {
             $tpl->register_modifier($name, array($this, $method));
         }
         foreach (array("displayAd" => "displayAd", "display_time" => "displayTime", "saveReferrer" => "saveReferrer",
-                       "sponsored" => "sponsored") as $tag => $method) {
+                       "sponsored" => "sponsored", "submitSiteUrl" => "submitSiteUrl") as $tag => $method) {
             $tpl->register_function($tag, array($this, $method));
         }
         $tpl->assign("session", new TemplateSession());
@@ -151,6 +151,16 @@ class AppTemplateLiteView extends TemplateLiteView
         foreach (array('appearanceBrandA', 'appearanceBrandB') as $k) {
             $a[$k] = htmlspecialchars($a[$k], ENT_QUOTES, 'UTF-8');
         }
+        // Taille réelle du logo : attributs width et height de la balise, pour que la page ne saute pas pendant le
+        // chargement (la feuille de style fixe la taille affichée, ces attributs donnent la proportion)
+        $a['appearanceLogoSize'] = '';
+        $logoFile = CODE_ROOT_DIR . 'uploads/appearance/' . basename((string) $a['appearanceLogo']);
+        if ($a['appearanceLogo'] !== '' && is_file($logoFile)) {
+            $size = @getimagesize($logoFile);
+            if ($size && $size[0] > 0 && $size[1] > 0) {
+                $a['appearanceLogoSize'] = ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"';
+            }
+        }
         foreach (Appearance::IMAGE_KEYS as $k) {
             $a[$k] = preg_match('#^[a-z0-9_-]+\.(png|jpe?g|webp|gif)$#i', $a[$k])
                 ? AppRouter::getResourceUrl('/uploads/appearance/' . $a[$k]) : '';
@@ -164,6 +174,38 @@ class AppTemplateLiteView extends TemplateLiteView
         // Bannière du haut de page (null s'il n'y en a pas)
         $a['masthead'] = Appearance::masthead();
         return $a;
+    }
+
+    /**
+     * {submitSiteUrl} : adresse des boutons « Proposer un site ». Un visiteur qui n'est pas connecté est envoyé
+     * directement à la page de connexion ou d'inscription : le formulaire l'y renvoyait par une redirection, et
+     * Google relevait un lien qui redirige sur toutes les pages. Connecté (ou inscription sans compte), le
+     * formulaire lui-même.
+     */
+    public static function submitSiteUrl($params, &$tpl)
+    {
+        $role = Session::getInstance()->get('role');
+        $open = !Config::get('registrationOfWebmastersEnabled')
+            || in_array($role, array('webmaster', 'administrator', 'moderator'), true);
+        return AppRouter::getRewrittedUrl($open ? '/webmaster/submitWebsite' : '/webmaster/login');
+    }
+
+    /**
+     * {$title|pagetitle} : balise title d'une page. Un titre très court (moins de 30 caractères, comme « Contact »
+     * ou le nom d'un site) dit trop peu dans les résultats de Google : le nom de l'annuaire s'y ajoute, s'il tient
+     * (60 caractères au plus en tout) et s'il n'y est pas déjà. Les autres titres restent tels quels.
+     */
+    public static function modifierPageTitle($title)
+    {
+        $title = (string) $title;
+        $plain = trim(html_entity_decode(strip_tags($title), ENT_QUOTES, 'UTF-8'));
+        $brand = trim(Appearance::brandName());
+        if ($plain === '' || $brand === '' || mb_strlen($plain, 'UTF-8') >= 30
+            || mb_stripos($plain, $brand, 0, 'UTF-8') !== false
+            || mb_strlen($plain . ' | ' . $brand, 'UTF-8') > 60) {
+            return $title;
+        }
+        return $title . ' | ' . htmlspecialchars($brand, ENT_QUOTES, 'UTF-8');
     }
 
     /** {session get="clé"} */

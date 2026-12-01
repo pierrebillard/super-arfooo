@@ -19,7 +19,7 @@
   <div class="footer-grid">
     <div class="footer-brand">
       <a class="brand" href="{$setting.siteRootUrl}" title="{'includesHeader_home_title'|lang}">
-        {if $appearance.appearanceLogo}<img class="brand-logo" src="{$appearance.appearanceLogo}" alt="" />{else}<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        {if $appearance.appearanceLogo}<img class="brand-logo" src="{$appearance.appearanceLogo}"{$appearance.appearanceLogoSize} alt="" />{else}<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
           <g transform="translate(20 20)">
             <ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#e23b2e"/>
             <ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#f28c28" transform="rotate(72)"/>
@@ -59,7 +59,7 @@
     <nav aria-label="{'includesFooter_webmasters'|lang}">
       <p class="footer-title">{'includesFooter_webmasters'|lang}</p>
       <ul class="footer-links">
-        <li><a href="{'/webmaster/submitWebsite'|url}">{'menuMenuheader_submit_website'|lang}</a></li>
+        <li><a href="{submitSiteUrl}">{'menuMenuheader_submit_website'|lang}</a></li>
 {if isset($session.role) && $session.role == "administrator"}
         <li><a href="{'/admin'|url}">{'menuMenuheader_admin'|lang}</a></li>
 {elseif isset($session.role) && $session.role == "moderator"}

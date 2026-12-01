@@ -9,7 +9,9 @@
 <li class="site-row{if !empty($site.isFeatured)} site-row-featured{/if}">
 {if $setting.sitesImages}
 <a class="site-row-thumb" href="{$site|objurl:'siteDetails'}" tabindex="-1" aria-hidden="true">
-<img src="{$site.imageSrc}"{$site.imageSrc|thumbSrcset} alt="" class="website_image" loading="lazy" />
+{* width/height : proportion des captures (640 × 480), la feuille de style fixe la taille affichée. La première
+   vignette de la liste se charge tout de suite : c'est souvent la plus grande image visible à l'ouverture *}
+<img src="{$site.imageSrc}"{$site.imageSrc|thumbSrcset} alt="" class="website_image" width="640" height="480"{if $sitePosition > 0} loading="lazy"{/if} />
 </a>
 {/if}
 
@@ -25,7 +27,7 @@
 
 {if $site.url}
 <p class="site-row-domain">
-{if $setting.countryFlagsEnabled && $site.countryCode}<img src="{"/templates/$assetTemplateName/images/flags/$site.countryCode"|resurl}.png" alt="{$site.countryCode}" class="flag_image" />{/if}
+{if $setting.countryFlagsEnabled && $site.countryCode}<img src="{"/templates/$assetTemplateName/images/flags/$site.countryCode"|resurl}.png" alt="{$site.countryCode}" class="flag_image" width="18" height="12" />{/if}
 {if isset($display.highlightKeywords)}{$site.url|domain|highlight:$display.highlightKeywords}{else}{$site.url|domain}{/if}
 </p>
 {/if}

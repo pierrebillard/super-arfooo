@@ -105,6 +105,8 @@ class AdminMenu
                     array('menuLeftSettings_terms', '/admin/setting/condition'),
                     array('menuLeftSettings_legal', '/admin/setting/legalNotice'),
                     array('menuLeftSettings_about', '/admin/setting/about'),
+                    array('menuLeftSettings_contactPage', '/admin/setting/pageText/contact'),
+                    array('menuLeftSettings_partnerPage', '/admin/setting/pageText/partner'),
                     array('menuLeftSettings_email', '/admin/setting/email'),
                 )),
                 array('menuLeftSettings_pay_sys', array(

@@ -40,7 +40,7 @@
     <span class="geo-country-flag">
         <img src="https://flagcdn.com/w80/{$gcCode}.png"
              srcset="https://flagcdn.com/w160/{$gcCode}.png 2x"
-             width="64"
+             width="64" height="43"
              alt="{$gc.nameLocal}"
              class="geo-flag-img"
              loading="lazy"

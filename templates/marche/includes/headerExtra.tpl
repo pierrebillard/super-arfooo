@@ -1,7 +1,7 @@
 {* Thème Marché : l'en-tête. Première ligne : le bouton d'inscription, la recherche, puis des liens à pictogramme
    (nouveautés, top qualité, par localité, compte). Seconde ligne : les catégories principales.
    Le menu habituel de l'annuaire (#menutop2) ne sert plus que de tiroir sur téléphone (css/theme.css). *}
-<a class="head-cta" href="{'/webmaster/submitWebsite'|url}">
+<a class="head-cta" href="{submitSiteUrl}">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
   <span>{'menuMenuheader_submit_website'|lang}</span>
 </a>

@@ -11,7 +11,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{$title}</title>
+<title>{$title|pagetitle}</title>
 <meta name="description" content="{$pageDescription}" />
 <meta name="robots" content="{if isset($metaRobots)}{$metaRobots}{else}index, follow{/if}" />
 <meta name="generator" content="Super Arfooo" />
@@ -19,7 +19,7 @@
 <meta property="og:type" content="{if isset($ogType)}{$ogType}{else}website{/if}" />
 <meta property="og:site_name" content="{$brandName}" />
 <meta property="og:locale" content="{if $currentLang == 'en'}en_US{else}fr_FR{/if}" />
-<meta property="og:title" content="{$title}" />
+<meta property="og:title" content="{$title|pagetitle}" />
 <meta property="og:description" content="{$pageDescription}" />
 <meta property="og:url" content="{$canonicalUrl}" />
 {* Image de partage : celle de la page (fiche, guide...), sinon le logo réglé dans Apparence *}
@@ -62,7 +62,7 @@
 <header id="top1" class="site-header">
 <div class="wrap header-row">
   <a class="brand" href="{$setting.siteRootUrl}" title="{'includesHeader_home_title'|lang}">
-    {if $appearance.appearanceLogo}<img class="brand-logo" src="{$appearance.appearanceLogo}" alt="" />{else}<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+    {if $appearance.appearanceLogo}<img class="brand-logo" src="{$appearance.appearanceLogo}"{$appearance.appearanceLogoSize} alt="" />{else}<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
       <g transform="translate(20 20)">
         <ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#e23b2e"/>
         <ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#f28c28" transform="rotate(72)"/>

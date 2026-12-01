@@ -1,4 +1,5 @@
 {if !empty($categoriesList)}
+{if !empty($subcategoriesHeading)}<h2 class="cat-directory-title">{$subcategoriesHeading}</h2>{/if}
 <div class="cat-directory">
 {foreach from=$categoriesList value=category}
   <section class="cat-block">

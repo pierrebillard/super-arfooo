@@ -11,7 +11,7 @@
 <a class="head-account" href="{if isset($session.role) && $session.role == "administrator"}{'/admin'|url}{elseif isset($session.role) && $session.role == "moderator"}{'/moderation'|url}{else}{if isset($session.role) && $session.role == "webmaster"}{'/webmaster/manage'|url}{else}{'/webmaster/login'|url}{/if}{/if}">{if isset($session.role) && $session.role == "administrator"}{'menuMenuheader_admin'|lang}{elseif isset($session.role) && $session.role == "moderator"}{'menuMenuheader_moderation'|lang}{elseif isset($session.role) && $session.role == "webmaster"}{'menuMenuheader_account'|lang}{else}{'menuMenuheader_login'|lang}{/if}</a>
 
 <nav class="rail" aria-label="{'includesHeader_menu'|lang}">
-  <a class="rail-cta" href="{'/webmaster/submitWebsite'|url}">
+  <a class="rail-cta" href="{submitSiteUrl}">
     <span>{'menuMenuheader_submit_website'|lang}</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>

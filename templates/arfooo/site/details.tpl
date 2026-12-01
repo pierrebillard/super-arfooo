@@ -135,15 +135,16 @@
 </div>
 </div>
 
-{* Liens profonds *}
+{* Liens profonds : en nofollow, comme le lien principal, tant que la fiche n'est pas revendiquée (avant la 1.4.0,
+   ils restaient suivis) *}
 {if $site.deepLink1Url || $site.deepLink2Url || $site.deepLink3Url}
 <div class="site-details-card">
 <h2 class="site-details-card-header">{'siteDetails_deep_links_label'|lang}</h2>
 <div class="site-details-card-body">
 <ul class="site-deep-links">
-{if $site.deepLink1Url}<li><a href="{$site.deepLink1Url|escape:'htmlall'}" target="_blank" rel="noopener">{$site.deepLink1Anchor|escape:'htmlall'}</a></li>{/if}
-{if $site.deepLink2Url}<li><a href="{$site.deepLink2Url|escape:'htmlall'}" target="_blank" rel="noopener">{$site.deepLink2Anchor|escape:'htmlall'}</a></li>{/if}
-{if $site.deepLink3Url}<li><a href="{$site.deepLink3Url|escape:'htmlall'}" target="_blank" rel="noopener">{$site.deepLink3Anchor|escape:'htmlall'}</a></li>{/if}
+{if $site.deepLink1Url}<li><a href="{$site.deepLink1Url|escape:'htmlall'}" target="_blank" rel="noopener{if $site.unclaimed == '1'} nofollow{/if}">{$site.deepLink1Anchor|escape:'htmlall'}</a></li>{/if}
+{if $site.deepLink2Url}<li><a href="{$site.deepLink2Url|escape:'htmlall'}" target="_blank" rel="noopener{if $site.unclaimed == '1'} nofollow{/if}">{$site.deepLink2Anchor|escape:'htmlall'}</a></li>{/if}
+{if $site.deepLink3Url}<li><a href="{$site.deepLink3Url|escape:'htmlall'}" target="_blank" rel="noopener{if $site.unclaimed == '1'} nofollow{/if}">{$site.deepLink3Anchor|escape:'htmlall'}</a></li>{/if}
 </ul>
 </div>
 </div>
@@ -238,7 +239,7 @@
 {elseif $fieldType == "checkbox"}
 {foreach from=$extraField.label value=checked name=checkedBoxes}{if $templatelite.foreach.checkedBoxes.iteration > 1}, {/if}{$checked}{/foreach}
 {elseif $fieldType == "url"}
-<a href="{$extraField.value.url}"{if !empty($extraField.config.nofollow)} rel="nofollow"{/if}>{if !empty($extraField.config.anchor) && !empty($extraField.value.anchor)}{$extraField.value.anchor}{else}{$extraField.value.url}{/if}</a>
+<a href="{$extraField.value.url}"{if !empty($extraField.config.nofollow) || $site.unclaimed == '1'} rel="nofollow"{/if}>{if !empty($extraField.config.anchor) && !empty($extraField.value.anchor)}{$extraField.value.anchor}{else}{$extraField.value.url}{/if}</a>
 {elseif $fieldType == "file"}
 <a href="{"/uploads/files/$extraField.value.fileSrc"|resurl}" target="_blank">{$extraField.value.title}</a>
 {elseif $fieldType == "text" || $fieldType == "textarea" || $fieldType == "range"}
