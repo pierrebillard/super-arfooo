@@ -32,6 +32,14 @@
         <span class="brand-name">{if $appearance.appearanceBrandA || $appearance.appearanceBrandB}{$appearance.appearanceBrandA}<b>{$appearance.appearanceBrandB}</b>{else}{'includesHeader_brand_a'|lang}<b>{'includesHeader_brand_b'|lang}</b>{/if}</span>
       </a>
       <p class="footer-pitch">{$footerPitch}</p>
+{* Profils officiels (Réglages généraux > Profils officiels) : une icône par réseau *}
+{if !empty($socialProfiles)}
+      <ul class="footer-social" aria-label="{'includesFooter_follow'|lang}">
+{foreach from=$socialProfiles value=p}
+        <li><a href="{$p.url}" target="_blank" rel="me noopener" title="{$p.name}" aria-label="{$p.name}">{$p.icon}</a></li>
+{/foreach}
+      </ul>
+{/if}
     </div>
 
     <nav aria-label="{'includesFooter_directory'|lang}">

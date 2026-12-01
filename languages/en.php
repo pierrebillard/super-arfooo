@@ -1061,6 +1061,7 @@ $language['payment_item_title'] = '%s offer';
 $language['homeRandom_title'] = 'Picked at random';
 $language['includesFooter_pitch'] = 'Web directory, with websites sorted by category.';
 $language['includesFooter_directory'] = 'Directory';
+$language['includesFooter_follow'] = 'Follow the directory on social media';
 $language['includesFooter_webmasters'] = 'Webmasters';
 $language['includesFooter_terms'] = 'Terms of use';
 $language['includesFooter_legal'] = 'Legal notice';

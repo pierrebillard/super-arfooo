@@ -68,6 +68,7 @@ class AppTemplateLiteView extends TemplateLiteView
         $tpl->assign("brandName", htmlspecialchars(Appearance::brandName(), ENT_QUOTES, 'UTF-8'));
         $tpl->assign("paperColors", Appearance::paperColors());
         $tpl->assign("footerPitch", self::footerPitch());
+        $tpl->assign("socialProfiles", self::socialProfiles());
         $tpl->assign("copyrightYears", self::copyrightYears());
         // Nom et version du script (config/version.php), dans l'en-tête de l'administration
         $tpl->assign("scriptInfo", array_map(function ($v) {
@@ -206,6 +207,52 @@ class AppTemplateLiteView extends TemplateLiteView
             return $title;
         }
         return $title . ' | ' . htmlspecialchars($brand, ENT_QUOTES, 'UTF-8');
+    }
+
+    /** Icônes des réseaux (SVG 24 × 24, couleur du texte), repérés d'après le nom de domaine du profil */
+    const SOCIAL_ICONS = array(
+        'facebook' => array('Facebook', '<path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3.1h-3V8.5c0-.9.3-1.5 1.6-1.5h1.6V4.2c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.3H7.9v3.1h2.6V21h3z"/>'),
+        'instagram' => array('Instagram', '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>'),
+        'x' => array('X', '<path fill="currentColor" d="M17.7 3.5h3l-6.6 7.5 7.8 9.5h-6.1l-4.8-5.8-5.5 5.8H2.5l7-7.9L2 3.5h6.2l4.3 5.3 5.2-5.3zm-1 15.2h1.7L7.4 5.2H5.6l11.1 13.5z"/>'),
+        'linkedin' => array('LinkedIn', '<path fill="currentColor" d="M4.5 3.5a2 2 0 110 4 2 2 0 010-4zM3 9h3v11.5H3V9zm6 0h2.9v1.6c.4-.8 1.4-1.8 3.2-1.8 3 0 3.6 2 3.6 4.6v6.1h-3v-5.4c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8v5.5H9V9z"/>'),
+        'youtube' => array('YouTube', '<path fill="currentColor" d="M21.6 7.2a2.6 2.6 0 00-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 00-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.6 2.6 0 001.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 001.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/>'),
+        'tiktok' => array('TikTok', '<path fill="currentColor" d="M16.6 3c.3 2.2 1.6 3.6 3.9 3.8v2.6c-1.4.1-2.7-.3-3.9-1.1v5.6c0 3.4-2.5 5.6-5.6 5.6a5.6 5.6 0 01-.9-11.1v2.8a2.8 2.8 0 102.1 2.7V3h2.4z"/>'),
+        'pinterest' => array('Pinterest', '<path fill="currentColor" d="M12 2a10 10 0 00-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.5 2.1-.8 3.3-.2 1 .5 1.8 1.5 1.8 1.8 0 3.1-1.9 3.1-4.6 0-2.4-1.7-4.1-4.2-4.1-2.9 0-4.5 2.1-4.5 4.4 0 .9.3 1.8.8 2.3l.1.4-.3 1.1c0 .2-.2.2-.4.1-1.3-.6-2.1-2.5-2.1-4 0-3.3 2.4-6.3 6.9-6.3 3.6 0 6.4 2.6 6.4 6 0 3.6-2.3 6.5-5.4 6.5-1.1 0-2.1-.6-2.4-1.2l-.7 2.5c-.2.9-.9 2.1-1.3 2.8A10 10 0 1012 2z"/>'),
+        'threads' => array('Threads', '<path fill="none" stroke="currentColor" stroke-width="2" d="M16.5 11.2c-.4-2.6-2.1-3.7-4.4-3.7-2.6 0-4.1 1.7-4.1 1.7m8.8 2.3c-3.6-.9-7.6-.3-7.6 2.4 0 1.5 1.4 2.4 3.1 2.3 2.4-.1 3.8-1.9 3.8-5.2 0-4.6-2.6-7.5-6.6-7.5S4.5 6.3 4.5 12s2.8 8.5 7.4 8.5c3.4 0 6-1.7 6.9-4.4"/>'),
+    );
+
+    /**
+     * Profils officiels de l'annuaire (Réglages généraux > Profils officiels, une adresse par ligne), affichés en icônes
+     * dans le pied de page (1.4.2). Avant, ils n'étaient cités que dans les données structurées de l'accueil (sameAs),
+     * invisibles pour les visiteurs. Une adresse d'un réseau inconnu reçoit une icône de lien.
+     */
+    private static function socialProfiles()
+    {
+        $list = array();
+        foreach (preg_split('/[\r\n]+/', (string) Config::get('directoryProfiles')) as $line) {
+            $url = trim($line);
+            if (!preg_match('#^https?://#i', $url) || count($list) >= 10) {
+                continue;
+            }
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            $host = preg_replace('/^(www|m|fr)\./', '', $host);
+            $key = '';
+            foreach (array('facebook.com' => 'facebook', 'fb.com' => 'facebook', 'instagram.com' => 'instagram', 'x.com' => 'x',
+                           'twitter.com' => 'x', 'linkedin.com' => 'linkedin', 'youtube.com' => 'youtube', 'youtu.be' => 'youtube',
+                           'tiktok.com' => 'tiktok', 'pinterest.com' => 'pinterest', 'pinterest.fr' => 'pinterest',
+                           'threads.net' => 'threads', 'threads.com' => 'threads') as $domain => $network) {
+                if ($host === $domain || substr($host, -strlen('.' . $domain)) === '.' . $domain) {
+                    $key = $network;
+                    break;
+                }
+            }
+            $name = $key ? self::SOCIAL_ICONS[$key][0] : $host;
+            $icon = $key ? self::SOCIAL_ICONS[$key][1]
+                : '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1 1M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1"/>';
+            $list[] = array('url' => htmlspecialchars($url, ENT_QUOTES, 'UTF-8'), 'name' => htmlspecialchars($name, ENT_QUOTES, 'UTF-8'),
+                            'icon' => '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">' . $icon . '</svg>');
+        }
+        return $list;
     }
 
     /** {session get="clé"} */

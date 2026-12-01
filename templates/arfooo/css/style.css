@@ -860,6 +860,35 @@ div.din_search_engine {
   color: #bdb5ab;
 }
 
+/* Profils officiels de l'annuaire, en icônes sous la présentation du pied de page */
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  /* Couleur du texte du pied de page de chaque thème (sombre ou clair) */
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+.footer-social a:hover,
+.footer-social a:focus-visible {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
 .footer-title {
   margin: 0 0 14px;
   font-size: 14px;

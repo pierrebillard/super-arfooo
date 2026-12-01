@@ -1078,6 +1078,7 @@ $language['payment_item_title'] = 'Offre %s';
 $language['homeRandom_title'] = 'Au hasard dans l\'annuaire';
 $language['includesFooter_pitch'] = 'Annuaire de sites web classés par catégorie.';
 $language['includesFooter_directory'] = 'Annuaire';
+$language['includesFooter_follow'] = 'Suivre l\'annuaire sur les réseaux sociaux';
 $language['includesFooter_webmasters'] = 'Webmasters';
 $language['includesFooter_terms'] = 'Conditions d\'utilisation';
 $language['includesFooter_legal'] = 'Mentions légales';

@@ -2,6 +2,10 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.4.2 (1er décembre 2026)
+
+- Pied de page : les profils officiels de l'annuaire (Réglages généraux > Profils officiels) s'affichent en icônes sous sa présentation. Facebook, Instagram, X, LinkedIn, YouTube, TikTok, Pinterest et Threads sont reconnus, et toute autre adresse reçoit une icône de lien. Jusqu'ici, ces profils n'étaient cités que dans les données lues par Google, et vos visiteurs ne les voyaient pas.
+
 ## 1.4.1 (1er décembre 2026)
 
 Suite de la 1.4.0, après un nouvel audit d'Annuaire 2 Voyance (93 sur 100).
