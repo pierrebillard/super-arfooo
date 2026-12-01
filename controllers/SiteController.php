@@ -921,28 +921,55 @@ class SiteController extends AppController
         if (empty($site) || $site->status != "validated") {
             return $this->return404();
         }
+        $this->sendBadge(_t('badge_line1'));
+    }
 
+    /**
+     * Badge de l'annuaire lui-même, le même dessin que celui d'une fiche, à poser avant la validation : le
+     * formulaire d'inscription gratuite le propose, facultatif, sur l'accueil du site (1.4.3). Deux textes au choix :
+     * « Référencé sur… » avec une coche (/badge.svg), « Je soutiens… » avec un cœur (/badge-support.svg).
+     */
+    function directoryBadgeAction($style = '')
+    {
+        if ($style === 'support') {
+            return $this->sendBadge(_t('badge_line1_support'), 'heart');
+        }
+        if ($style !== '' && $style !== null) {
+            return $this->return404();
+        }
+        $this->sendBadge(_t('badge_line1_directory'));
+    }
+
+    /**
+     * Image SVG du badge : première ligne donnée, précédée d'une coche ('check') ou d'un cœur ('heart'), nom de
+     * l'annuaire en dessous ; ?theme=dark pour la version sombre
+     */
+    private function sendBadge($firstLine, $mark = 'check')
+    {
         $dark = isset($_GET['theme']) && $_GET['theme'] === 'dark';
         $bg     = $dark ? '#171513' : '#ffffff';
         $border = $dark ? '#4a443d' : '#d6cfc5';
         $ink    = $dark ? '#f2eee9' : '#1c1917';
         $muted  = $dark ? '#cfc8bf' : '#6b645c';
         $check  = $dark ? '#5fbf8a' : '#1f7a4d';
+        $heart  = $dark ? '#f07c98' : '#c2385a';
 
         $e = function ($s) { return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8'); };
-        $line1 = $e(_t('badge_line1'));
+        $line1 = $e($firstLine);
         // Nom de l'annuaire réglé dans Apparence (sinon celui du script), en deux parties comme dans l'en-tête
         list($a, $b) = Appearance::brandParts();
         $brandA = $e($a);
         $brandB = $e($b);
-        $label = $e(_t('badge_line1') . ' ' . $a . $b);
+        $label = $e($firstLine . ' ' . $a . $b);
 
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="44" viewBox="0 0 200 44" role="img" aria-label="' . $label . '">'
              . '<title>' . $label . '</title>'
              . '<rect x="0.5" y="0.5" width="199" height="43" rx="9" fill="' . $bg . '" stroke="' . $border . '"/>'
              . self::badgeIcon($bg)
              . '<g font-family="system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">'
-             . '<path d="M44 16.5l2.6 2.6 5-5.2" fill="none" stroke="' . $check . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+             . ($mark === 'heart'
+                ? '<path d="M48 20.2l-3.5-3.4a2.3 2.3 0 0 1 3.5-3 2.3 2.3 0 0 1 3.5 3z" fill="' . $heart . '"/>'
+                : '<path d="M44 16.5l2.6 2.6 5-5.2" fill="none" stroke="' . $check . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
              . '<text x="56" y="19" font-size="11" fill="' . $muted . '">' . $line1 . '</text>'
              . '<text x="44" y="35" font-size="15" fill="' . $ink . '" letter-spacing="-0.2">' . $brandA
              . '<tspan font-weight="800">' . $brandB . '</tspan></text>'

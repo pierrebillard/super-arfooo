@@ -31,6 +31,7 @@
 <script src="{'/javascript/webmaster/wordCounter.js'|resurl}"></script>
 <script src="{'/javascript/webmaster/titleCounter.js'|resurl}"></script>
 <script src="{'/javascript/webmaster/backlinkChecker.js'|resurl}"></script>
+<script src="{'/javascript/webmaster/homeBadge.js'|resurl}"></script>
 <script src="{'/javascript/webmaster/openingHours.js'|resurl}"></script>
 <script src="{'/javascript/webmaster/submitSections.js'|resurl}"></script>
 <script src="{'/javascript/webmaster/submitDraft.js'|resurl}"></script>
@@ -58,6 +59,7 @@ setting.siteId = {$siteId};
 {/if}
 setting.backLinkCodeDataUrl = "{'/webmaster/getBackLinkData'|url}";
 setting.backlinkCheckUrl = "{'/webmaster/checkBacklink'|url}";
+setting.homeBadgeCheckUrl = "{'/webmaster/checkHomeBadge'|url}";
 {* Description en HTML : selon l'offre choisie, sinon selon le réglage de l'annuaire *}
 {if ($setting.siteDescriptionHtmlEnabled && empty($package)) || (!empty($package) && $package.siteDescriptionHtmlEnabled)}
 tinyMCE.execCommand('mceAddControl', false, 'itemDescription');
@@ -155,7 +157,7 @@ tinyMCE.execCommand('mceAddControl', false, 'itemDescription');
 <p class="sf-note"><span class="text_color_mandatory">*</span> {'webmasterSubmitWebsite_mandatory_fields'|lang}</p>
 <fieldset class="column_in">
 {* Le bouton relit le titre et la description du site à son adresse *}
-{capture assign="rowField"}<input type="text" class="input_text_metas" name="url" inputmode="url" autocomplete="url" value="{if !empty($item.url)}{$item.url|escape:'htmlall'}{/if}" placeholder="https://www.example.com" /> <input type="button" class="button" value="{'webmasterSubmitWebsite_button_metas'|lang}" id="metaTagButton" />{/capture}
+{capture assign="rowField"}<input type="text" class="input_text_metas" name="url" inputmode="url" autocomplete="url" value="{if !empty($item.url)}{$item.url|escape:'htmlall'}{/if}" placeholder="https://www.example.com" /> <input type="button" class="button" value="{'webmasterSubmitWebsite_button_metas'|lang}" id="metaTagButton" data-loading="{'webmasterSubmitWebsite_metas_loading'|lang}" data-done="{'webmasterSubmitWebsite_metas_done'|lang}" data-none="{'webmasterSubmitWebsite_metas_none'|lang}" /><span class="metas-status" id="metaTagStatus" role="status" aria-live="polite"></span>{/capture}
 {include file="includes/formRow.tpl" rowKey="webmasterSubmitWebsite_website_url" rowStar=$setting.urlMandatory rowTip="webmasterSubmitWebsite_website_url_tooltip"}
 
 {* Annuaire qui n'accepte que certains pays (Configurations > Pays couverts, components/CountryCheck.php) : le pays du site
@@ -224,6 +226,53 @@ tinyMCE.execCommand('mceAddControl', false, 'itemDescription');
 </div>
 </fieldset>
 </section>
+
+{* ---- Badge de l'annuaire sur l'accueil du site, facultatif, proposé à l'inscription gratuite (1.4.3). L'annuaire
+        le cherche lui-même à l'envoi : trouvé, la fiche passe en tête de la file de validation des fiches gratuites. *}
+{if $siteType == 'basic' && empty($edit)}
+<section class="sf-block sf-badge" id="sfBadge"
+    data-checking="{'sf_badge_checking'|lang}" data-found="{'sf_badge_found'|lang}" data-missing="{'sf_badge_missing'|lang}"
+    data-no-url="{'sf_badge_no_url'|lang}" data-copied="{'sf_badge_copied'|lang}">
+<h2 class="sf-title">{'sf_badge_title'|lang} <span class="sf-badge-optional">{'sf_badge_optional'|lang}</span></h2>
+<p class="sf-note">{'sf_badge_lead'|lang}</p>
+{* Deux textes au choix ; les boutons radio, placés avant les deux jeux de badges, affichent le jeu choisi (CSS seul) *}
+<p class="sf-badge-style-label" id="sfBadgeStyleLabel">{'sf_badge_style'|lang}</p>
+<input type="radio" name="sfBadgeStyle" id="sfBadgeStyleListed" class="sf-badge-style-input" value="listed" checked="checked" aria-labelledby="sfBadgeStyleLabel sfBadgeStyleListedText" />
+<label for="sfBadgeStyleListed" class="sf-badge-style-choice" id="sfBadgeStyleListedText"><span aria-hidden="true">&#10003;</span> {'badge_line1_directory'|lang}</label>
+<input type="radio" name="sfBadgeStyle" id="sfBadgeStyleSupport" class="sf-badge-style-input" value="support" aria-labelledby="sfBadgeStyleLabel sfBadgeStyleSupportText" />
+<label for="sfBadgeStyleSupport" class="sf-badge-style-choice" id="sfBadgeStyleSupportText"><span aria-hidden="true">&#9829;</span> {'badge_line1_support'|lang}</label>
+<div class="sf-badge-grid sf-badge-set-listed">
+  <div class="sf-badge-item">
+    <div class="sf-badge-preview sf-badge-preview-light"><img src="{'/badge.svg'|url}" width="200" height="44" alt="" /></div>
+    <label for="sfBadgeLight">{'sf_badge_light'|lang}</label>
+    <textarea id="sfBadgeLight" class="textarea_return" rows="3" readonly>&lt;a href="{$setting.siteRootUrl|htmlspecialchars}" title="{$brandName}"&gt;&lt;img src="{$setting.siteRootUrl|htmlspecialchars}badge.svg" width="200" height="44" alt="{'badge_line1_directory'|lang} {$brandName}" /&gt;&lt;/a&gt;</textarea>
+    <button type="button" class="button sf-badge-copy" data-target="sfBadgeLight">{'sf_badge_copy'|lang}</button>
+  </div>
+  <div class="sf-badge-item">
+    <div class="sf-badge-preview sf-badge-preview-dark"><img src="{'/badge.svg'|url}?theme=dark" width="200" height="44" alt="" /></div>
+    <label for="sfBadgeDark">{'sf_badge_dark'|lang}</label>
+    <textarea id="sfBadgeDark" class="textarea_return" rows="3" readonly>&lt;a href="{$setting.siteRootUrl|htmlspecialchars}" title="{$brandName}"&gt;&lt;img src="{$setting.siteRootUrl|htmlspecialchars}badge.svg?theme=dark" width="200" height="44" alt="{'badge_line1_directory'|lang} {$brandName}" /&gt;&lt;/a&gt;</textarea>
+    <button type="button" class="button sf-badge-copy" data-target="sfBadgeDark">{'sf_badge_copy'|lang}</button>
+  </div>
+</div>
+<div class="sf-badge-grid sf-badge-set-support">
+  <div class="sf-badge-item">
+    <div class="sf-badge-preview sf-badge-preview-light"><img src="{'/badge-support.svg'|url}" width="200" height="44" alt="" /></div>
+    <label for="sfBadgeSupportLight">{'sf_badge_light'|lang}</label>
+    <textarea id="sfBadgeSupportLight" class="textarea_return" rows="3" readonly>&lt;a href="{$setting.siteRootUrl|htmlspecialchars}" title="{$brandName}"&gt;&lt;img src="{$setting.siteRootUrl|htmlspecialchars}badge-support.svg" width="200" height="44" alt="{'badge_line1_support'|lang} {$brandName}" /&gt;&lt;/a&gt;</textarea>
+    <button type="button" class="button sf-badge-copy" data-target="sfBadgeSupportLight">{'sf_badge_copy'|lang}</button>
+  </div>
+  <div class="sf-badge-item">
+    <div class="sf-badge-preview sf-badge-preview-dark"><img src="{'/badge-support.svg'|url}?theme=dark" width="200" height="44" alt="" /></div>
+    <label for="sfBadgeSupportDark">{'sf_badge_dark'|lang}</label>
+    <textarea id="sfBadgeSupportDark" class="textarea_return" rows="3" readonly>&lt;a href="{$setting.siteRootUrl|htmlspecialchars}" title="{$brandName}"&gt;&lt;img src="{$setting.siteRootUrl|htmlspecialchars}badge-support.svg?theme=dark" width="200" height="44" alt="{'badge_line1_support'|lang} {$brandName}" /&gt;&lt;/a&gt;</textarea>
+    <button type="button" class="button sf-badge-copy" data-target="sfBadgeSupportDark">{'sf_badge_copy'|lang}</button>
+  </div>
+</div>
+<p class="sf-badge-check"><button type="button" class="button" id="sfBadgeCheck">{'sf_badge_check'|lang}</button>
+<span id="sfBadgeResult" class="sf-badge-result" role="status" aria-live="polite"></span></p>
+</section>
+{/if}
 
 {* ---- Le facultatif, replié par rubriques : chacune dit ce qu'elle apporte et combien de champs y sont remplis *}
 <section class="sf-block sf-block--more">
@@ -542,6 +591,7 @@ if(window.arfoooTooltipInit) arfoooTooltipInit();
 if(window.wordCounterInit) wordCounterInit(jQuery);
 if(window.titleCounterInit) titleCounterInit(jQuery);
 if(window.backlinkCheckerInit) backlinkCheckerInit(jQuery, setting.backlinkCheckUrl);
+if(window.homeBadgeInit) homeBadgeInit(jQuery);
 if(window.submitSectionsInit) submitSectionsInit(jQuery);
 if(window.submitDraftInit) submitDraftInit(jQuery);
 

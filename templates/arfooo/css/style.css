@@ -3224,6 +3224,17 @@ button.button:disabled {
   max-width: 100%;
 }
 
+/* Bouton « Remplir depuis le site » : ce qu'il a trouvé, ou pourquoi il n'a rien rempli */
+.metas-status {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+.metas-status:empty {
+  display: none;
+}
+
 .textarea_large {
   float: left;
   border: 1px solid var(--color-border-dark);
@@ -5523,6 +5534,29 @@ a.hero-meta-tag:hover {
 .wm-badge-preview-dark { background: #1c1917; }
 .wm-code { width: 100%; max-width: 100%; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; line-height: 1.5; resize: vertical; }
 .wm-copy { align-self: flex-start; min-height: 40px; padding: 8px 16px; font-size: 15px; }
+
+/* Badge facultatif du formulaire d'inscription gratuite (1.4.3) : mêmes aperçus que la page Statistiques et badge */
+.sf-badge-optional { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.55em; font-weight: 600; letter-spacing: 0; text-transform: none; vertical-align: middle; opacity: 0.8; }
+.sf-badge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 14px 0; }
+.sf-badge-style-label { margin: 14px 0 6px; font-weight: 700; }
+.sf-badge-style-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sf-badge-style-choice { display: inline-flex; align-items: center; gap: 6px; margin: 0 8px 4px 0; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; font-weight: 600; }
+.sf-badge-style-input:checked + .sf-badge-style-choice { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.sf-badge-style-input:focus-visible + .sf-badge-style-choice { outline: 2px solid currentColor; outline-offset: 2px; }
+.sf-badge-set-support { display: none; }
+#sfBadgeStyleSupport:checked ~ .sf-badge-set-listed { display: none; }
+#sfBadgeStyleSupport:checked ~ .sf-badge-set-support { display: grid; }
+.sf-badge-item { display: flex; flex-direction: column; gap: 8px; }
+.sf-badge-item label { font-weight: 700; }
+.sf-badge-item textarea { width: 100%; max-width: 100%; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; line-height: 1.5; resize: vertical; }
+.sf-badge-copy { align-self: flex-start; }
+.sf-badge-preview { display: flex; align-items: center; justify-content: center; min-height: 92px; border-radius: var(--radius); border: 1px solid var(--line); }
+.sf-badge-preview-light { background: #ffffff; }
+.sf-badge-preview-dark { background: #1c1917; }
+.sf-badge-check { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 4px 0 0; }
+.sf-badge-result.is-found { color: #1f7a4d; font-weight: 700; }
+.sf-badge-result.is-missing { opacity: 0.85; }
+@media (max-width: 640px) { .sf-badge-grid { grid-template-columns: 1fr; } }
 
 /* =====================================================================
    Page des offres

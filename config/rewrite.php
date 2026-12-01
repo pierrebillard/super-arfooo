@@ -72,6 +72,9 @@ $rewrites = array(
     '#^/webmaster-submit-website-privileged.html$#' => '/webmaster/submitWebsite/premium',
     '#^/webmaster-loading.html$#' => '/webmaster/loading',
     '#^/badge-([0-9]+)\.svg$#' => '/site/badge/\1',
+    // Badge de l'annuaire, à poser avant même la validation d'une fiche (1.4.3)
+    '#^/badge\.svg$#' => '/site/directoryBadge',
+    '#^/badge-support\.svg$#' => '/site/directoryBadge/support',
     '#^/webmaster-stats-([0-9]+)\.html$#' => '/webmaster/stats/\1',
     '#^/offres\.html$#' => '/webmaster/chooseSiteType',
 
@@ -127,6 +130,8 @@ $reverseRewrites = array(
     '#^/webmaster/submitWebsite/basic$#' => '/webmaster-submit-website-free.html',
     '#^/webmaster/submitWebsite/premium$#' => '/webmaster-submit-website-privileged.html',
     '#^/webmaster/loading$#' => '/webmaster-loading.html',
+    '#^/site/directoryBadge$#' => '/badge.svg',
+    '#^/site/directoryBadge/support$#' => '/badge-support.svg',
     '#^/site/badge/(.*)$#' => '/badge-\1.svg',
     '#^/webmaster/stats/(.*)$#' => '/webmaster-stats-\1.html',
     '#^/payment/selectPaymentOptions$#' => '/payment-select-payment-options.html',

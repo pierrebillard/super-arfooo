@@ -26,6 +26,11 @@ class PaymentController extends AppController
         $this->acl->allow('guest', $this->name, "speedUp");
         $this->acl->allow('guest', $this->name, "speedUpStart");
         if (!$this->acl->isAllowed($this->session->get("role"), $this->name, $this->action)) {
+            // Offre payante choisie avant d'avoir un compte : le webmaster revient au paiement une fois connecté
+            // ou inscrit (WebmasterController::afterLoginTarget, 1.4.3)
+            if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && $this->action === "selectPaymentOptions") {
+                $this->session->set("afterLogin", (string) ($_SERVER['REQUEST_URI'] ?? ''));
+            }
             $this->redirect(AppRouter::getRewrittedUrl("/webmaster/login"));
         }
     }

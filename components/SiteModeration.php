@@ -165,7 +165,7 @@ class SiteModeration
     public static function scheduleAutoValidation($siteId)
     {
         $site = Model::factoryInstance('site')->findByPk((int) $siteId,
-            "siteId, status, siteType, packageId, creationDate, resubmittedDate, correctionReason");
+            "siteId, status, siteType, packageId, creationDate, resubmittedDate, correctionReason, returnBond");
         if (empty($site) || $site->status !== 'waiting' || !empty($site->correctionReason)) {
             return null;
         }
@@ -177,6 +177,11 @@ class SiteModeration
         }
         $min = max(0, $min);
         $max = max($min, $max);
+        // Fiche gratuite dont le site porte le badge de l'annuaire (lien retour) : créneau deux fois plus court (1.4.3)
+        if ($site->siteType !== 'premium' && trim((string) $site->returnBond) !== '') {
+            $min = intdiv($min, 2);
+            $max = max($min, intdiv($max, 2));
+        }
         $start = strtotime(!empty($site->resubmittedDate) ? $site->resubmittedDate : $site->creationDate);
         if (!$start) {
             $start = time();

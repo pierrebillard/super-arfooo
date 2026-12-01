@@ -185,9 +185,14 @@ class HttpClient
             return $resultSet;
         }
 
-        // Jeu de caractères : <meta charset="..."> (HTML5) ou ancienne forme content-type
+        // Jeu de caractères : celui qu'annonce le serveur passe d'abord (astrotheme.fr déclare utf-8 dans sa page
+        // mais envoie de l'ISO-8859-1 : son titre accentué devenait illisible et la réponse JSON se vidait),
+        // puis <meta charset="..."> (HTML5) ou l'ancienne forme content-type
         $charset = 'UTF-8';
-        if (preg_match('#<meta[^>]+charset=["\']?([\w-]+)#i', $page, $m) || preg_match('#charset=([\w-]+)#i', $page, $m)) {
+        // Après une redirection, plusieurs blocs d'en-têtes se suivent : le dernier est celui de la page lue
+        if (preg_match_all('#^content-type:[^\r\n]*charset=["\']?([\w-]+)#im', (string) ($r['headers'] ?? ''), $all) && $all[1]) {
+            $charset = end($all[1]);
+        } elseif (preg_match('#<meta[^>]+charset=["\']?([\w-]+)#i', $page, $m) || preg_match('#charset=([\w-]+)#i', $page, $m)) {
             $charset = $m[1];
         }
         if (strcasecmp($charset, 'UTF-8') !== 0) {
@@ -195,6 +200,10 @@ class HttpClient
             if ($converted !== false) {
                 $page = $converted;
             }
+        }
+        // Page annoncée en UTF-8 qui n'en est pas : lue comme Windows-1252, le codage des vieux sites français
+        if (!mb_check_encoding($page, 'UTF-8')) {
+            $page = mb_convert_encoding($page, 'UTF-8', 'Windows-1252');
         }
 
         $decode = function ($s) {

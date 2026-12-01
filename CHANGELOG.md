@@ -2,6 +2,16 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.4.3 (1er décembre 2026)
+
+Le parcours d'inscription d'un site, revu écran par écran sur Annuaire 2 Voyance. Treize écrans en tout.
+
+- Création de compte : le webmaster est connecté tout de suite et revient à la page qu'il voulait (formulaire gratuit, paiement d'une offre, revendication). Il devait retaper son e-mail et son mot de passe. Si la confirmation par e-mail est activée, rien ne change.
+- Le bouton « Remplir depuis le site » lit enfin les pages dont le serveur annonce un autre jeu de caractères que la page elle-même. Le titre arrivait illisible et le formulaire restait vide, sans un mot d'explication. Il dit maintenant ce qu'il a repris, ou pourquoi il n'a rien pu lire.
+- L'exemple de présentation courte du formulaire est le même pour tous les annuaires : « En une phrase : ce que propose votre site, et à qui. »
+- Nouveau badge de l'annuaire, à poser sur l'accueil du site avant même la validation. Deux textes au choix : « Référencé sur » avec une coche, ou « Je soutiens » avec un cœur, chacun en version claire et sombre (/badge.svg et /badge-support.svg). Le formulaire d'inscription gratuite les propose, marqués Facultatif, avec le code à copier et un bouton « Vérifier mon accueil ».
+- Quand l'accueil du site porte un lien vers l'annuaire, la fiche gratuite passe devant les autres fiches gratuites dans la file de validation, et son délai de validation automatique est divisé par deux. Sans badge, la fiche est acceptée comme avant.
+
 ## 1.4.2 (1er décembre 2026)
 
 - Pied de page : les profils officiels de l'annuaire (Réglages généraux > Profils officiels) s'affichent en icônes sous sa présentation. Facebook, Instagram, X, LinkedIn, YouTube, TikTok, Pinterest et Threads sont reconnus, et toute autre adresse reçoit une icône de lien. Jusqu'ici, ces profils n'étaient cités que dans les données lues par Google, et vos visiteurs ne les voyaient pas.

@@ -27,8 +27,13 @@ $(function () {
                 equalTo: _t("Passwords aren't equal")
             }
         },
-        // Compte créé : le formulaire d'inscription se replie, la connexion prend le curseur
-        done: function () {
+        // Compte créé et connecté : retour à la page voulue (inscription d'un site, paiement) ou à « Mon espace ».
+        // Compte à confirmer par e-mail : le formulaire d'inscription se replie, la connexion prend le curseur.
+        done: function (response) {
+            if (response && response.redirectUrl) {
+                window.location.href = response.redirectUrl;
+                return;
+            }
             $("#registerLayer").slideUp("slow");
             $("#webmasterLoginForm input[name=email]").trigger("focus");
         }

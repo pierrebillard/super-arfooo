@@ -19,7 +19,7 @@ class WebmasterController extends AppController
     /** Actions ouvertes aux visiteurs non connectés */
     private static $guestActions = array(
         "login", "lostPassword", "sendLostPassword", "resetPassword", "saveResetPassword", "isEmailAcceptable", "register", "submitDisabled",
-        "getBackLinkData", "getMetaData", "checkBacklink", "chooseSiteType", "loading",
+        "getBackLinkData", "getMetaData", "checkBacklink", "checkHomeBadge", "chooseSiteType", "loading",
         "confirmUserEmail", "confirmSiteEmail", "siretLookup",
     );
 
@@ -51,7 +51,8 @@ class WebmasterController extends AppController
                 $this->redirect(AppRouter::getRewrittedUrl("/moderation"));
             }
             // Revendication d'une fiche : le webmaster y revient une fois connecté ou inscrit (loginAction)
-            if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && in_array($this->action, array("claim", "confirmClaim"), true)) {
+            // Inscription d'un site (offre gratuite) : même retour, au lieu de « Mon espace » (1.4.3)
+            if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && in_array($this->action, array("claim", "confirmClaim", "submitWebsite"), true)) {
                 $this->session->set("afterLogin", (string) ($_SERVER['REQUEST_URI'] ?? ''));
             }
             $this->redirect($this->moduleLink("login"));
@@ -150,9 +151,37 @@ class WebmasterController extends AppController
             }
             $this->set("message", _t("The registration was successful! You must confirm your email. Check your inbox."));
         } else {
-            $this->set("message", _t("The registration was successful! You can login now."));
+            // Compte ouvert tout de suite : le webmaster est connecté et repart vers la page qu'il voulait
+            // (formulaire d'inscription, paiement, revendication), sans retaper son e-mail et son mot de passe (1.4.3)
+            if ($this->session->loginUser($user->email, (string) $this->request->password, "email", "webmaster")) {
+                $this->set("message", _t("register_ok_logged_in"));
+                $this->set("redirectUrl", $this->afterLoginTarget() ?? $this->moduleLink("manage"));
+            } else {
+                $this->set("message", _t("The registration was successful! You can login now."));
+            }
         }
         $this->set("status", "ok");
+    }
+
+    /**
+     * Page à rouvrir après la connexion ou l'inscription (notée par init() ou par PaymentController), puis oubliée.
+     * Seule une adresse de ce site est acceptée : un seul « / » en tête, jamais d'adresse complète.
+     */
+    private function afterLoginTarget()
+    {
+        $next = $this->session->get("afterLogin");
+        $this->session->del("afterLogin");
+        if (!is_string($next) || strpos($next, '/') !== 0 || strpos($next, '//') === 0
+            || strpos($next, chr(92)) !== false || preg_match('/[[:cntrl:]]/', $next)) {
+            return null;
+        }
+        foreach (array('advertise/', 'webmaster/claim', 'webmaster/confirmClaim', 'webmaster-submit-website', 'webmaster/submitWebsite',
+                       'payment-select-payment-options', 'payment/selectPaymentOptions') as $allowed) {
+            if (strpos($next, $allowed) !== false) {
+                return $next;
+            }
+        }
+        return null;
     }
 
     /** Formulaire de changement du mot de passe, avec le résultat du dernier envoi */
@@ -337,6 +366,17 @@ class WebmasterController extends AppController
         if (Config::get("companyInfoEnabled") || Config::get("googleMapEnabled")) {
             SiretLookup::applyToSite($site);
         }
+        // Badge facultatif de l'inscription gratuite (1.4.3) : l'annuaire regarde lui-même l'accueil du site. Un lien
+        // vers l'annuaire trouvé là compte comme lien retour : la fiche passe devant les autres fiches gratuites dans
+        // la file du modérateur (SiteListModel::getWaitingSites) et sa validation automatique arrive plus tôt.
+        if (!$editing && $site->siteType !== 'premium' && trim((string) $site->returnBond) === '') {
+            $home = self::homeOf((string) $site->url);
+            if ($home !== '' && HttpClient::isPublicUrl($home)
+                && (new HttpClient())->checkBacklinkOnSite($home, Config::get("siteRootUrl"))) {
+                $site->returnBond = $home;
+                $site->backlinkExists = 1;
+            }
+        }
         // Description en HTML : filtrée avant d'entrer en base
         $site->description = SiteHtmlModel::storable($site);
         $site->save();
@@ -465,6 +505,26 @@ class WebmasterController extends AppController
             $this->pendingRevisionSaved = true;
         }
         return true;
+    }
+
+    /** Page d'accueil d'une adresse (« https://www.exemple.fr/page » donne « https://www.exemple.fr/ »), ou chaîne vide */
+    private static function homeOf($url)
+    {
+        $p = parse_url(trim($url));
+        if (empty($p['host']) || empty($p['scheme']) || !in_array(strtolower($p['scheme']), array('http', 'https'), true)) {
+            return '';
+        }
+        return strtolower($p['scheme']) . '://' . $p['host'] . (!empty($p['port']) ? ':' . (int) $p['port'] : '') . '/';
+    }
+
+    /** Badge facultatif du formulaire gratuit : le badge de l'annuaire est-il sur l'accueil de ce site ? (JSON) */
+    function checkHomeBadgeAction()
+    {
+        $this->viewClass = "JsonView";
+        $home = self::homeOf((string) ($this->request->url ?? ''));
+        $this->set('home', $home);
+        $this->set('found', $home !== '' && HttpClient::isPublicUrl($home)
+            && (bool) (new HttpClient())->checkBacklinkOnSite($home, Config::get('siteRootUrl')));
     }
 
     /** Champs de la fiche repris du formulaire, selon les réglages de l'annuaire */
@@ -826,14 +886,10 @@ class WebmasterController extends AppController
                     // Jeton signé, lié au mot de passe actuel (plus de mot de passe dans le cookie)
                     $this->response->setCookie("rememberToken", $this->session->rememberToken(), time() + 60 * 60 * 24 * 30);
                 }
-                // Page demandée avant la connexion (commande d'un emplacement publicitaire) : on y retourne.
-                // Seule une adresse de ce site est acceptée : un seul « / » en tête, jamais d'adresse complète.
-                $next = $this->session->get("afterLogin");
-                $this->session->del("afterLogin");
-                if (is_string($next) && strpos($next, '/') === 0 && strpos($next, '//') !== 0
-                    && strpos($next, chr(92)) === false && !preg_match('/[[:cntrl:]]/', $next)
-                    && (strpos($next, 'advertise/') !== false || strpos($next, 'webmaster/claim') !== false
-                        || strpos($next, 'webmaster/confirmClaim') !== false)) {
+                // Page demandée avant la connexion (emplacement publicitaire, revendication, inscription d'un site,
+                // paiement d'une offre) : on y retourne
+                $next = $this->afterLoginTarget();
+                if ($next !== null) {
                     $this->redirect($next);
                 }
                 $this->redirect($this->moduleLink("manage"));

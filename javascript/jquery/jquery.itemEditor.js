@@ -237,11 +237,25 @@
 
         // ---- Boutons et listes du formulaire
         // Bouton « Metas » : titre et description lus sur le site
+        // L'adresse vient du champ de la fiche, ou à défaut de celle saisie dans « Trouver ma catégorie ». Le bouton
+        // dit ce qu'il fait : avant, un site illisible laissait le formulaire vide sans un mot.
         $(form.metaTagButton).on("click", function () {
-            $.post(params.metaDataUrl || setting.metaDataUrl, { url: form.url.value }, function (meta) {
-                form.description.value = meta.description;
-                form.siteTitle.value = meta.title;
-            }, "json");
+            var $b = $(this), $s = $("#metaTagStatus");
+            var url = $.trim(form.url.value) || $.trim($("#categoryFinderUrl").val() || "");
+            if (!url) { $(form.url).trigger("focus"); return; }
+            if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+            form.url.value = url;
+            $b.prop("disabled", true);
+            $s.text($b.data("loading") || "");
+            $.post(params.metaDataUrl || setting.metaDataUrl, { url: url }, null, "json")
+                .done(function (meta) {
+                    var found = meta && (meta.title || meta.description);
+                    if (meta && meta.title) $(form.siteTitle).val(meta.title).trigger("keyup");
+                    if (meta && meta.description) $(form.description).val(meta.description).trigger("keyup");
+                    $s.text(found ? ($b.data("done") || "") : ($b.data("none") || ""));
+                })
+                .fail(function () { $s.text($b.data("none") || ""); })
+                .always(function () { $b.prop("disabled", false); });
         });
         $(form.countryCode).on("change", onCountryChange);
         $(form.categoryId).on("change", onCategoryChange);
