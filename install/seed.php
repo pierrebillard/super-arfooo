@@ -1068,6 +1068,7 @@ return array(
                 array('maxTopNotesCount', '20'),
                 array('maxTopHitsCount', '20'),
                 array('maxTopRankCount', '20'),
+                array('homeLatestCount', '6'),
                 array('maxTopReferrersCount', '20'),
                 array('topReferrersLastResetDate', ''),
                 array('sitesPerPageInCategory', '20'),

@@ -44,7 +44,9 @@ class MainController extends AppController
         $this->set("homeLadderNote", ($min > 0 && $max > 0)
             ? sprintf(_t('homeLadder_note'), $this->formatCount($min), $this->formatCount($max)) : '');
 
-        $this->set("latestSites", $this->siteList->getLatestValidatedForHome(6));
+        // Nombre réglé dans Réglages généraux (homeLatestCount, 1.4.4), 6 par défaut
+        $latestCount = (int) Config::get('homeLatestCount');
+        $this->set("latestSites", $this->siteList->getLatestValidatedForHome($latestCount >= 1 ? min($latestCount, 30) : 6));
         // Bloc « Nos partenaires » en bas de l'accueil, selon Annuaire > Partenaires (réglage partnersDisplay)
         $this->set("homePartners", PartnerModel::onHome() ? PartnerModel::forDisplay($this->partner->getVisible()) : array());
         // Offres VIP et Pro : bloc « À la une », seulement quand une mise en avant est en cours

@@ -2,6 +2,11 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.4.4 (1er décembre 2026)
+
+- Accueil : le nombre de derniers sites validés se règle dans Réglages généraux, de 1 à 30. Il valait 6, sans moyen d'en changer. La mise à jour garde 6 : rien ne bouge chez vous tant que vous n'y touchez pas. Prenez un nombre qui remplit vos rangées, par exemple 10 pour deux rangées de 5 sur grand écran.
+- Formulaire d'inscription : l'exemple du champ « nom de l'entreprise » citait une vraie société. Il devient « Ex : Mon Entreprise ».
+
 ## 1.4.3 (1er décembre 2026)
 
 Le parcours d'inscription d'un site, revu écran par écran sur Annuaire 2 Voyance. Treize écrans en tout.

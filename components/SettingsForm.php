@@ -50,6 +50,7 @@ class SettingsForm
                 self::row('settingIndex_number_website_key', array(self::text('sitesPerPageInKeywords'))),
                 self::row('settingIndex_number_website_search', array(self::text('sitesPerPageInSearch'))),
                 self::row('settingIndex_number_website_top_rank', array(self::text('maxTopRankCount'))),
+                self::row('settingIndex_home_latest_count', array(self::text('homeLatestCount')), array('tip' => 'settingIndex_home_latest_count_desc')),
                 self::row('settingIndex_number_website_news', array(self::text('maxNewsCount'))),
                 self::row('settingIndex_number_sub_cat', array(self::text('countOfSubcategoriesUnderCategory'))),
                 self::row('settingIndex_display_keywords', array(self::yesNo('keywordsEnabled'))),

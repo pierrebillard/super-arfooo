@@ -14,7 +14,7 @@ class Admin_SettingController extends AppController
     /** Nombres des réglages généraux : clé => array(minimum, maximum) appliqués à l'enregistrement */
     const NUMBER_BOUNDS = array(
         "sitesPerPageInCategory" => array(1, 200), "sitesPerPageInKeywords" => array(1, 200), "sitesPerPageInSearch" => array(1, 200),
-        "maxNewsCount" => array(1, 500), "maxTopRankCount" => array(1, 500), "countOfSubcategoriesUnderCategory" => array(0, 50),
+        "maxNewsCount" => array(1, 500), "maxTopRankCount" => array(1, 500), "homeLatestCount" => array(1, 30), "countOfSubcategoriesUnderCategory" => array(0, 50),
         "siteNoveltyPeriod" => array(0, 365), "numberOfCharactersForItemDescription" => array(0, 2000),
         "maxCategoriesCountPerSite" => array(1, 100), "maxSubpagesCountPerSite" => array(1, 1000), "maxKeywordsCountPerSite" => array(0, 100),
         "minNumberOfTagInTagCloud" => array(0, 1000), "numberOfTagInTagCloud" => array(1, 200),
