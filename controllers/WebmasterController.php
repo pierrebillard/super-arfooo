@@ -20,7 +20,7 @@ class WebmasterController extends AppController
     private static $guestActions = array(
         "login", "lostPassword", "sendLostPassword", "resetPassword", "saveResetPassword", "isEmailAcceptable", "register", "submitDisabled",
         "getBackLinkData", "getMetaData", "checkBacklink", "checkHomeBadge", "chooseSiteType", "loading",
-        "confirmUserEmail", "confirmSiteEmail", "siretLookup",
+        "confirmUserEmail", "confirmSiteEmail", "siretLookup", "socialLogin",
     );
 
     function init()
@@ -797,6 +797,20 @@ class WebmasterController extends AppController
         }
         unset($s);
         $this->set("sites", $sites);
+        // Comptes Google et Facebook : reliés ou à relier (1.5.0)
+        $providers = array();
+        foreach (SocialLogin::enabledProviders() as $provider) {
+            $providers[] = array(
+                'name' => $provider === 'google' ? 'Google' : 'Facebook',
+                'linked' => (string) $this->session->get(SocialLogin::column($provider)) !== '',
+                'labelKey' => 'social_link_' . $provider,
+                'url' => AppRouter::getRewrittedUrl('/webmaster/socialLogin/' . $provider),
+            );
+        }
+        $this->set("socialProviders", $providers);
+        $social = isset($_GET['social']) && is_string($_GET['social']) ? $_GET['social'] : '';
+        $this->set("socialMessageKey", in_array($social, array('created', 'linked', 'linked_elsewhere'), true) ? "social_msg_" . $social : '');
+        $this->set("socialMessageOk", $social !== 'linked_elsewhere');
     }
 
     /** Mise en avant encore en cours ? */
@@ -899,6 +913,127 @@ class WebmasterController extends AppController
         }
         // Même texte que la page des conditions, règle de remboursement comprise
         $this->set("directoryCondition", $this->customMessage->getDirectoryCondition());
+        // Connexion avec Google ou Facebook (1.5.0) : boutons des applications réglées, message du dernier essai
+        $this->set("socialProviders", SocialLogin::enabledProviders());
+        $social = isset($_GET['social']) && is_string($_GET['social']) ? $_GET['social'] : '';
+        $this->set("socialMessageKey", preg_match('/^(expired|cancelled|unreachable|refused|no_email|email_unverified|staff|other_account|exists)$/', $social)
+            ? "social_msg_" . $social : '');
+    }
+
+    /**
+     * Connexion avec un compte Google ou Facebook (1.5.0, components/SocialLogin.php), une seule adresse pour l'aller
+     * et le retour : sans « code », le visiteur part chez le fournisseur ; avec, l'annuaire lit son identité.
+     * - compte déjà relié : connexion ;
+     * - sinon, compte webmaster de la même adresse e-mail (confirmée par le fournisseur) : il est relié, puis connecté ;
+     * - sinon : compte créé, connecté, sans mot de passe à retenir (il peut en choisir un plus tard).
+     * Un webmaster déjà connecté relie ainsi son compte. Un administrateur ou un modérateur n'est jamais connecté
+     * par ce moyen.
+     */
+    function socialLoginAction($provider = "")
+    {
+        $provider = (string) $provider;
+        if (!SocialLogin::enabled($provider)) {
+            $this->return404();
+        }
+        $back = $this->moduleLink("login");
+        $r = $this->request;
+
+        // Aller : demande notée dans la session, puis page du fournisseur
+        if (!isset($_GET['code']) && !isset($_GET['error'])) {
+            $pending = SocialLogin::newState();
+            $pending['provider'] = $provider;
+            $this->session->set("socialLogin", $pending);
+            $this->redirect(SocialLogin::authorizeUrl($provider, $pending['state'], $pending['verifier']));
+        }
+
+        // Retour : la demande doit venir de cette session, pour ce fournisseur, et être récente
+        $pending = $this->session->get("socialLogin");
+        $this->session->del("socialLogin");
+        $state = isset($_GET['state']) && is_string($_GET['state']) ? $_GET['state'] : '';
+        if (!is_array($pending) || ($pending['provider'] ?? '') !== $provider || $state === ''
+            || !hash_equals((string) ($pending['state'] ?? ''), $state) || time() - (int) ($pending['time'] ?? 0) > SocialLogin::STATE_TTL) {
+            $this->redirect($back . "?social=expired");
+        }
+        if (isset($_GET['error'])) {
+            // Bouton « Annuler » chez le fournisseur, ou partage de l'adresse e-mail refusé
+            $this->redirect($back . "?social=cancelled");
+        }
+        $identity = SocialLogin::identity($provider, $_GET['code'], (string) ($pending['verifier'] ?? ''));
+        if (!is_array($identity)) {
+            $this->redirect($back . "?social=" . $identity);
+        }
+
+        $column = SocialLogin::column($provider);
+        $email = $identity['email'];
+        if ($this->bannedEmail->isBanned($email) || $this->bannedIp->isBanned($r->getIp())) {
+            $this->redirect($back . "?social=refused");
+        }
+
+        // Webmaster déjà connecté : il relie ce compte au sien
+        if ($this->session->get("role") === "webmaster") {
+            $userId = (int) $this->session->get("userId");
+            $owner = $this->findUserBy($column, $identity['id']);
+            if ($owner && (int) $owner->userId !== $userId) {
+                $this->redirect($this->moduleLink("manage") . "?social=linked_elsewhere");
+            }
+            $this->user->updateByPk(array($column => $identity['id']), $userId);
+            $this->session->set($column, $identity['id']);
+            $this->redirect($this->moduleLink("manage") . "?social=linked");
+        }
+
+        $user = $this->findUserBy($column, $identity['id']);
+        $created = false;
+        if (!$user) {
+            $user = $this->findUserBy("email", $email);
+            if ($user) {
+                if ($user->role !== "webmaster") {
+                    $this->redirect($back . "?social=staff");
+                }
+                if (!empty($user->$column)) {
+                    // Cette adresse est déjà reliée à un autre compte de ce fournisseur
+                    $this->redirect($back . "?social=other_account");
+                }
+                if (empty($identity['emailVerified'])) {
+                    // Adresse non garantie par le fournisseur (Facebook) : elle ne suffit pas à ouvrir un compte
+                    // existant. Le webmaster se connecte avec son mot de passe, puis relie Facebook depuis son espace.
+                    $this->redirect($back . "?social=exists");
+                }
+                // Adresse confirmée par le fournisseur (Google) : elle vaut la confirmation par e-mail de l'annuaire
+                $this->user->updateByPk(array($column => $identity['id'], "active" => "1"), $user->userId);
+            } else {
+                if (AntiSpam::isDisposableEmail($email)) {
+                    $this->redirect($back . "?social=refused");
+                }
+                $user = new UserRecord();
+                $user->email = $email;
+                // Mot de passe aléatoire jamais montré : le webmaster en choisit un par « Mot de passe oublié » s'il le veut
+                $user->password = PasswordHash::hash(bin2hex(random_bytes(24)));
+                $user->role = 'webmaster';
+                $user->$column = $identity['id'];
+                $user->save();
+                $created = true;
+            }
+        } elseif ($user->role !== "webmaster") {
+            $this->redirect($back . "?social=staff");
+        }
+
+        if (!$this->session->loginUserById($user->userId, "webmaster")) {
+            $this->redirect($back . "?social=refused");
+        }
+        $next = $this->afterLoginTarget();
+        if ($next !== null) {
+            $this->redirect($next);
+        }
+        $this->redirect($this->moduleLink("manage") . ($created ? "?social=created" : ""));
+    }
+
+    /** Compte dont la colonne vaut cette valeur (e-mail, googleId, facebookId), ou null */
+    private function findUserBy($column, $value)
+    {
+        $c = new Criteria();
+        $c->add($column, (string) $value);
+        $row = $this->user->find($c);
+        return empty($row) ? null : $row;
     }
 
     function logOffAction()

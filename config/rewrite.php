@@ -28,6 +28,8 @@ $rewrites = array(
     // Espace webmaster
     '#^/webmaster-submit-website.html$#' => '/webmaster/submitWebsite',
     '#^/webmaster-login.html$#' => '/webmaster/login',
+    // Connexion avec Google ou Facebook (1.5.0) : adresse de retour déclarée chez le fournisseur
+    '#^/webmaster-login-(google|facebook)\.html$#' => '/webmaster/socialLogin/\1',
     '#^/webmaster-lost-password.html$#' => '/webmaster/lostPassword',
     '#^/webmaster-change-password.html$#' => '/webmaster/changePassword',
     '#^/webmaster-management.html$#' => '/webmaster/manage',
@@ -119,6 +121,7 @@ $reverseRewrites = array(
     '#^/webmaster/deleteSite/(.*)$#' => '/webmaster-delete-site-\1.html',
     '#^/webmaster/editSite/(.*)$#' => '/webmaster-edit-site-\1.html',
     '#^/webmaster/login$#' => '/webmaster-login.html',
+    '#^/webmaster/socialLogin/(google|facebook)$#' => '/webmaster-login-\1.html',
     '#^/webmaster/logoff$#' => '/webmaster-logoff.html',
     '#^/webmaster/lostPassword$#' => '/webmaster-lost-password.html',
     '#^/webmaster/changePassword$#' => '/webmaster-change-password.html',

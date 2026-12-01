@@ -9,6 +9,25 @@
 {assign var="bodyClass" value="page-wide"}
 {include file="includes/pageTop.tpl" title="{'webmasterLogIn_html_title'|lang}"}
 
+{* Connexion avec Google ou Facebook (1.5.0) : un bouton par application réglée dans l'administration *}
+{if $socialMessageKey}<p class="auth-social-msg" role="alert">{$socialMessageKey|t}</p>{/if}
+{if $socialProviders}
+<section class="auth-social" aria-label="{'social_intro'|lang}">
+<p class="auth-social-intro">{'social_intro'|lang}</p>
+<div class="auth-social-buttons">
+{foreach from=$socialProviders value=provider}
+{if $provider == 'google'}
+<a class="social-btn social-btn--google" href="{'/webmaster/socialLogin/google'|url}" rel="nofollow"><img src="{'/templates/arfooo/images/social/google-g.png'|resurl}" width="20" height="20" alt="" /><span>{'social_google'|lang}</span></a>
+{else}
+<a class="social-btn social-btn--facebook" href="{'/webmaster/socialLogin/facebook'|url}" rel="nofollow"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#fff" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg><span>{'social_facebook'|lang}</span></a>
+{/if}
+{/foreach}
+</div>
+<p class="auth-social-note">{'social_note'|lang} <a href="{'/info/useCondition'|url}#connexion-sociale">{'infoUseCondition_social_title'|lang}</a></p>
+<p class="auth-social-or"><span>{'social_or_email'|lang}</span></p>
+</section>
+{/if}
+
 <div class="auth-grid">
 
 <section class="auth-card">

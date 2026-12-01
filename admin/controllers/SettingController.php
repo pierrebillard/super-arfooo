@@ -40,7 +40,7 @@ class Admin_SettingController extends AppController
         "updateCheckEnabled", "freeValidationHours", "freeAutoValidationEnabled", "freeAutoMinHours",
         "freeAutoMaxHours", "refundOnFinalRefusal", "watermarkImageSrc", "categoryDetectionEnabled",
         "adSalesInstalled", "adPromoPercent", "adPromoEnd", "adminFirstLoginPending", "adminChecklist",
-        "freeSensitiveThemesAllowed",
+        "freeSensitiveThemesAllowed", "googleClientId", "googleClientSecret", "facebookAppId", "facebookAppSecret",
     );
 
     /** Moyens de paiement gérés : PayPal (API Orders v2) et Stripe (Checkout). Allopass a fermé. */
@@ -605,6 +605,61 @@ class Admin_SettingController extends AppController
         $check = isset($_GET['check']) ? (string) $_GET['check'] : '';
         $this->set("check", in_array($check, array('ok', 'bad_secret', 'unreachable', 'missing'), true) ? $check : '');
         $this->set("saved", !empty($_GET['saved']));
+    }
+
+    /**
+     * Connexion avec Google et Facebook (1.5.0, components/SocialLogin.php) : adresses à recopier chez Google et chez
+     * Facebook, pas-à-pas, identifiants des deux applications. Les clés secrètes ne sont jamais réaffichées.
+     */
+    function socialLoginAction()
+    {
+        $root = rtrim((string) Config::get('siteRootUrl'), '/');
+        $host = parse_url($root, PHP_URL_HOST);
+        $this->set("homeUrl", $root . '/');
+        $this->set("domain", is_string($host) ? preg_replace('/^www\./i', '', $host) : '');
+        $this->set("privacyUrl", $root . '/' . AppRouter::getRewrittedUrl('/info/useCondition', false));
+        $this->set("deletionUrl", $root . '/' . AppRouter::getRewrittedUrl('/info/dataDeletion', false));
+        $this->set("iconUrl", Config::get('appearanceFavicon') ? $root . '/uploads/appearance/' . rawurlencode((string) Config::get('appearanceFavicon')) : '');
+        $providers = array();
+        foreach (SocialLogin::PROVIDERS as $provider) {
+            list($id, $secret) = SocialLogin::credentials($provider);
+            $providers[$provider] = array(
+                'id' => $id,
+                'hasSecret' => $secret !== '',
+                'active' => SocialLogin::enabled($provider),
+                'redirectUri' => SocialLogin::redirectUri($provider),
+                'tryUrl' => SocialLogin::redirectUri($provider),
+            );
+        }
+        $this->set("providers", $providers);
+        $this->set("registrationEnabled", (bool) Config::get("registrationOfWebmastersEnabled"));
+        $this->set("token", $this->adminFormToken());
+        $result = isset($_GET['result']) ? (string) $_GET['result'] : '';
+        $this->set("result", in_array($result, array('saved', 'token'), true) ? $result : '');
+    }
+
+    function saveSocialLoginAction()
+    {
+        if (!$this->validAdminPost()) {
+            $this->redirect($this->moduleLink("socialLogin") . "?result=token");
+        }
+        $r = $this->request;
+        // Formats des identifiants : ID client Google « ….apps.googleusercontent.com », ID d'application Facebook en chiffres
+        $this->setting->set('googleClientId', substr(preg_replace('/[^A-Za-z0-9._-]/', '', (string) $r->googleClientId), 0, 200));
+        $this->setting->set('facebookAppId', substr(preg_replace('/[^0-9]/', '', (string) $r->facebookAppId), 0, 32));
+        // Clé secrète laissée vide : on garde celle déjà enregistrée
+        foreach (array('googleClientSecret', 'facebookAppSecret') as $key) {
+            $secret = substr(preg_replace('/[^A-Za-z0-9_.-]/', '', (string) $r->$key), 0, 200);
+            if ($secret !== '') {
+                $this->setting->set($key, $secret);
+            }
+            $clear = 'clear_' . $key;
+            if (!empty($r->$clear)) {
+                $this->setting->set($key, '');
+            }
+        }
+        Cacher::getInstance()->clean("tag", array("setting"));
+        $this->redirect($this->moduleLink("socialLogin") . "?result=saved");
     }
 
     /** Pays couverts par la navigation par localité : choix prêts à l'emploi et cases par pays */

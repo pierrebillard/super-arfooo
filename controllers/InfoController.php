@@ -13,6 +13,17 @@ class InfoController extends AppController
         $this->set("directoryCondition", $this->customMessage->getDirectoryCondition());
         $this->set("turnstileActive", AntiSpam::turnstileEnabled());
         $this->set("turnstilePrivacyUrl", AntiSpam::PRIVACY_ADDENDUM);
+        // Connexion avec Google ou Facebook : ce que l'annuaire reçoit, et comment l'effacer (1.5.0)
+        $this->set("socialActive", (bool) SocialLogin::enabledProviders());
+    }
+
+    /**
+     * Suppression des données (1.5.0) : comment effacer son compte et ce que l'annuaire a reçu de Google ou de
+     * Facebook. Facebook demande cette adresse (« instructions de suppression des données ») avant de publier
+     * l'application de connexion.
+     */
+    function dataDeletionAction()
+    {
     }
 
     /** Mentions légales (loi pour la confiance dans l'économie numérique) : page introuvable tant qu'elles sont vides */

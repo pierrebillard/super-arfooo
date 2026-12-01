@@ -163,6 +163,24 @@ class Session extends CoreObject
         return true;
     }
 
+    /**
+     * Connecte un compte actif du rôle demandé sans mot de passe : réservé à la connexion avec Google ou Facebook
+     * (components/SocialLogin.php), une fois l'identité du compte confirmée par le fournisseur
+     * @return bool
+     */
+    public function loginUserById($userId, $role = "webmaster")
+    {
+        $row = Model::factoryInstance("user")->findByPk((int) $userId);
+        if (empty($row) || $row['active'] != '1' || $row['role'] != $role) {
+            return false;
+        }
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+        $this->storeUser($row);
+        return true;
+    }
+
     /** Jeton du cookie « se souvenir de moi » du compte connecté */
     public function rememberToken()
     {

@@ -2007,6 +2007,44 @@ $language['update_check_help'] = 'The directory reads the version file published
 
 // Anti-spam protection: invisible Cloudflare Turnstile, honeypot, delay, disposable emails
 $language['antispam_title'] = 'Anti-spam protection';
+// Sign-in with Google and Facebook (1.5.0)
+$language['social_title'] = 'Sign-in with Google and Facebook';
+$language['social_intro'] = 'Your webmasters create their account and sign in with one click using their Google or Facebook account, with no password to remember. The directory only receives their name and their email address, already confirmed by Google or Facebook. Each button appears on the sign-in page as soon as its app is set up here. Both apps are free.';
+$language['social_saved'] = 'Settings saved.';
+$language['social_token'] = 'The page expired: nothing was saved. Please try again.';
+$language['social_registration_off'] = 'Webmaster registration is closed (General settings): the buttons will not show while it stays closed.';
+$language['social_state_on'] = 'Active';
+$language['social_state_off'] = 'Not set up yet';
+$language['social_copy_title'] = 'To copy into Google and Facebook';
+$language['social_home'] = 'Home page';
+$language['social_domain'] = 'Domain';
+$language['social_privacy'] = 'Privacy policy and terms of service';
+$language['social_deletion'] = 'Data deletion instructions';
+$language['social_icon'] = 'Icon';
+$language['social_icon_help'] = 'A square image of the directory\'s logo: 1024 × 1024 pixels for Facebook, 120 × 120 pixels for Google.';
+$language['social_google_title'] = 'Google';
+$language['social_google_step1'] = 'Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com</a> with a Google account and create a project named after the directory.';
+$language['social_google_step2'] = '"Google Auth Platform" menu, then "Get started": app name (the directory\'s name), support email, audience "External", then your contact email.';
+$language['social_google_step3'] = '"Branding": home page, privacy policy, terms of service and authorized domain, copied from the box above. Without brand verification, Google does not show the directory\'s name to visitors. To get it, add the logo (square, 120 × 120 pixels) and verify your domain in Search Console: the check takes from a few minutes to three business days.';
+$language['social_google_step4'] = '"Audience": click "Publish app". While it stays in testing, only accounts added by hand can sign in.';
+$language['social_google_step5'] = '"Clients", then "Create client": type "Web application", and this address under "Authorized redirect URIs":';
+$language['social_google_step6'] = 'Copy the client ID and client secret below, then save.';
+$language['social_google_id'] = 'Client ID';
+$language['social_google_secret'] = 'Client secret';
+$language['social_facebook_title'] = 'Facebook';
+$language['social_facebook_step1'] = 'Open <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">developers.facebook.com/apps</a> with your Facebook account (register as a developer if Facebook asks), then "Create app".';
+$language['social_facebook_step2'] = 'App name: the directory\'s name. Use case: "Authenticate and request data from users with Facebook Login". No business portfolio needed.';
+$language['social_facebook_step3'] = '"Use cases", "Customize": add the "email" permission ("public_profile" is already there), then, in the Facebook Login settings, this address under "Valid OAuth Redirect URIs":';
+$language['social_facebook_step4'] = '"App settings", "Basic": domain, privacy policy URL, terms of service URL, data deletion instructions URL, icon and category, copied from the box above. Save.';
+$language['social_facebook_step5'] = 'In "Use cases", check that "email" and "public_profile" have "Advanced access" (otherwise only the app\'s admins can sign in), then publish the app ("Publish" button, "Live" mode).';
+$language['social_facebook_step6'] = 'Copy the App ID and App secret below ("App settings", "Basic"), then save.';
+$language['social_facebook_id'] = 'App ID';
+$language['social_facebook_secret'] = 'App secret';
+$language['social_secret_saved'] = 'saved, leave empty to keep it';
+$language['social_secret_clear'] = 'Delete the saved secret (the button disappears)';
+$language['social_try'] = 'Try it';
+$language['social_try_help'] = 'Opens the sign-in in a new tab, like a visitor: sign out of the admin area first, or use a private window.';
+$language['social_save'] = 'Save';
 $language['geoCountries_title'] = 'Countries covered';
 $language['geoCountries_intro'] = 'The directory ships with 40 countries. Choose the ones yours covers: an unchecked country disappears from the browse-by-location page, from the submission form and from the sitemap. Its listings stay in the directory, in their categories.';
 $language['geoCountries_count'] = 'countries covered right now.';

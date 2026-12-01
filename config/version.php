@@ -1,11 +1,11 @@
 <?php
 // Super Arfooo, par Super Webmaster (https://super-webmaster.com), sous licence Creative Commons BY 4.0
 // D'après Arfooo 2.0.3 de Guillaume Hocine et Adrian Galewski (Creative Commons BY 2.0 France)
-$currentVersion = "1.4.4";
+$currentVersion = "1.5.0";
 $originalVersion = "2.0.3";
 $projectName = "Super Arfooo";
 $maintainer = "Super Webmaster";
-$releaseDate = "2026-12-01";
+$releaseDate = "2026-12-02";
 // Fichier JSON publié par Super Webmaster : dernière version, date, adresse, nouveautés
 $updateInfoUrl = "https://super-webmaster.com/super-arfooo/version.json";
 // Adresse où l'annuaire sous licence se présente (clé, adresse, version) et demande ses mises à jour

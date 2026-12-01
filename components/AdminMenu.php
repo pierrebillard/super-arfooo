@@ -95,6 +95,7 @@ class AdminMenu
                     array('menuLeftSettings_emails', '/admin/setting#emails'),
                     array('menuLeftSettings_stats', '/admin/setting#stats'),
                     array('antispam_title', '/admin/setting/antispam'),
+                    array('social_title', '/admin/setting/socialLogin'),
                     array('geoCountries_title', '/admin/setting/geo'),
                     array('menuLeftSettings_searcher', '/admin/setting#searcher'),
                     array('menuLeftSettings_cache', '/admin/setting#cache'),

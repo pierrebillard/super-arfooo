@@ -2013,6 +2013,44 @@ $language['update_check_help'] = 'L\'annuaire lit le fichier de version publié 
 
 // Protection anti-spam : Cloudflare Turnstile invisible, champ piège, délai, e-mails jetables
 $language['antispam_title'] = 'Protection anti-spam';
+// Connexion avec Google et Facebook (1.5.0)
+$language['social_title'] = 'Connexion avec Google et Facebook';
+$language['social_intro'] = 'Vos webmasters créent leur compte et se connectent en un clic avec leur compte Google ou Facebook, sans mot de passe à retenir. L\'annuaire reçoit seulement leur nom et leur adresse e-mail, déjà confirmée par Google ou Facebook. Chaque bouton apparaît sur la page de connexion dès que son application est réglée ici. Les deux applications sont gratuites.';
+$language['social_saved'] = 'Réglages enregistrés.';
+$language['social_token'] = 'La page a expiré : rien n\'a été enregistré. Recommencez.';
+$language['social_registration_off'] = 'L\'inscription des webmasters est fermée (Réglages généraux) : les boutons ne s\'afficheront pas tant qu\'elle reste fermée.';
+$language['social_state_on'] = 'Actif';
+$language['social_state_off'] = 'Pas encore réglé';
+$language['social_copy_title'] = 'À recopier chez Google et Facebook';
+$language['social_home'] = 'Page d\'accueil';
+$language['social_domain'] = 'Domaine';
+$language['social_privacy'] = 'Règles de confidentialité et conditions d\'utilisation';
+$language['social_deletion'] = 'Instructions de suppression des données';
+$language['social_icon'] = 'Icône';
+$language['social_icon_help'] = 'Une image carrée du logo de l\'annuaire : 1024 × 1024 pixels pour Facebook, 120 × 120 pixels pour Google.';
+$language['social_google_title'] = 'Google';
+$language['social_google_step1'] = 'Ouvrez <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com</a> avec un compte Google, et créez un projet au nom de l\'annuaire.';
+$language['social_google_step2'] = 'Menu « Google Auth Platform », puis « Commencer » : nom de l\'application (le nom de l\'annuaire), adresse e-mail d\'assistance, audience « Externe », puis votre adresse e-mail de contact.';
+$language['social_google_step3'] = '« Branding » (marque) : page d\'accueil, règles de confidentialité, conditions d\'utilisation et domaine autorisé, recopiés depuis le cadre ci-dessus. Sans validation de la marque, Google n\'affiche pas le nom de l\'annuaire aux visiteurs. Pour l\'obtenir, ajoutez le logo (carré, 120 × 120 pixels) et faites vérifier votre domaine dans la Search Console : la vérification prend de quelques minutes à trois jours ouvrés.';
+$language['social_google_step4'] = '« Audience » : cliquez sur « Publier l\'application ». Tant qu\'elle reste en test, seuls les comptes ajoutés à la main peuvent se connecter.';
+$language['social_google_step5'] = '« Clients », puis « Créer un client » : type « Application Web », et cette adresse dans « URI de redirection autorisés » :';
+$language['social_google_step6'] = 'Recopiez ci-dessous l\'ID client et le code secret du client, puis enregistrez.';
+$language['social_google_id'] = 'ID client';
+$language['social_google_secret'] = 'Code secret du client';
+$language['social_facebook_title'] = 'Facebook';
+$language['social_facebook_step1'] = 'Ouvrez <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">developers.facebook.com/apps</a> avec votre compte Facebook (inscrivez-vous comme développeur si Facebook le demande), puis « Créer une application ».';
+$language['social_facebook_step2'] = 'Nom de l\'application : le nom de l\'annuaire. Cas d\'usage : « Authentifier et demander des données aux utilisateurs avec Facebook Login ». Pas de portefeuille business nécessaire.';
+$language['social_facebook_step3'] = '« Cas d\'usage », « Personnaliser » : ajoutez l\'autorisation « email » (« public_profile » est déjà là), puis, dans les paramètres de Facebook Login, cette adresse dans « URI de redirection OAuth valides » :';
+$language['social_facebook_step4'] = '« Paramètres de l\'application », « Général » : domaine, URL des règles de confidentialité, URL des conditions de service, URL des instructions de suppression des données, icône et catégorie, recopiés depuis le cadre ci-dessus. Enregistrez.';
+$language['social_facebook_step5'] = 'Dans « Cas d\'usage », vérifiez que « email » et « public_profile » sont en « Accès avancé » (sinon, seuls les administrateurs de l\'application peuvent se connecter), puis publiez l\'application (bouton « Publier », mode « En ligne »).';
+$language['social_facebook_step6'] = 'Recopiez ci-dessous l\'ID de l\'application et sa clé secrète (« Paramètres de l\'application », « Général »), puis enregistrez.';
+$language['social_facebook_id'] = 'ID de l\'application';
+$language['social_facebook_secret'] = 'Clé secrète';
+$language['social_secret_saved'] = 'enregistrée, laissez vide pour la garder';
+$language['social_secret_clear'] = 'Effacer la clé enregistrée (le bouton disparaît)';
+$language['social_try'] = 'Essayer';
+$language['social_try_help'] = 'Ouvre la connexion dans un nouvel onglet, comme un visiteur : déconnectez-vous d\'abord de l\'administration, ou utilisez une fenêtre privée.';
+$language['social_save'] = 'Enregistrer';
 $language['geoCountries_title'] = 'Pays couverts';
 $language['geoCountries_intro'] = 'L\'annuaire est livré avec 40 pays. Choisissez ceux que le vôtre couvre : un pays non coché disparaît de la page par localité, du formulaire d\'inscription et du plan du site. Ses fiches restent dans l\'annuaire, dans leurs catégories.';
 $language['geoCountries_count'] = 'pays couverts en ce moment.';

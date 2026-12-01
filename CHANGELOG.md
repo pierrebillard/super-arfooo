@@ -2,6 +2,16 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.5.0 (2 décembre 2026)
+
+Connexion avec un compte Google ou Facebook.
+
+- Vos webmasters créent leur compte et se connectent en un clic, sans mot de passe à retenir : boutons « Continuer avec Google » et « Continuer avec Facebook » sur la page de connexion. L'annuaire reçoit leur nom et leur adresse e-mail, rien d'autre, et ne publie rien sur leur compte.
+- Un webmaster qui a déjà un compte le relie à Google ou à Facebook depuis « Mes sites ». Avec Google, la même adresse e-mail suffit : l'adresse est confirmée par Google. Facebook ne garantit pas que l'adresse soit confirmée, donc elle ne suffit jamais à ouvrir un compte existant.
+- Les comptes de l'équipe (administrateur, modérateur) ne se connectent jamais par ce moyen.
+- Réglages > Connexion avec Google et Facebook : les adresses à recopier chez Google et chez Facebook, le pas-à-pas pour créer les deux applications, gratuites, et les champs de leurs identifiants. Chaque bouton n'apparaît qu'une fois son application réglée : rien ne change chez vous avant.
+- Les conditions d'utilisation gagnent une section « Connexion avec Google ou Facebook » dès qu'un bouton est actif, et une nouvelle page, /info/dataDeletion, explique comment effacer son compte. Facebook la demande avant d'accepter l'application.
+
 ## 1.4.4 (1er décembre 2026)
 
 - Accueil : le nombre de derniers sites validés se règle dans Réglages généraux, de 1 à 30. Il valait 6, sans moyen d'en changer. La mise à jour garde 6 : rien ne bouge chez vous tant que vous n'y touchez pas. Prenez un nombre qui remplit vos rangées, par exemple 10 pour deux rangées de 5 sur grand écran.

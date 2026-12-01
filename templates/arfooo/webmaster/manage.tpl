@@ -19,9 +19,13 @@
   <div>
     <h1>{'webmasterManage_h1'|lang}</h1>
     <p class="wm-head-links">{$session.email} · <a href="{'/webmaster/changePassword'|url}">{'webmasterManage_change_password'|lang}</a> · <a href="{'/webmaster/logoff'|url}">{'webmasterManage_logout'|lang}</a></p>
+{if $socialProviders}
+    <p class="wm-head-links wm-social-links">{foreach from=$socialProviders value=sp name=socialRows}{if $templatelite.foreach.socialRows.iteration > 1} · {/if}{if $sp.linked}{$sp.name} : {'social_linked'|lang}{else}<a href="{$sp.url}" rel="nofollow">{$sp.labelKey|t}</a>{/if}{/foreach}</p>
+{/if}
   </div>
   <a href="{'/webmaster/submitWebsite'|url}" class="btn btn-primary">{'webmasterManage_add_website'|lang}</a>
 </header>
+{if $socialMessageKey}<p class="auth-social-msg{if $socialMessageOk} is-ok{/if}" role="status">{$socialMessageKey|t}</p>{/if}
 
 {if $sites}
 <ul class="wm-sites">

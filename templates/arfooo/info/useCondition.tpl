@@ -14,5 +14,11 @@
 <p>{'infoUseCondition_antispam_text'|lang} <a href="{$turnstilePrivacyUrl}" rel="noopener" target="_blank">{'infoUseCondition_antispam_link'|lang}</a>.</p>
 </div>
 {/if}
+{if $socialActive}
+<div class="column_in" id="connexion-sociale">
+<h2>{'infoUseCondition_social_title'|lang}</h2>
+<p>{'infoUseCondition_social_text'|lang} <a href="{'/info/dataDeletion'|url}">{'infoUseCondition_social_link'|lang}</a>.</p>
+</div>
+{/if}
 
 {include file="includes/footer.tpl"}
