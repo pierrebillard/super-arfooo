@@ -17,6 +17,7 @@ class PageJsonLd
         '#/(nouveautes|allcategories|top-[a-z]+(-\d+)?)\.html$#' => 'CollectionPage',
         '#/geo(/|$)#' => 'CollectionPage',
         '#/guide/?$#' => 'CollectionPage',
+        '#/(blog|articles)/?$#' => 'CollectionPage',
     );
 
     public static function complete($page)

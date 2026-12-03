@@ -2,6 +2,17 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.6.0 (3 décembre 2026)
+
+Un blog et des articles invités.
+
+- Nouveau : le blog de l'annuaire, sur /blog/. Vous y publiez vos nouvelles et vos conseils depuis Annuaire > Blog, avec le même éditeur que les guides. Chaque billet a son adresse, /blog/mon-billet/. La liste et ses billets apparaissent dans le menu, le pied de page et le plan du site dès le premier billet publié.
+- Nouveau : les articles invités, sur /articles/. C'est la place des articles qu'on vous commande sur une plateforme de netlinking. Chaque article est signé « Article invité · en partenariat avec » le nom du partenaire. Ses liens restent suivis par les moteurs, comme le demandent ces plateformes. Le formulaire garde le site du partenaire, présenté à Google comme auteur, et une note interne jamais affichée : plateforme, numéro de commande, prix. La liste se trouve dans le pied de page et dans le plan du site.
+- Guides, blog et articles : jusqu'à trois images envoyées avec le texte. Elles sont rangées sur l'annuaire, converties en WebP et ajoutées à la fin du texte, où vous les placez ensuite avec l'éditeur.
+- Une seule adresse par page : /blog et /articles/mon-article, sans la barre finale, renvoient vers l'adresse avec la barre (redirection permanente).
+- L'adresse proposée d'après le titre ne coupe plus un mot quand le titre dépasse 70 caractères.
+- Votre annuaire a déjà une catégorie dont l'adresse est /blog/ ou /articles/ ? Elle reste en place tant que vous ne publiez rien dans la partie du même nom. Le premier billet ou le premier article publié prend cette adresse : renommez d'abord la catégorie.
+
 ## 1.5.1 (2 décembre 2026)
 
 Mot de passe des comptes ouverts avec Google ou Facebook.

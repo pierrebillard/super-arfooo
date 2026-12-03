@@ -169,17 +169,34 @@ $language['partnerIndex_h1'] = 'Partenaires';
 $language['homePartners_title'] = 'Nos partenaires';
 $language['homePartners_all'] = 'Tous les partenaires';
 $language['partnerIndex_intro'] = 'Les sites et annuaires avec lesquels nous échangeons des liens.';
-$language['guideIndex_html_title'] = 'Guides pratiques';
-$language['guideIndex_meta_description'] = 'Les guides de l\'annuaire : conseils pratiques pour choisir un professionnel et préparer vos démarches.';
-$language['guideIndex_arbo'] = 'Guides';
-$language['guideIndex_h1'] = 'Guides pratiques';
-$language['guideIndex_intro'] = 'Des conseils écrits par l\'équipe de l\'annuaire, pour choisir un professionnel et préparer vos démarches.';
-$language['guideIndex_read'] = 'Lire le guide';
+$language['guideSection_html_title'] = 'Guides pratiques';
+$language['guideSection_meta_description'] = 'Les guides de l\'annuaire : conseils pratiques pour choisir un professionnel et préparer vos démarches.';
+$language['guideSection_arbo'] = 'Guides';
+$language['guideSection_h1'] = 'Guides pratiques';
+$language['guideSection_intro'] = 'Des conseils écrits par l\'équipe de l\'annuaire, pour choisir un professionnel et préparer vos démarches.';
+$language['guideSection_read'] = 'Lire le guide';
+$language['guideSection_others'] = 'Autres guides';
+$language['guideSection_all'] = 'Tous les guides';
+$language['blogSection_html_title'] = 'Blog';
+$language['blogSection_meta_description'] = 'Le blog de l\'annuaire : nouveautés, conseils et coulisses, écrits par l\'équipe.';
+$language['blogSection_arbo'] = 'Blog';
+$language['blogSection_h1'] = 'Blog';
+$language['blogSection_intro'] = 'Les nouvelles de l\'annuaire et les conseils de l\'équipe.';
+$language['blogSection_read'] = 'Lire le billet';
+$language['blogSection_others'] = 'Autres billets';
+$language['blogSection_all'] = 'Tout le blog';
+$language['articleSection_html_title'] = 'Articles invités';
+$language['articleSection_meta_description'] = 'Les articles invités de l\'annuaire, écrits par ses partenaires.';
+$language['articleSection_arbo'] = 'Articles';
+$language['articleSection_h1'] = 'Articles invités';
+$language['articleSection_intro'] = 'Des articles écrits par des partenaires de l\'annuaire. Chacun porte le nom de son auteur.';
+$language['articleSection_read'] = 'Lire l\'article';
+$language['articleSection_others'] = 'Autres articles';
+$language['articleSection_all'] = 'Tous les articles';
+$language['articleShow_partner'] = 'Article invité · en partenariat avec';
 $language['guideShow_published'] = 'Publié le';
 $language['guideShow_updated'] = 'mis à jour le';
 $language['guideShow_by'] = 'par';
-$language['guideShow_others'] = 'Autres guides';
-$language['guideShow_all'] = 'Tous les guides';
 $language['guide_months'] = 'janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre';
 $language['guide_date_pattern'] = '%1$d %2$s %3$d';
 
@@ -877,6 +894,7 @@ $language['siteDetails_geo_city'] = 'Ville';
 // Menu
 $language['menuMenuheader_geo'] = 'Par localité';
 $language['menuMenuheader_guides'] = 'Guides';
+$language['menuMenuheader_blog'] = 'Blog';
 
 // Search filter
 $language['searchGeo_all_countries'] = 'Tous les pays';
@@ -1137,6 +1155,8 @@ $language['siteCategory_neighbours'] = 'Rubriques voisines';
 $language['categoryList_subcategories'] = 'Rubriques de cette catégorie';
 $language['includesFooter_partners'] = 'Partenaires';
 $language['includesFooter_guides'] = 'Guides';
+$language['includesFooter_blog'] = 'Blog';
+$language['includesFooter_articles'] = 'Articles invités';
 $language['includesFooter_credit'] = 'Basé sur Arfooo, de Guillaume Hocine et Adrian Galewski.';
 
 // Statistiques, badge, avis vérifiés, offres et paiement

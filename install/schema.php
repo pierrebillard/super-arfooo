@@ -217,6 +217,7 @@ return array (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci',
   'guides' => 'CREATE TABLE `{PREFIX}guides` (
   `guideId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `kind` varchar(10) NOT NULL DEFAULT \'guide\',
   `title` varchar(160) NOT NULL,
   `slug` varchar(160) NOT NULL,
   `metaDescription` varchar(300) NOT NULL DEFAULT \'\',
@@ -224,6 +225,9 @@ return array (
   `content` longtext NOT NULL,
   `imageSrc` varchar(255) NOT NULL DEFAULT \'\',
   `authorName` varchar(100) NOT NULL DEFAULT \'\',
+  `partnerName` varchar(100) NOT NULL DEFAULT \'\',
+  `partnerUrl` varchar(255) NOT NULL DEFAULT \'\',
+  `internalNote` varchar(255) NOT NULL DEFAULT \'\',
   `active` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `publishDate` datetime DEFAULT NULL,
   `updateDate` datetime NOT NULL,
@@ -231,7 +235,8 @@ return array (
   `position` smallint(5) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`guideId`),
   UNIQUE KEY `slug` (`slug`),
-  KEY `active` (`active`,`position`,`publishDate`)
+  KEY `active` (`active`,`position`,`publishDate`),
+  KEY `kind_active` (`kind`,`active`,`position`,`publishDate`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
   'hits' => 'CREATE TABLE `{PREFIX}hits` (
   `hitId` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -534,11 +539,16 @@ return array (
   `userId` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
   `login` varchar(64) NOT NULL DEFAULT \'\',
   `password` varchar(255) NOT NULL,
+  `passwordChosen` enum(\'0\',\'1\') NOT NULL DEFAULT \'1\',
   `email` varchar(64) NOT NULL,
+  `googleId` varchar(64) DEFAULT NULL,
+  `facebookId` varchar(64) DEFAULT NULL,
   `role` varchar(32) NOT NULL,
   `active` enum(\'0\',\'1\') NOT NULL DEFAULT \'1\',
   PRIMARY KEY (`userId`),
   UNIQUE KEY `email` (`email`),
+  UNIQUE KEY `googleId` (`googleId`),
+  UNIQUE KEY `facebookId` (`facebookId`),
   KEY `role` (`role`),
   KEY `login` (`login`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci',

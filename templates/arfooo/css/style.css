@@ -6532,6 +6532,8 @@ a.spot-link:hover .spot-title {
 .guide-wrap { max-width: 70ch; }
 .guide-meta { margin: 0 0 1rem; color: var(--color-text-muted); font-size: .9rem; line-height: 1.5; }
 .guide-meta-sep { margin: 0 .35em; }
+/* Article invité : mention du partenaire au-dessus de la date (1.6.0) */
+.guide-partner { display: inline-block; margin: 0 0 .75rem; padding: .25rem .7rem; border-radius: 999px; background: var(--color-primary-bg); color: var(--color-text-secondary); border: 1px solid var(--color-border); font-size: .85rem; font-weight: 600; }
 .guide-article { color: var(--color-text); font-size: 1.0625rem; line-height: 1.7; }
 .guide-intro { margin: 0 0 1.5rem; font-size: 1.15rem; font-weight: 600; line-height: 1.6; color: var(--color-text); }
 .guide-cover { display: block; width: 100%; height: auto; margin: 0 0 1.75rem; border-radius: var(--radius); }

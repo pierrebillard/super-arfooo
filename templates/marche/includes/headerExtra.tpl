@@ -39,6 +39,12 @@
     <span>{'menuMenuheader_guides'|lang}</span>
   </a>
 {/if}
+{if !empty($hasBlog)}
+  <a class="head-link" href="{'/guide/blog'|url}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+    <span>{'menuMenuheader_blog'|lang}</span>
+  </a>
+{/if}
   <a class="head-link" href="{if isset($session.role) && $session.role == "administrator"}{'/admin'|url}{elseif isset($session.role) && $session.role == "moderator"}{'/moderation'|url}{else}{if isset($session.role) && $session.role == "webmaster"}{'/webmaster/manage'|url}{else}{'/webmaster/login'|url}{/if}{/if}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1.200-3.600 4-5.500 7.500-5.500s6.300 1.900 7.500 5.500"/></svg>
     <span>{if isset($session.role) && $session.role == "administrator"}{'menuMenuheader_admin'|lang}{elseif isset($session.role) && $session.role == "moderator"}{'menuMenuheader_moderation'|lang}{elseif isset($session.role) && $session.role == "webmaster"}{'menuMenuheader_account'|lang}{else}{'menuMenuheader_login'|lang}{/if}</span>

@@ -169,17 +169,34 @@ $language['partnerIndex_h1'] = 'Partners';
 $language['homePartners_title'] = 'Our partners';
 $language['homePartners_all'] = 'All partners';
 $language['partnerIndex_intro'] = 'The websites and directories we exchange links with.';
-$language['guideIndex_html_title'] = 'Practical guides';
-$language['guideIndex_meta_description'] = 'The directory guides: practical advice to choose a professional and prepare your plans.';
-$language['guideIndex_arbo'] = 'Guides';
-$language['guideIndex_h1'] = 'Practical guides';
-$language['guideIndex_intro'] = 'Advice written by the directory team, to choose a professional and prepare your plans.';
-$language['guideIndex_read'] = 'Read the guide';
+$language['guideSection_html_title'] = 'Practical guides';
+$language['guideSection_meta_description'] = 'The directory guides: practical advice to choose a professional and prepare your plans.';
+$language['guideSection_arbo'] = 'Guides';
+$language['guideSection_h1'] = 'Practical guides';
+$language['guideSection_intro'] = 'Advice written by the directory team, to choose a professional and prepare your plans.';
+$language['guideSection_read'] = 'Read the guide';
+$language['guideSection_others'] = 'More guides';
+$language['guideSection_all'] = 'All guides';
+$language['blogSection_html_title'] = 'Blog';
+$language['blogSection_meta_description'] = 'The directory blog: news, advice and behind the scenes, written by the team.';
+$language['blogSection_arbo'] = 'Blog';
+$language['blogSection_h1'] = 'Blog';
+$language['blogSection_intro'] = 'News from the directory and advice from the team.';
+$language['blogSection_read'] = 'Read the post';
+$language['blogSection_others'] = 'More posts';
+$language['blogSection_all'] = 'The whole blog';
+$language['articleSection_html_title'] = 'Guest articles';
+$language['articleSection_meta_description'] = 'Guest articles of the directory, written by its partners.';
+$language['articleSection_arbo'] = 'Articles';
+$language['articleSection_h1'] = 'Guest articles';
+$language['articleSection_intro'] = 'Articles written by partners of the directory. Each one carries the name of its author.';
+$language['articleSection_read'] = 'Read the article';
+$language['articleSection_others'] = 'More articles';
+$language['articleSection_all'] = 'All articles';
+$language['articleShow_partner'] = 'Guest article · in partnership with';
 $language['guideShow_published'] = 'Published on';
 $language['guideShow_updated'] = 'updated on';
 $language['guideShow_by'] = 'by';
-$language['guideShow_others'] = 'More guides';
-$language['guideShow_all'] = 'All guides';
 $language['guide_months'] = 'January,February,March,April,May,June,July,August,September,October,November,December';
 $language['guide_date_pattern'] = '%2$s %1$d, %3$d';
 
@@ -860,6 +877,7 @@ $language['siteDetails_geo_city'] = 'City';
 // Menu
 $language['menuMenuheader_geo'] = 'By Location';
 $language['menuMenuheader_guides'] = 'Guides';
+$language['menuMenuheader_blog'] = 'Blog';
 
 // Search filter
 $language['searchGeo_all_countries'] = 'All countries';
@@ -1120,6 +1138,8 @@ $language['siteCategory_neighbours'] = 'Related categories';
 $language['categoryList_subcategories'] = 'Subcategories';
 $language['includesFooter_partners'] = 'Partners';
 $language['includesFooter_guides'] = 'Guides';
+$language['includesFooter_blog'] = 'Blog';
+$language['includesFooter_articles'] = 'Guest articles';
 $language['includesFooter_credit'] = 'Based on Arfooo, by Guillaume Hocine and Adrian Galewski.';
 
 // Statistics, badge, verified reviews, plans and payment

@@ -47,7 +47,11 @@ class AdminMenu
                 array('menuLeftIndex_tags', array(array('menuLeftIndex_manage_tags', '/admin/tag'))),
                 array('menuLeftIndex_referrers', array(array('menuLeftIndex_manage_referrers', '/admin/referrer'))),
                 array('menuLeftIndex_partners', array(array('menuLeftIndex_manage_partners', '/admin/partner'))),
-                array('menuLeftIndex_guides', array(array('menuLeftIndex_manage_guides', '/admin/guide'))),
+                array('menuLeftIndex_guides', array(
+                    array('menuLeftIndex_manage_guides', '/admin/guide'),
+                    array('menuLeftIndex_manage_blog', '/admin/guide/index/blog'),
+                    array('menuLeftIndex_manage_articles', '/admin/guide/index/article'),
+                )),
                 array('menuLeftIndex_comments', array(array('menuLeftIndex_manage_comments', '/admin/comment', null, 'comments'))),
                 array('menuLeftIndex_contact', array(array('menuLeftIndex_contact_unsent', '/admin/main/contactMessages', null, 'unsentContact'))),
                 array('menuLeftIndex_sitemap', array(array('menuLeftIndex_generate_sitemap', '/admin/sitemap'))),

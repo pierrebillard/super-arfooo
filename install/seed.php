@@ -66,6 +66,10 @@ return array(
         '058_noms_modeles_emails.php',
         '059_gabarits_admin_recompiles.php',
         '060_textes_contact_partenaires.sql',
+        '061_derniers_sites_accueil.sql',
+        '062_connexion_google_facebook.php',
+        '063_mot_de_passe_choisi.php',
+        '064_blog_articles_invites.php',
     ),
     'rows' => array(
         'adslots' => array(
@@ -1255,6 +1259,10 @@ return array(
                 array('defaultShareImage', ''),
                 array('directoryProfiles', ''),
                 array('emptyCategoryIndexMinWords', '150'),
+                array('googleClientId', ''),
+                array('googleClientSecret', ''),
+                array('facebookAppId', ''),
+                array('facebookAppSecret', ''),
             ),
         ),
     ),

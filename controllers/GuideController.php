@@ -1,45 +1,137 @@
 <?php
 /**
- * Super Arfooo - guides publics : liste (/guides.html) et article (/guides/<slug>.html)
+ * Super Arfooo - pages écrites dans l'administration : guides, blog et articles invités
  *
- * Écrit en novembre 2026. Les guides s'écrivent dans Annuaire > Guides (admin/controllers/GuideController.php).
- * Sans guide publié, la liste est introuvable ; un guide en brouillon ou inconnu aussi.
+ * Écrit en novembre 2026 pour les guides : liste (/guides.html) et guide (/guides/<slug>.html).
+ * Version 1.6.0 : la même mécanique sert le blog (/blog/ et /blog/<slug>/) et les articles invités
+ * (/articles/ et /articles/<slug>/), écrits par un partenaire de l'annuaire et signés « en partenariat avec ».
+ * Les pages s'écrivent dans Annuaire > Guides, Blog, Articles invités (admin/controllers/GuideController.php).
+ * Sans page publiée, la liste d'une sorte est introuvable ; une page en brouillon ou inconnue aussi.
  * Le texte, nettoyé à l'enregistrement (HtmlFilter::getArticleHtml), arrive échappé au gabarit comme toute
  * variable et y est rendu avec |htmlspecialchars_decode, comme les mentions légales.
  */
 
 class GuideController extends AppController
 {
-    /** Guides cités en bas d'un article */
+    /** Pages de la même sorte citées en bas d'une page */
     const OTHERS = 5;
+
+    /** Adresses et textes de chaque sorte de page : GuideModel::SECTIONS */
+    const SECTIONS = GuideModel::SECTIONS;
+
+    /** Adresse publique de la liste d'une sorte (GuideModel::listUrl, aussi utilisée par l'administration) */
+    static function listUrl($kind)
+    {
+        return GuideModel::listUrl($kind);
+    }
+
+    /** Adresse publique d'une page d'après sa sorte et la fin de son adresse */
+    static function pageUrl($kind, $slug)
+    {
+        return GuideModel::pageUrl($kind, $slug);
+    }
 
     function indexAction()
     {
-        $guides = $this->guide->getPublished();
-        if (!$guides) {
-            $this->return404();
+        $this->showList('guide');
+    }
+
+    function showAction($slug = '')
+    {
+        $this->showPage('guide', $slug);
+    }
+
+    function blogAction()
+    {
+        $this->showList('blog');
+    }
+
+    function blogShowAction($slug = '')
+    {
+        $this->showPage('blog', $slug);
+    }
+
+    function articlesAction()
+    {
+        $this->showList('article');
+    }
+
+    function articleShowAction($slug = '')
+    {
+        $this->showPage('article', $slug);
+    }
+
+    /** Textes d'une sorte de page (titre de la liste, fil d'Ariane, liens...), lus dans le fichier de langue */
+    private static function labels($kind)
+    {
+        $p = self::SECTIONS[$kind]['lang'];
+        $labels = array();
+        foreach (array('html_title', 'meta_description', 'arbo', 'h1', 'intro', 'read', 'others', 'all') as $key) {
+            $labels[$key] = _t($p . 'Section_' . $key);
         }
+        return $labels;
+    }
+
+    /**
+     * Blog et articles : une seule adresse par page, celle qui finit par « / ». Arrivé sans la barre finale
+     * (/blog, /articles/mon-article), le visiteur est envoyé sur la bonne adresse (301), requête comprise.
+     */
+    private function requireTrailingSlash($kind, $url)
+    {
+        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+        if ($kind !== 'guide' && $path !== '' && substr($path, -1) !== '/' && substr($url, -1) === '/') {
+            $query = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
+            $this->redirect($this->siteOrigin() . $url . ($query !== '' ? '?' . $query : ''), 301);
+        }
+    }
+
+    /**
+     * Rien de publié à cette adresse : un annuaire aux adresses libres peut avoir une catégorie nommée « blog » ou
+     * « articles » (/blog/, /articles/sous-categorie/), créée avant la 1.6.0. Elle reste joignable tant qu'aucune page
+     * de cette sorte n'est publiée : l'adresse est rendue à la catégorie, qui répond 404 si elle n'existe pas.
+     */
+    private function notFound($kind, $path)
+    {
+        if ($kind !== 'guide' && Config::get("advancedUrlRewritingEnabled")) {
+            FrontController::getInstance()->dispatch('/site/category//' . str_replace('/', "\\", $path));
+            exit;
+        }
+        return $this->return404();
+    }
+
+    private function showList($kind)
+    {
+        $guides = $this->guide->getPublished($kind);
+        if (!$guides) {
+            return $this->notFound($kind, $kind === 'blog' ? 'blog' : 'articles');
+        }
+        $this->requireTrailingSlash($kind, self::listUrl($kind));
         $origin = $this->siteOrigin();
         foreach ($guides as &$g) {
-            $g['url'] = AppRouter::getRewrittedUrl("/guide/show/" . $g['slug']);
+            $g['url'] = self::pageUrl($kind, $g['slug']);
             $g['image'] = self::absoluteUrl((string) $g['imageSrc'], $origin);
             list($g['imageWidth'], $g['imageHeight']) = self::imageSize((string) $g['imageSrc']);
             $g['dateIso'] = self::isoDate($g['publishDate']);
             $g['dateText'] = self::longDate($g['publishDate']);
         }
         unset($g);
+        $this->viewFile = "index";
         $this->set("guides", $guides);
-        $this->set("canonicalUrl", $this->siteOrigin() . AppRouter::getRewrittedUrl("/guide"));
+        $this->set("kind", $kind);
+        $this->set("section", self::labels($kind));
+        $this->set("sectionUrl", self::listUrl($kind));
+        $this->set("canonicalUrl", $origin . self::listUrl($kind));
     }
 
-    function showAction($slug = '')
+    private function showPage($kind, $slug)
     {
-        $guide = $this->guide->findPublishedBySlug($slug);
+        $guide = $this->guide->findPublishedBySlug($slug, $kind);
         if (!$guide) {
-            $this->return404();
+            return $this->notFound($kind, ($kind === 'blog' ? 'blog/' : 'articles/') . $slug);
         }
+        $this->requireTrailingSlash($kind, self::pageUrl($kind, $guide->slug));
         $origin = $this->siteOrigin();
-        $pageUrl = $origin . AppRouter::getRewrittedUrl("/guide/show/" . $guide->slug);
+        $pageUrl = $origin . self::pageUrl($kind, $guide->slug);
         $image = self::absoluteUrl((string) $guide->imageSrc, $origin);
         list($imageWidth, $imageHeight) = self::imageSize((string) $guide->imageSrc);
 
@@ -49,19 +141,25 @@ class GuideController extends AppController
             array('<div class="guide-table"><table', '</table></div>'), (string) $guide->content);
 
         $others = array();
-        foreach ($this->guide->getPublished() as $g) {
+        foreach ($this->guide->getPublished($kind) as $g) {
             if ((int) $g['guideId'] !== (int) $guide->guideId && count($others) < self::OTHERS) {
-                $others[] = array('title' => $g['title'], 'url' => AppRouter::getRewrittedUrl("/guide/show/" . $g['slug']));
+                $others[] = array('title' => $g['title'], 'url' => self::pageUrl($kind, $g['slug']));
             }
         }
 
         $updated = !empty($guide->updateDate) && !empty($guide->publishDate)
             && substr($guide->updateDate, 0, 10) > substr($guide->publishDate, 0, 10);
+        $this->viewFile = "show";
+        $this->set("kind", $kind);
+        $this->set("section", self::labels($kind));
+        $this->set("sectionUrl", self::listUrl($kind));
         $this->set("guide", array(
             'title' => $guide->title,
             'slug' => $guide->slug,
             'intro' => $guide->intro,
             'authorName' => $guide->authorName,
+            // Article invité : nom du partenaire, affiché sous le titre (« en partenariat avec »)
+            'partnerName' => $kind === 'article' ? (string) $guide->partnerName : '',
             'image' => $image,
             'imageWidth' => $imageWidth,
             'imageHeight' => $imageHeight,
@@ -74,7 +172,7 @@ class GuideController extends AppController
         $this->set("guideDescription", self::description($guide));
         $this->set("otherGuides", $others);
         $this->set("canonicalUrl", $pageUrl);
-        $this->set("guideJsonLd", $this->jsonLd($guide, $pageUrl, $image));
+        $this->set("guideJsonLd", $this->jsonLd($kind, $guide, $pageUrl, $image));
     }
 
     /** Description de la page : celle saisie, sinon le début du chapô, sinon le début du texte */
@@ -95,8 +193,8 @@ class GuideController extends AppController
         return $text;
     }
 
-    /** Données structurées Schema.org (Article et fil d'Ariane), construites en PHP : json_encode garantit un JSON valable */
-    private function jsonLd($guide, $pageUrl, $image)
+    /** Données structurées Schema.org (article et fil d'Ariane), construites en PHP : json_encode garantit un JSON valable */
+    private function jsonLd($kind, $guide, $pageUrl, $image)
     {
         $txt = function ($value) {
             return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
@@ -105,17 +203,26 @@ class GuideController extends AppController
         $directory = $txt(Config::get('siteTitle'));
         $publisher = array('@type' => 'Organization', 'name' => $directory, 'url' => $root);
 
+        // Auteur : la personne nommée, sinon, pour un article invité, le partenaire, sinon l'annuaire
+        if (trim((string) $guide->authorName) !== '') {
+            $author = array('@type' => 'Person', 'name' => $txt($guide->authorName));
+        } elseif ($kind === 'article' && trim((string) $guide->partnerName) !== '') {
+            $author = array('@type' => 'Organization', 'name' => $txt($guide->partnerName));
+            if (trim((string) $guide->partnerUrl) !== '') {
+                $author['url'] = (string) $guide->partnerUrl;
+            }
+        } else {
+            $author = $publisher;
+        }
         $article = array(
-            '@type' => 'Article',
+            '@type' => $kind === 'blog' ? 'BlogPosting' : 'Article',
             '@id' => $pageUrl . '#article',
             'headline' => $txt($guide->title),
             'description' => $txt(self::description($guide)),
             'datePublished' => self::isoDate($guide->publishDate),
             // Un brouillon publié après sa dernière modification : la date de publication fait foi
             'dateModified' => self::isoDate(max((string) $guide->updateDate, (string) $guide->publishDate)),
-            'author' => trim((string) $guide->authorName) !== ''
-                ? array('@type' => 'Person', 'name' => $txt($guide->authorName))
-                : $publisher,
+            'author' => $author,
             'publisher' => $publisher,
             'mainEntityOfPage' => array('@type' => 'WebPage', '@id' => $pageUrl),
             'inLanguage' => Config::get('language') === 'en' ? 'en' : 'fr',
@@ -127,8 +234,8 @@ class GuideController extends AppController
             '@type' => 'BreadcrumbList',
             'itemListElement' => array(
                 array('@type' => 'ListItem', 'position' => 1, 'name' => $txt(_t('show_arbo_directory')), 'item' => $root),
-                array('@type' => 'ListItem', 'position' => 2, 'name' => $txt(_t('guideIndex_arbo')),
-                      'item' => $this->siteOrigin() . AppRouter::getRewrittedUrl("/guide")),
+                array('@type' => 'ListItem', 'position' => 2, 'name' => $txt(_t(self::SECTIONS[$kind]['lang'] . 'Section_arbo')),
+                      'item' => $this->siteOrigin() . self::listUrl($kind)),
                 array('@type' => 'ListItem', 'position' => 3, 'name' => $txt($guide->title), 'item' => $pageUrl),
             ),
         );
@@ -136,7 +243,7 @@ class GuideController extends AppController
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_PRETTY_PRINT);
     }
 
-    /** Image du guide en adresse complète (un chemin « /uploads/... » reçoit le domaine de l'annuaire) */
+    /** Image de la page en adresse complète (un chemin « /uploads/... » reçoit le domaine de l'annuaire) */
     private static function absoluteUrl($src, $origin)
     {
         if ($src === '') {

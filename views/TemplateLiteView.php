@@ -70,6 +70,9 @@ class TemplateLiteView extends View
             $tpl->assign("hasAboutPage", Model::factoryInstance('customMessage')->hasAboutPage());
             $tpl->assign("hasPartners", PartnerModel::onPage() && Model::factoryInstance('partner')->hasVisible());
             $tpl->assign("hasGuides", Model::factoryInstance('guide')->hasPublished());
+            // Blog et articles invités (1.6.0) : liens du pied de page dès la première page publiée
+            $tpl->assign("hasBlog", Model::factoryInstance('guide')->hasPublished('blog'));
+            $tpl->assign("hasArticles", Model::factoryInstance('guide')->hasPublished('article'));
         }
         // Administration : pastille sur « Système » quand une nouvelle version est publiée (fichier de version gardé
         // 24 heures par UpdateChecker, même en cas d'échec : au plus une requête par jour)

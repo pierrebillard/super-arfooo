@@ -40,6 +40,11 @@ $rewrites = array(
     // Guides : liste et article (avant la fiche d'un site, dont le motif « -s12.html » attraperait un guide)
     '#^/guides\.html$#' => '/guide',
     '#^/guides/([a-z0-9-]+)\.html$#' => '/guide/show/\1',
+    // Blog et articles invités (1.6.0) : liste, puis une page ; la barre finale est facultative à l'arrivée
+    '#^/blog/?$#' => '/guide/blog',
+    '#^/blog/([a-z0-9-]+)/?$#' => '/guide/blogShow/\1',
+    '#^/articles/?$#' => '/guide/articles',
+    '#^/articles/([a-z0-9-]+)/?$#' => '/guide/articleShow/\1',
 
     // Fiche d'un site
     '#^/(.*)-s([0-9]+).html$#' => '/site/details/\2/\1',
@@ -104,6 +109,10 @@ $reverseRewrites = array(
     '#^/partner$#' => '/partenaires.html',
     '#^/guide$#' => '/guides.html',
     '#^/guide/show/(.*)$#' => '/guides/\1.html',
+    '#^/guide/blog$#' => '/blog/',
+    '#^/guide/blogShow/(.*)$#' => '/blog/\1/',
+    '#^/guide/articles$#' => '/articles/',
+    '#^/guide/articleShow/(.*)$#' => '/articles/\1/',
     '#^/index.php$#' => '/index.html',
     '#^/keyword/show/(.*)$#' => '/mots-\1.html',
     '#^/rss/category/(.*)$#' => '/rss-c\1.xml',

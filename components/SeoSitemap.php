@@ -349,17 +349,22 @@ class SeoSitemap
         if (PartnerModel::onPage() && Model::factoryInstance('partner')->hasVisible()) {
             $urls[] = array(self::url('/partner'), '');
         }
-        // Guides publiés : la liste, puis chaque guide avec sa date de dernière modification
-        $guides = Model::factoryInstance('guide')->getPublished();
-        if ($guides) {
+        // Guides, billets du blog et articles invités publiés (1.6.0 pour les deux derniers) : la liste de chaque
+        // sorte, puis chaque page avec sa date de dernière modification
+        foreach (array('guide', 'blog', 'article') as $kind) {
+            $guides = Model::factoryInstance('guide')->getPublished($kind);
+            if (!$guides) {
+                continue;
+            }
+            $section = GuideModel::SECTIONS[$kind];
             $guideUrls = array();
             $last = '';
             foreach ($guides as $g) {
                 $day = self::day(!empty($g['updateDate']) ? $g['updateDate'] : $g['publishDate']);
                 $last = max($last, $day);
-                $guideUrls[] = array(self::url('/guide/show/' . $g['slug']), $day);
+                $guideUrls[] = array(self::url($section['show'] . $g['slug']), $day);
             }
-            $urls[] = array(self::url('/guide'), $last);
+            $urls[] = array(self::url($section['list']), $last);
             $urls = array_merge($urls, $guideUrls);
         }
         return $urls;

@@ -11,6 +11,8 @@
 {/if}
 {if !empty($hasGuides)}<li id="guides"><a href="{'/guide'|url}">{'menuMenuheader_guides'|lang}</a></li>
 {/if}
+{if !empty($hasBlog)}<li id="blog"><a href="{'/guide/blog'|url}">{'menuMenuheader_blog'|lang}</a></li>
+{/if}
 {if isset($session.role) && $session.role == "administrator"}<li id="account"><a href="{'/admin'|url}">{'menuMenuheader_admin'|lang}</a></li>
 {elseif isset($session.role) && $session.role == "moderator"}<li id="account"><a href="{'/moderation'|url}">{'menuMenuheader_moderation'|lang}</a></li>
 {else}<li id="account"><a href="{if isset($session.role) && $session.role == "webmaster"}{'/webmaster/manage'|url}{else}{'/webmaster/login'|url}{/if}">{if isset($session.role) && $session.role == "webmaster"}{'menuMenuheader_account'|lang}{else}{'menuMenuheader_login'|lang}{/if}</a></li>

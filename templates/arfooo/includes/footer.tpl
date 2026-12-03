@@ -61,6 +61,12 @@
 {if !empty($hasGuides)}
         <li><a href="{'/guide'|url}">{'includesFooter_guides'|lang}</a></li>
 {/if}
+{if !empty($hasBlog)}
+        <li><a href="{'/guide/blog'|url}">{'includesFooter_blog'|lang}</a></li>
+{/if}
+{if !empty($hasArticles)}
+        <li><a href="{'/guide/articles'|url}">{'includesFooter_articles'|lang}</a></li>
+{/if}
       </ul>
     </nav>
 
