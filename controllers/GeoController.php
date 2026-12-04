@@ -23,7 +23,7 @@ class GeoController extends AppController
         $prefix = Config::get("DB_PREFIX");
         $sql = "SELECT geoCountryId, COUNT(*) as cnt 
                 FROM {$prefix}sites 
-                WHERE status = 'validated' AND geoCountryId IS NOT NULL 
+                WHERE status = 'validated' AND geoCountryId IS NOT NULL AND " . Lang::listSql() . "
                 GROUP BY geoCountryId";
         $counts = Database::getInstance()->sqlGetAll($sql);
         $countryCounts = [];
@@ -84,6 +84,7 @@ class GeoController extends AppController
         $c = new Criteria();
         $c->add("geoCountryId", $country->countryId);
         $c->add("status", "validated");
+        $c->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
         $c->addOrder("creationDate DESC");
         $totalSites = $this->site->getCount($c);
         $totalPages = ceil($totalSites / $perPage);
@@ -169,6 +170,7 @@ class GeoController extends AppController
         $c = new Criteria();
         $c->add("geoRegionId", $regionIds, "IN");
         $c->add("status", "validated");
+        $c->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
         $c->addOrder("creationDate DESC");
         $totalSites = $this->site->getCount($c);
         $totalPages = ceil($totalSites / $perPage);
@@ -243,6 +245,7 @@ class GeoController extends AppController
         $c = new Criteria();
         $c->add("geoCityId", $city->cityId);
         $c->add("status", "validated");
+        $c->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
         $c->addOrder("creationDate DESC");
         $totalSites = $this->site->getCount($c);
         $totalPages = ceil($totalSites / $perPage);

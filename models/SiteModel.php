@@ -99,9 +99,18 @@ class SiteModel extends Model
     /** Nouvelle sélection au hasard pour l'accueil, gardée dans les réglages avec sa date */
     function generateNewSelection()
     {
-        $drawn = (new Criteria())->add("status", "validated")->add($this->getForbiddenRule())
-            ->addOrder("RAND()")->setLimit(Config::get('selectionSitesCount'));
-        $siteIds = array_keys($this->getArray($drawn, "siteId"));
+        // Listes par langue (Lang::listsByLanguage) : un tirage complet pour chaque langue, l'accueil de chaque
+        // langue ne garde que les siennes
+        $languages = Lang::listsByLanguage() ? Lang::active() : array(null);
+        $siteIds = array();
+        foreach ($languages as $lang) {
+            $drawn = (new Criteria())->add("status", "validated")->add($this->getForbiddenRule())
+                ->addOrder("RAND()")->setLimit(Config::get('selectionSitesCount'));
+            if ($lang !== null) {
+                $drawn->add(Lang::siteLanguageSql($lang, Config::get('DB_PREFIX') . 'sites.language'));
+            }
+            $siteIds = array_merge($siteIds, array_keys($this->getArray($drawn, "siteId")));
+        }
 
         $this->setting->set('selectionSiteIds', implode(",", $siteIds));
         $this->setting->set('selectionGenerationDate', date('Y-m-d'));
@@ -411,7 +420,8 @@ class SiteRecord extends ModelRecord
      */
     function getSimilarSites()
     {
-        $c = (new Criteria())->add("categoryId", $this->categoryId)->add("siteId", $this->siteId, "!=")->add("status", "validated");
+        $c = (new Criteria())->add("categoryId", $this->categoryId)->add("siteId", $this->siteId, "!=")->add("status", "validated")
+            ->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
 
         if (Config::get("similarSiteKeywordMatch")) {
             if (empty($this->keywords)) {

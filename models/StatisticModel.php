@@ -35,6 +35,24 @@ class StatisticModel extends Model
         });
     }
 
+    /**
+     * Fiches validées affichées au public : celles de la langue de la page si les listes la suivent
+     * (Lang::listsByLanguage), sinon toutes
+     */
+    function getCountOfListedSites()
+    {
+        if (!Lang::listsByLanguage()) {
+            return $this->getCountOfSitesWithStatus("validated");
+        }
+        $lang = Lang::current();
+        return $this->cached("websitesListedCount" . $lang, array("site"), function () use ($lang) {
+            $c = new Criteria();
+            $c->add("status", "validated");
+            $c->add(Lang::siteLanguageSql($lang));
+            return $this->site->getCount($c);
+        });
+    }
+
     function countOfAllRefusals()
     {
         return $this->cached("refusalsCount", array("refusal"), function () {
@@ -76,7 +94,7 @@ class StatisticModel extends Model
             return $count >= max(1, (int) Config::get($setting, 5));
         };
         if (Config::get("displayValidatedSitesCount")) {
-            $stats["validatedSitesCount"] = $this->getCountOfSitesWithStatus("validated");
+            $stats["validatedSitesCount"] = $this->getCountOfListedSites();
         }
         if (Config::get("displayWaitingSitesCount")) {
             $count = (int) $this->getCountOfSitesWithStatus("waiting");
@@ -116,7 +134,7 @@ class StatisticModel extends Model
     {
         $stats = array();
         if (Config::get("displayValidatedSitesCount")) {
-            $stats["validatedSitesCount"] = $this->getCountOfSitesWithStatus("validated");
+            $stats["validatedSitesCount"] = $this->getCountOfListedSites();
         }
         if (Config::get("displayWaitingSitesCount")) {
             $stats["waitingSitesCount"] = $this->getCountOfSitesWithStatus("waiting");

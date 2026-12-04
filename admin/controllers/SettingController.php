@@ -132,6 +132,7 @@ class Admin_SettingController extends AppController
         $indexNowWasEnabled = IndexNow::enabled();
         $languagesBefore = Lang::default() . "|" . implode(",", Lang::active());
         $activeBefore = Lang::active();
+        $listsBefore = (string) Config::get("siteListsByLanguage", "0");
         $this->prepareLanguages();
 
         foreach ($this->request as $key => $value) {
@@ -172,6 +173,10 @@ class Admin_SettingController extends AppController
         }
 
         $this->saveWatermark();
+        // Listes par langue mises ou retirées (1.8.2) : nouveau tirage de l'accueil, un par langue ou commun
+        if ($listsBefore !== (string) Config::get("siteListsByLanguage", "0") && !isset($this->request->newSelectionButton)) {
+            $this->site->generateNewSelection();
+        }
         if (isset($this->request->newSelectionButton)) {
             $this->site->generateNewSelection();
         }
@@ -623,8 +628,14 @@ class Admin_SettingController extends AppController
         $r = $this->request;
 
         // Offre gratuite
-        $min = $hours($r->freeAutoMinHours, 24);
-        $max = max($min, $hours($r->freeAutoMaxHours, 30));
+        // Créneau de validation automatique des fiches gratuites : jusqu'à 180 jours (4 320 h), comme le délai
+        // annoncé (1.8.2 ; les offres payantes gardent 720 h)
+        $freeSlot = function ($v, $default) {
+            $v = (int) $v;
+            return ($v >= 0 && $v <= 4320) ? $v : $default;
+        };
+        $min = $freeSlot($r->freeAutoMinHours, 24);
+        $max = max($min, $freeSlot($r->freeAutoMaxHours, 30));
         // Délai des fiches gratuites : jusqu'à 180 jours (4 320 h), pour pousser vers une offre payante plus rapide
         $freeHours = (int) $r->freeValidationHours;
         $this->setting->set('freeValidationHours', ($freeHours >= 1 && $freeHours <= 4320) ? $freeHours : 48);

@@ -23,7 +23,8 @@ class SeoSitemap
     /** Dernière date d'activité d'une fiche : publication, vérification ou modification */
     const LAST_DATE = "GREATEST(s.creationDate, COALESCE(s.verifiedDate, s.creationDate), COALESCE(s.lastModifiedDate, s.creationDate))";
 
-    private static $nonEmpty = null;
+    /** Catégories non vides, par langue des listes ('*' : toutes les langues) */
+    private static $nonEmpty = array();
 
     private static function db()
     {
@@ -95,16 +96,36 @@ class SeoSitemap
         return Lang::hasColumns() ? $fields . ', language' : $fields;
     }
 
-    /** Identifiants des catégories qui contiennent au moins une fiche validée, directement ou dans une sous-catégorie */
-    public static function nonEmptyCategoryIds()
+    /**
+     * Langue dont on compte les fiches : celle de la page (ou $lang) si les listes suivent la langue
+     * (Lang::listsByLanguage), sinon '*' (toutes)
+     */
+    private static function listLanguage($lang = null)
     {
-        if (self::$nonEmpty !== null) {
-            return self::$nonEmpty;
+        return Lang::listsByLanguage() ? ($lang === null ? Lang::current() : Lang::clean((string) $lang)) : '*';
+    }
+
+    /** Condition « fiche de la langue des listes » sur la table des fiches nommée s (vide si toutes les langues) */
+    private static function onlyLanguage($key)
+    {
+        return $key === '*' ? '' : ' AND ' . Lang::siteLanguageSql($key, 's.language');
+    }
+
+    /**
+     * Identifiants des catégories qui contiennent au moins une fiche validée, directement ou dans une sous-catégorie
+     * (fiches de la langue $lang, par défaut celle de la page, si les listes suivent la langue)
+     */
+    public static function nonEmptyCategoryIds($lang = null)
+    {
+        $key = self::listLanguage($lang);
+        if (isset(self::$nonEmpty[$key])) {
+            return self::$nonEmpty[$key];
         }
+        $only = self::onlyLanguage($key);
         $sites = self::table('sites');
-        $direct = "SELECT categoryId AS id FROM $sites WHERE status = 'validated'"
+        $direct = "SELECT s.categoryId AS id FROM $sites s WHERE s.status = 'validated'$only"
             . " UNION SELECT sac.categoryId FROM " . self::table('siteadditionalcategories') . " sac"
-            . " JOIN $sites s ON s.siteId = sac.siteId WHERE s.status = 'validated'";
+            . " JOIN $sites s ON s.siteId = sac.siteId WHERE s.status = 'validated'$only";
         $ids = array();
         foreach ((array) self::db()->sqlGetAll($direct) as $row) {
             $ids[(int) $row['id']] = true;
@@ -116,7 +137,7 @@ class SeoSitemap
                 $ids[(int) $row['parentId']] = true;
             }
         }
-        return self::$nonEmpty = array_keys($ids);
+        return self::$nonEmpty[$key] = array_keys($ids);
     }
 
     /**
@@ -124,17 +145,19 @@ class SeoSitemap
      * Même réponse que nonEmptyCategoryIds() pour une catégorie, mais sans relire toutes les fiches de
      * l'annuaire : la page d'une catégorie le demande à chaque affichage, et les index suffisent ici.
      */
-    public static function categoryHasSites($categoryId)
+    public static function categoryHasSites($categoryId, $lang = null)
     {
         $id = (int) $categoryId;
-        if (self::$nonEmpty !== null) {
-            return in_array($id, self::$nonEmpty, true);
+        $key = self::listLanguage($lang);
+        if (isset(self::$nonEmpty[$key])) {
+            return in_array($id, self::$nonEmpty[$key], true);
         }
+        $only = self::onlyLanguage($key);
         $sites = self::table('sites');
         $branch = "= $id OR %1\$s IN (SELECT cp.childId FROM " . self::table('categoryparents') . " cp WHERE cp.parentId = $id)";
-        $sql = "SELECT EXISTS (SELECT 1 FROM $sites s WHERE s.status = 'validated' AND (s.categoryId " . sprintf($branch, 's.categoryId') . "))"
+        $sql = "SELECT EXISTS (SELECT 1 FROM $sites s WHERE s.status = 'validated'$only AND (s.categoryId " . sprintf($branch, 's.categoryId') . "))"
              . " OR EXISTS (SELECT 1 FROM " . self::table('siteadditionalcategories') . " sac JOIN $sites s ON s.siteId = sac.siteId"
-             . " WHERE s.status = 'validated' AND (sac.categoryId " . sprintf($branch, 'sac.categoryId') . "))";
+             . " WHERE s.status = 'validated'$only AND (sac.categoryId " . sprintf($branch, 'sac.categoryId') . "))";
         return (bool) self::db()->sqlGet($sql);
     }
 
@@ -156,11 +179,11 @@ class SeoSitemap
         return max(0, (int) Config::get('emptyCategoryIndexMinWords', 150));
     }
 
-    /** Catégorie à indexer : au moins une fiche, ou un texte assez long */
-    public static function categoryIndexable($category)
+    /** Catégorie à indexer (dans la langue $lang, par défaut celle de la page) : au moins une fiche, ou un texte assez long */
+    public static function categoryIndexable($category, $lang = null)
     {
         $id = (int) (is_array($category) ? $category['categoryId'] : $category->categoryId);
-        if (self::categoryHasSites($id)) {
+        if (self::categoryHasSites($id, $lang)) {
             return true;
         }
         $min = self::emptyCategoryMinWords();
@@ -276,9 +299,10 @@ class SeoSitemap
         $out[] = '';
         $out = array_merge($out, $pages, array(''));
 
-        // Dernières fiches publiées (50 au plus)
+        // Dernières fiches publiées (50 au plus), de la langue de la page si les listes la suivent
         $c = new Criteria();
         $c->add('status', 'validated');
+        $c->add(Lang::listSql());
         $c->addOrder('creationDate DESC');
         $c->setLimit(50);
         $siteModel = Model::factoryInstance('site');
@@ -508,7 +532,7 @@ class SeoSitemap
     private static function lastSiteDate()
     {
         $d = self::db()->sqlGet("SELECT MAX(GREATEST(creationDate, COALESCE(verifiedDate, creationDate),"
-            . " COALESCE(lastModifiedDate, creationDate))) FROM " . self::table('sites') . " WHERE status = 'validated'");
+            . " COALESCE(lastModifiedDate, creationDate))) FROM " . self::table('sites') . " WHERE status = 'validated' AND " . Lang::listSql());
         return $d ? date('Y-m-d', strtotime($d)) : '';
     }
 
@@ -534,19 +558,37 @@ class SeoSitemap
         $dates = array();
         foreach ((array) self::db()->sqlGetAll("SELECT cp.parentId AS id, MAX(" . self::LAST_DATE . ") AS d FROM " . self::table('sites') . " s"
             . " JOIN " . self::table('categoryparents') . " cp ON cp.childId = s.categoryId"
-            . " WHERE s.status = 'validated' GROUP BY cp.parentId") as $row) {
+            . " WHERE s.status = 'validated'" . self::onlyLanguage(self::listLanguage()) . " GROUP BY cp.parentId") as $row) {
             $dates[(int) $row['id']] = self::day($row['d']);
         }
         $c = new Criteria();
         $c->add('categoryId', $ids, 'IN');
         $urls = array();
-        foreach (Model::factoryInstance('category')->findAll($c, 'categoryId, name, urlName') as $category) {
+        foreach (Model::factoryInstance('category')->findAll($c, 'categoryId, name, urlName, description') as $category) {
             $id = (int) $category['categoryId'];
-            $urls[] = self::entry(function ($lang) use ($category) {
+            $urlOf = function ($lang) use ($category) {
                 return AppRouter::getObjectUrl($category, 'category', true, $lang);
-            }, isset($dates[$id]) ? $dates[$id] : '');
+            };
+            $date = isset($dates[$id]) ? $dates[$id] : '';
+            // Listes par langue : versions annoncées seulement dans les langues où la catégorie est indexée
+            $urls[] = Lang::listsByLanguage() ? self::entryIn(self::categoryLanguages($category), $urlOf, $date) : self::entry($urlOf, $date);
         }
         return $urls;
+    }
+
+    /**
+     * Langues actives où la page d'une catégorie est indexée (fiches de cette langue, ou texte assez long) : ses
+     * versions à annoncer entre elles (hreflang), dans le plan du site comme sur la page
+     */
+    public static function categoryLanguages($category)
+    {
+        $langs = array();
+        foreach (Lang::active() as $lang) {
+            if (self::categoryIndexable($category, $lang)) {
+                $langs[] = $lang;
+            }
+        }
+        return $langs;
     }
 
     /** « 2026-11-20 » d'après une date de la base, '' si elle est vide ou nulle */
@@ -560,7 +602,7 @@ class SeoSitemap
     public static function hasGeoPages()
     {
         return Config::get('geoEnabled') && (int) self::db()->sqlGet("SELECT COUNT(*) FROM " . self::table('sites')
-            . " WHERE status = 'validated' AND (geoCountryId IS NOT NULL OR geoRegionId IS NOT NULL OR geoCityId IS NOT NULL)") > 0;
+            . " WHERE status = 'validated' AND " . Lang::listSql() . " AND (geoCountryId IS NOT NULL OR geoRegionId IS NOT NULL OR geoCityId IS NOT NULL)") > 0;
     }
 
     /**
@@ -573,7 +615,7 @@ class SeoSitemap
         $urls = array();
         foreach ((array) self::db()->sqlGetAll("SELECT c.code, MAX(" . self::LAST_DATE . ") AS d FROM $sites s"
             . " JOIN " . self::table('geo_countries') . " c ON c.countryId = s.geoCountryId AND c.active = '1'"
-            . " WHERE s.status = 'validated' GROUP BY c.code ORDER BY c.code") as $row) {
+            . " WHERE s.status = 'validated'" . self::onlyLanguage(self::listLanguage()) . " GROUP BY c.code ORDER BY c.code") as $row) {
             $urls[] = self::pageEntry('/geo/country/' . strtolower((string) $row['code']), self::day($row['d']));
         }
         // Régions et départements : la date d'un département remonte à sa région
@@ -582,7 +624,7 @@ class SeoSitemap
         foreach ((array) self::db()->sqlGetAll("SELECT r.regionId, r.name, r.parentRegionId, MAX(" . self::LAST_DATE . ") AS d FROM $sites s"
             . " JOIN " . self::table('geo_regions') . " r ON r.regionId = s.geoRegionId"
             . " JOIN " . self::table('geo_countries') . " c ON c.countryId = r.countryId AND c.active = '1'"
-            . " WHERE s.status = 'validated' GROUP BY r.regionId, r.name, r.parentRegionId") as $row) {
+            . " WHERE s.status = 'validated'" . self::onlyLanguage(self::listLanguage()) . " GROUP BY r.regionId, r.name, r.parentRegionId") as $row) {
             $regions[(int) $row['regionId']] = array('name' => $row['name'], 'd' => (string) $row['d']);
             $parentId = (int) $row['parentRegionId'];
             if ($parentId > 0) {
@@ -605,7 +647,7 @@ class SeoSitemap
             . " JOIN " . self::table('geo_cities') . " ci ON ci.cityId = s.geoCityId"
             . " JOIN " . self::table('geo_regions') . " cr ON cr.regionId = ci.regionId"
             . " JOIN " . self::table('geo_countries') . " c ON c.countryId = cr.countryId AND c.active = '1'"
-            . " WHERE s.status = 'validated' GROUP BY ci.cityId, ci.name ORDER BY ci.cityId LIMIT " . self::GEO_MAX) as $row) {
+            . " WHERE s.status = 'validated'" . self::onlyLanguage(self::listLanguage()) . " GROUP BY ci.cityId, ci.name ORDER BY ci.cityId LIMIT " . self::GEO_MAX) as $row) {
             $urls[] = self::pageEntry('/geo/city/' . (int) $row['cityId'] . '/' . NameTool::strToAscii($row['name']), self::day($row['d']));
         }
         return array_slice($urls, 0, self::GEO_MAX);

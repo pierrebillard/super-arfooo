@@ -394,6 +394,28 @@ class Lang
     }
 
     /**
+     * Les listes publiques (accueil, catégories, classements, lieux, recherche, mots-clés, fiches voisines, flux,
+     * compteurs) ne montrent-elles que les fiches de la langue de la page ? Réglage siteListsByLanguage (1.8.2,
+     * Réglages > Général). Sans lui, chaque langue liste toutes les fiches, comme en 1.7.0. Google juge la langue
+     * d'une page sur son texte visible : une liste en deux langues, identique sous chaque préfixe, ressemble à
+     * une page non traduite.
+     */
+    public static function listsByLanguage()
+    {
+        return self::isMultilingual() && (string) Config::get('siteListsByLanguage', '0') === '1';
+    }
+
+    /**
+     * Condition SQL des listes publiques : la langue de la page si listsByLanguage(), sinon toujours vraie.
+     * $column : colonne language des fiches, avec le préfixe des tables si la requête joint d'autres tables
+     * (Lang::listSql(Config::get('DB_PREFIX') . 'sites.language')).
+     */
+    public static function listSql($column = 'language')
+    {
+        return self::listsByLanguage() ? self::siteLanguageSql(self::current(), $column) : '1';
+    }
+
+    /**
      * Langue d'un compte d'après son adresse e-mail (users.language), si elle est active ; '' sinon
      */
     public static function ofEmail($email)

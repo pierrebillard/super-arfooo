@@ -24,6 +24,8 @@ class SettingsForm
                 // Langues de l'annuaire (1.7.0) : langues actives, puis langue par défaut (sans préfixe d'adresse)
                 self::row('settingIndex_active_languages', array(self::activeLanguages('languages')), array('tip' => 'settingIndex_active_languages_desc')),
                 self::row('settingIndex_default_language', array(self::languages('language')), array('tip' => 'settingIndex_default_language_desc')),
+                // Listes publiques limitées aux fiches de la langue de la page (1.8.2, Lang::listsByLanguage)
+                self::row('settingIndex_lists_by_language', array(self::choice('siteListsByLanguage', array('0' => 'settingIndex_lists_all_languages', '1' => 'settingIndex_lists_page_language'))), array('tip' => 'settingIndex_lists_by_language_desc')),
                 self::row('settingIndex_dir_title', array(self::text('siteTitle', 'large')), array('tip' => 'settingIndex_dir_title_desc')),
                 self::row('settingIndex_dir_meta_desc', array(self::text('siteDescription', 'large')), array('tip' => 'settingIndex_dir_meta_desc_desc')),
                 self::row('settingIndex_share_image', array(self::text('defaultShareImage', 'large')), array('tip' => 'settingIndex_share_image_desc')),

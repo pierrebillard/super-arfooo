@@ -20,7 +20,8 @@ class KeywordController extends AppController
         $published = (new Criteria())->add("keywordId", array_column($keywords, 'keywordId'), "IN")
             ->addGroup("keywordId")
             ->addInnerJoin("sites", "sites.siteId", "keywordsofsites.siteId")
-            ->add("status", "validated");
+            ->add("status", "validated")
+            ->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
         $counts = $this->keywordsOfSite->getArray($published, "count(*)", "keywordId");
 
         $groups = array();

@@ -47,7 +47,8 @@
   <td><span class="offer-field"><input type="number" class="input_text_small" name="freeValidationHours" value="{$free.validationHours}" min="1" max="4320" /> h</span><br /><small>{'adminOffers_free_hours_hint'|lang}</small></td>
   <td>-</td>
   <td><label><input type="checkbox" name="freeAutoValidationEnabled" value="1"{if $free.autoValidationEnabled} checked="checked"{/if} /> {'adminOffers_on'|lang}</label></td>
-  <td><span class="offer-field">{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="freeAutoMinHours" value="{$free.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="freeAutoMaxHours" value="{$free.autoMaxHours}" min="0" max="720" /> h</span>
+  <td><span class="offer-field">{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="freeAutoMinHours" value="{$free.autoMinHours}" min="0" max="4320" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="freeAutoMaxHours" value="{$free.autoMaxHours}" min="0" max="4320" /> h</span>
+  <br /><small>{'adminOffers_free_slot_hint'|lang}</small>
   {if $free.slotTooLate}<br /><span class="text_red">{'adminOffers_slot_late'|lang}</span>{/if}</td>
   <td><label><input type="checkbox" name="freeSensitiveThemesAllowed" value="1"{if $free.sensitiveThemesAllowed} checked="checked"{/if} /> {'adminOffers_accepted'|lang}</label></td>
   <td>-</td>

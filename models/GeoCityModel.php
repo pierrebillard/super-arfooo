@@ -65,7 +65,7 @@ class GeoCityModel extends Model
     {
         $prefix = Config::get("DB_PREFIX");
         $sql = "SELECT COUNT(*) FROM {$prefix}sites 
-                WHERE status = 'validated' AND geoCityId = " . intval($cityId);
+                WHERE status = 'validated' AND " . Lang::listSql() . " AND geoCityId = " . intval($cityId);
         return $this->db->sqlGet($sql);
     }
 }

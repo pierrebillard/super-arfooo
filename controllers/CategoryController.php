@@ -26,6 +26,7 @@ class CategoryController extends AppController
         $c->add("parentCategoryId", $parentId);
         $list = $this->category->getArray($c, "parentCategoryId, name, nameEn, urlName, imageSrc, validatedSitesCount", null, true);
         if ($list) {
+            CategoryModel::applyLanguageCounts($list);
             $max = Config::get("countOfSubcategoriesUnderCategory");
             if ($max) {
                 foreach (array_keys($list) as $id) {
@@ -64,6 +65,7 @@ class CategoryController extends AppController
         Display::set("adPage", "allcategories");
         $byParent = (new Criteria())->addOrder("parentCategoryId, name");
         $categories = $this->category->findAll($byParent, "categoryId, parentCategoryId, name, nameEn, urlName, validatedSitesCount");
+        CategoryModel::applyLanguageCounts($categories);
         CategoryModel::localizeCategories($categories, Lang::current());
 
         $parentOf = array_column($categories, 'parentCategoryId', 'categoryId');

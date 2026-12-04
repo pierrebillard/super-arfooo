@@ -2,6 +2,15 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.8.2 (5 décembre 2026)
+
+Un annuaire en deux langues qui ne mélange plus ses fiches, et une validation automatique sur deux mois.
+
+- Nouveau réglage dans Réglages > Général : « Fiches montrées dans les listes ». Avec « Langue de la page seulement », la version française de l'annuaire ne montre que les fiches inscrites en français, et la version anglaise que les fiches en anglais. Cela vaut pour l'accueil, les catégories et leurs compteurs, les classements, les pages de lieux, la recherche, les mots-clés, les flux, le plan du site et llms.txt. Google juge la langue d'une page sur son texte visible : une liste moitié française, moitié anglaise, identique sous les deux adresses, ressemble à une page jamais traduite. Par défaut, rien ne change.
+- Avec ce réglage, une catégorie n'annonce sa version dans une autre langue (hreflang) que si cette version a des fiches ou un vrai texte. Une version vide reste hors de Google.
+- La validation automatique des fiches gratuites peut maintenant se régler jusqu'à 180 jours, comme le délai annoncé. Pour 50 à 60 jours, saisissez 1 200 et 1 440 h dans Offres et validation. Avant, la fourchette s'arrêtait à 30 jours et un nombre plus grand était remplacé par 24 à 30 h à l'enregistrement.
+- Mise à jour de la base : une étape (068) ajoute le réglage, désactivé.
+
 ## 1.8.1 (5 décembre 2026)
 
 Un délai gratuit plus long, et le nom de vos offres repris partout.

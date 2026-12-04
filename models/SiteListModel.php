@@ -54,7 +54,8 @@ class SiteListModel extends SiteModel
         if (empty($siteIds)) {
             return array();
         }
-        $drawn = $this->selectWithNewFlag((new Criteria())->add("siteId", $siteIds, "IN"));
+        $drawn = $this->selectWithNewFlag((new Criteria())->add("siteId", $siteIds, "IN")
+            ->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language')));
         $this->attachParents($drawn);
         return $drawn;
     }
@@ -165,7 +166,7 @@ class SiteListModel extends SiteModel
     /** Fiches validées d'une catégorie, page par page */
     function getValidatedSitesInCategory($categoryId, $page = false, $perPage = false)
     {
-        $c = (new Criteria())->add("status", "validated");
+        $c = (new Criteria())->add("status", "validated")->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
         if ($page !== false) {
             $this->addPageCriteria($c, $page, $perPage === false ? Config::get("sitesPerPageInCategory") : $perPage);
         }
@@ -219,6 +220,7 @@ class SiteListModel extends SiteModel
     function getSitesThatOwnAKeyword($keywordId, $page = false)
     {
         $c = (new Criteria())->add("status", "validated")
+            ->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'))
             ->addInnerJoin("keywordsofsites", "keywordsofsites.siteId", "sites.siteId")
             ->add("keywordsofsites.keywordId", $keywordId)
             ->addOrder("priority DESC");
@@ -228,8 +230,8 @@ class SiteListModel extends SiteModel
     }
 
     /**
-     * Critères des listes publiques : validées, catégorie non interdite ($first : condition placée avant,
-     * comme dans l'ordre des anciennes requêtes)
+     * Critères des listes publiques : validées, catégorie non interdite, langue de la page si le réglage le demande
+     * (Lang::listSql) ($first : condition placée avant, comme dans l'ordre des anciennes requêtes)
      */
     private function validatedCriteria($first = null)
     {
@@ -239,6 +241,7 @@ class SiteListModel extends SiteModel
         }
         $c->add("status", "validated");
         $c->add($this->getForbiddenRule());
+        $c->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
         return $c;
     }
 }

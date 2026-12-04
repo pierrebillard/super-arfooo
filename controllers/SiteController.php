@@ -147,8 +147,9 @@ class SiteController extends AppController
         $exact->page = $page;
         $this->set("canonicalUrl", $this->siteOrigin() . AppRouter::getObjectUrl($exact, "category"));
         // Même catégorie dans chaque langue active (hreflang et sélecteur) : chaque langue a son adresse libre
+        // (listes par langue : seulement les langues où la catégorie est indexée, comme dans le plan du site)
         $alternates = array();
-        foreach (Lang::active() as $lang) {
+        foreach (Lang::listsByLanguage() ? SeoSitemap::categoryLanguages($category) : Lang::active() as $lang) {
             $alternates[$lang] = $this->siteOrigin() . AppRouter::getObjectUrl($exact, "category", false, $lang);
         }
         $this->set("languageAlternates", $alternates);
@@ -171,6 +172,7 @@ class SiteController extends AppController
         $c = new Criteria();
         $c->add("categoryId", $categoryId);
         $c->add("status", "validated");
+        $c->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
         $nameInUrl = $advanced ? ContentTranslation::categoryUrlName($categoryId, $category->urlName) : NameTool::strToAscii($category->name);
         $this->set("pageNavigation", array(
             "baseLink" => "/site/category/$categoryId/$nameInUrl/",
@@ -235,6 +237,7 @@ class SiteController extends AppController
         $this->set("keywordSites", $this->siteList->getSitesThatOwnAKeyword($keywordId, $page));
 
         $withKeyword = (new Criteria())->add("status", "validated")
+            ->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'))
             ->addInnerJoin("keywordsofsites", "keywordsofsites.siteId", "sites.siteId")
             ->add("keywordsofsites.keywordId", $keywordId);
         $this->set("pageNavigation", array(

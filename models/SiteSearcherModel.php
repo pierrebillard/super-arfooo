@@ -72,7 +72,8 @@ class SiteSearcherModel extends SiteModel
      */
     function searchValidated($values, $page = false)
     {
-        $c = (new Criteria())->add("status", "validated")->add($this->getForbiddenRule())->addOrder("sites.priority DESC");
+        $c = (new Criteria())->add("status", "validated")->add($this->getForbiddenRule())->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'))
+            ->addOrder("sites.priority DESC");
         $this->addDefaultSortingOrder($c);
 
         if (!empty($values['phrase']) || !empty($values['where'])) {
@@ -111,6 +112,7 @@ class SiteSearcherModel extends SiteModel
     {
         $c = new Criteria();
         $c->add("status", "validated");
+        $c->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
         $c->add($this->createSearchCriteria($phrase));
         $c->setLimit(1);
         return $this->find($c, "url, description, siteTitle");
@@ -121,6 +123,7 @@ class SiteSearcherModel extends SiteModel
         $c = new Criteria();
         $c->add($this->createSearchCriteria($phrase));
         $c->add("status", "validated");
+        $c->add(Lang::listSql(Config::get('DB_PREFIX') . 'sites.language'));
         return $this->getCount($c);
     }
 }

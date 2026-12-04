@@ -40,6 +40,36 @@ class CategoryModel extends Model
      * « defaultName » : les adresses (AppRouter::getObjectUrl) ne changent pas avec la langue. Dans une langue autre
      * que celle par défaut, le nom court de navigation (écrit dans la langue par défaut) cède la place au nom traduit.
      */
+    /**
+     * Listes par langue (Lang::listsByLanguage) : remplace validatedSitesCount, qui compte les fiches de toutes les
+     * langues, par le nombre de fiches de la langue de la page (même compte : sous-catégories et catégories
+     * supplémentaires comprises). Clé du tableau ou champ categoryId : numéro de la catégorie. Sans effet sinon.
+     */
+    public static function applyLanguageCounts(array &$categories): void
+    {
+        if (!Lang::listsByLanguage()) {
+            return;
+        }
+        static $counts = array();
+        $lang = Lang::current();
+        if (!isset($counts[$lang])) {
+            $p = Config::get("DB_PREFIX");
+            $counts[$lang] = array();
+            foreach ((array) Database::getInstance()->sqlGetAll("SELECT cp.parentId AS id, COUNT(*) AS n
+                FROM {$p}sites s, {$p}categoryparents cp
+                WHERE s.status = 'validated' AND " . Lang::siteLanguageSql($lang, 's.language') . "
+                AND (cp.childId = s.categoryId OR EXISTS (SELECT * FROM {$p}siteadditionalcategories ac WHERE ac.categoryId = cp.childId AND ac.siteId = s.siteId))
+                GROUP BY cp.parentId") as $row) {
+                $counts[$lang][(int) $row['id']] = (int) $row['n'];
+            }
+        }
+        foreach ($categories as $key => &$category) {
+            $id = isset($category['categoryId']) ? (int) $category['categoryId'] : (int) $key;
+            $category['validatedSitesCount'] = isset($counts[$lang][$id]) ? $counts[$lang][$id] : 0;
+        }
+        unset($category);
+    }
+
     public static function localizeCategories(array &$categories, string $lang): void
     {
         foreach ($categories as &$category) {

@@ -78,7 +78,7 @@ class GeoRegionModel extends Model
     {
         $prefix = Config::get("DB_PREFIX");
         $sql = "SELECT COUNT(*) FROM {$prefix}sites s 
-                WHERE s.status = 'validated' 
+                WHERE s.status = 'validated' AND " . Lang::listSql('s.language') . "
                 AND (s.geoRegionId = " . intval($regionId) . " 
                      OR s.geoRegionId IN (
                         SELECT r.regionId FROM {$prefix}geo_regions r 
@@ -125,7 +125,7 @@ class GeoRegionModel extends Model
         $sql = "SELECT IF(s.geoRegionId IN ($list), s.geoRegionId, r.parentRegionId) AS topRegionId, COUNT(*) AS sitesCount
                 FROM {$prefix}sites s
                 LEFT JOIN {$prefix}geo_regions r ON r.regionId = s.geoRegionId
-                WHERE s.status = 'validated' AND (s.geoRegionId IN ($list) OR r.parentRegionId IN ($list))
+                WHERE s.status = 'validated' AND " . Lang::listSql('s.language') . " AND (s.geoRegionId IN ($list) OR r.parentRegionId IN ($list))
                 GROUP BY topRegionId";
         $out = array_fill_keys($ids, 0);
         foreach ($this->db->sqlGetAll($sql) as $row) {

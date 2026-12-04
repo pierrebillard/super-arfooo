@@ -173,7 +173,7 @@ class FranceMap
         $counts = $db->sqlGetAll(
             "SELECT geoRegionId, COUNT(*) AS cnt
              FROM {$prefix}sites
-             WHERE status = 'validated' AND geoRegionId IS NOT NULL
+             WHERE status = 'validated' AND geoRegionId IS NOT NULL AND " . Lang::listSql() . "
              GROUP BY geoRegionId"
         );
         foreach ($counts ? $counts : array() as $row) {
