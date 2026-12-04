@@ -19,8 +19,11 @@ class ContentTranslation
         'partner' => array('description'),
     );
 
-    /** Réglages traduits : titre et description de l'annuaire, profils officiels (title et meta de chaque page) */
-    const SETTINGS = array('siteTitle', 'siteDescription', 'directoryProfiles');
+    /**
+     * Réglages traduits : titre et description de l'annuaire, profils officiels (title et meta de chaque page),
+     * image de partage (og:image des pages qui n'ont pas la leur : une image dont le texte est dans la langue)
+     */
+    const SETTINGS = array('siteTitle', 'siteDescription', 'directoryProfiles', 'defaultShareImage');
 
     /** Messages qui sont des pages publiques (les autres sont des e-mails) */
     const MESSAGE_PAGES = array('directoryDescription', 'aboutPage', 'legalNotice', 'contactPage', 'partnerPage', 'directoryCondition');

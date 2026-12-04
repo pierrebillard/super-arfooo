@@ -2,6 +2,13 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.8.3 (5 décembre 2026)
+
+Une image de partage par langue.
+
+- L'image de partage de Réglages > Général se traduit maintenant comme le titre et la description de l'annuaire. Dans Traductions, partie Réglages, donnez l'adresse d'une autre image pour chaque langue : un lien vers la version anglaise, partagé sur Facebook ou LinkedIn, montre alors une image écrite en anglais. Une langue sans image traduite garde celle de la langue par défaut.
+- Aucune mise à jour de la base.
+
 ## 1.8.2 (5 décembre 2026)
 
 Un annuaire en deux langues qui ne mélange plus ses fiches, et une validation automatique sur deux mois.
