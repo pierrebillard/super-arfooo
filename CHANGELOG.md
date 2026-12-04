@@ -2,6 +2,17 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.8.0 (4 décembre 2026)
+
+La TVA des paiements par carte, prise en charge par Stripe.
+
+- Nouveau réglage dans Moyens de paiement > Stripe : « TVA des paiements par carte », avec trois choix. Par défaut, rien ne change : la taxe n'est pas calculée.
+- Managed Payments : Stripe devient le vendeur. Sa page de paiement affiche « Vendu via Link », et il calcule, collecte, déclare et reverse lui-même la taxe dans plus de 80 pays, dont toute l'Union européenne, le Royaume-Uni et les États-Unis. Vous n'avez plus de déclaration de TVA à faire pour ces ventes. Il faut d'abord l'activer dans votre compte Stripe (Paramètres > Managed Payments). Comptez 3,5 % par vente en plus des frais habituels de Stripe, qui traite aussi les demandes de remboursement de vos clients. Le client peut payer dans sa monnaie ; l'annuaire, lui, reçoit et contrôle toujours le montant dans sa propre devise.
+- Stripe Tax : Stripe calcule la taxe du pays de l'acheteur et la note sur le paiement, mais vous la déclarez et la reversez vous-même. Il ne collecte que dans les pays où votre entreprise a ajouté une inscription fiscale dans son compte Stripe (l'OSS de l'Union européenne, par exemple). La page de paiement demande alors l'adresse de facturation, et un acheteur professionnel peut y saisir son numéro de TVA.
+- Un second choix fixe le prix des offres : taxe comprise (par défaut) ou taxe en plus. Taxe comprise, l'acheteur paie le prix affiché et la taxe en est déduite. Taxe en plus, Stripe l'ajoute sur sa page de paiement : dites-le dans le texte de la page Offres.
+- Les paiements sont classés comme services fournis par voie électronique. Au retour du paiement et dans le webhook, l'annuaire contrôle le montant hors taxe quand Stripe a ajouté la taxe au prix.
+- Mise à jour de la base : une étape (067) ajoute ces réglages, désactivés.
+
 ## 1.7.1 (4 décembre 2026)
 
 Un dixième thème, Catalogue.

@@ -1860,6 +1860,14 @@ $language['pp_admin_clear'] = 'Delete the saved key';
 $language['pp_admin_secret_help'] = 'Never shown again after saving.';
 $language['pp_admin_stripe_webhook'] = 'Webhook secret (whsec_...)';
 $language['pp_admin_stripe_webhook_help'] = 'In Stripe, create a webhook for the checkout.session.completed event pointing to:';
+$language['pp_admin_stripe_tax'] = 'Tax on card payments';
+$language['pp_admin_stripe_tax_help'] = 'Managed Payments: Stripe becomes the seller, its checkout page shows "Sold through Link", and it calculates, collects, files and remits the tax itself in more than 80 countries, including the whole European Union, the United Kingdom and the United States. You have no tax return to file there. First turn it on in your Stripe account (Settings > Managed Payments). Stripe takes 3.5% per sale on top of its usual fees and handles customer refund requests itself. Stripe Tax: Stripe calculates the tax of the buyer\'s country and records it on each payment, but you file and remit it yourself. Turn on Stripe Tax in your Stripe account and add your tax registrations there (for example the EU OSS): without them, Stripe collects nothing.';
+$language['pp_admin_tax_none'] = 'not calculated';
+$language['pp_admin_tax_managed'] = 'Managed Payments: Stripe sells and files for you';
+$language['pp_admin_tax_stripe_tax'] = 'Stripe Tax: Stripe calculates, you file';
+$language['pp_admin_tax_behavior'] = 'Offer prices';
+$language['pp_admin_tax_inclusive'] = 'tax included';
+$language['pp_admin_tax_exclusive'] = 'tax added';
 $language['siteWaiting_deadline'] = 'Review before';
 
 // Corrections, final refusal, plans and automatic approval

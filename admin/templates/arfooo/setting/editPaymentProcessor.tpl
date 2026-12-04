@@ -34,6 +34,13 @@
 	{if $hasWebhookSecret}<br /><label><input type="checkbox" name="clear_webhookSecret" value="1" /> {'pp_admin_clear'|lang}</label>{/if}
 	<br /><small>{'pp_admin_stripe_webhook_help'|lang} <code>{$stripeWebhookUrl}</code></small>{/capture}
 {include file='includes/row.tpl' rowKey="pp_admin_stripe_webhook"}
+{capture assign="rowField"}<label><input type="radio" name="taxMode" value="none" {if $paymentProcessor.managedPayments != '1' && $paymentProcessor.automaticTax != '1'}checked="checked"{/if} /> {'pp_admin_tax_none'|lang}</label>
+	<br /><label><input type="radio" name="taxMode" value="managed" {if $paymentProcessor.managedPayments == '1'}checked="checked"{/if} /> {'pp_admin_tax_managed'|lang}</label>
+	<br /><label><input type="radio" name="taxMode" value="stripe_tax" {if $paymentProcessor.managedPayments != '1' && $paymentProcessor.automaticTax == '1'}checked="checked"{/if} /> {'pp_admin_tax_stripe_tax'|lang}</label>
+	<br /><small>{'pp_admin_stripe_tax_help'|lang}</small>{/capture}
+{include file='includes/row.tpl' rowKey="pp_admin_stripe_tax"}
+{capture assign="rowField"}<label><input type="radio" name="taxBehavior" value="inclusive" {if $paymentProcessor.taxBehavior != 'exclusive'}checked="checked"{/if} /> {'pp_admin_tax_inclusive'|lang}</label> &nbsp;&nbsp;<label><input type="radio" name="taxBehavior" value="exclusive" {if $paymentProcessor.taxBehavior == 'exclusive'}checked="checked"{/if} /> {'pp_admin_tax_exclusive'|lang}</label>{/capture}
+{include file='includes/row.tpl' rowKey="pp_admin_tax_behavior"}
 {/if}
 {capture assign="rowField"}<input type="submit" class="button" value="{'button_save'|lang}" />{/capture}
 {include file='includes/row.tpl'}

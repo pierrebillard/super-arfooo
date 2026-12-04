@@ -336,6 +336,9 @@ return array (
   `webhookSecret` varchar(255) NOT NULL DEFAULT \'\',
   `feePercent` decimal(5,2) NOT NULL DEFAULT 0.00,
   `feeFixed` decimal(6,2) NOT NULL DEFAULT 0.00,
+  `automaticTax` enum(\'0\',\'1\') NOT NULL DEFAULT \'0\',
+  `managedPayments` enum(\'0\',\'1\') NOT NULL DEFAULT \'0\',
+  `taxBehavior` enum(\'inclusive\',\'exclusive\') NOT NULL DEFAULT \'inclusive\',
   PRIMARY KEY (`processorId`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci',
   'payments' => 'CREATE TABLE `{PREFIX}payments` (

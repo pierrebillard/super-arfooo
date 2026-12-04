@@ -535,6 +535,13 @@ class Admin_SettingController extends AppController
         $data['feeFixed'] = max(0, min(10, round((float) str_replace(',', '.', (string) $data['feeFixed']), 2)));
         $data['currency'] = strtoupper(substr(preg_replace('/[^a-z]/i', '', (string) $data['currency']), 0, 3)) ?: 'EUR';
         $data['publicKey'] = trim((string) $data['publicKey']);
+        // TVA (1.8.0) : seulement pour Stripe, valeurs fermées. Un seul choix : aucune, Stripe Tax ou Managed Payments
+        if ($processorId === 'Stripe') {
+            $taxMode = (string) $this->request->taxMode;
+            $data['automaticTax'] = $taxMode === 'stripe_tax' ? '1' : '0';
+            $data['managedPayments'] = $taxMode === 'managed' ? '1' : '0';
+            $data['taxBehavior'] = (string) $this->request->taxBehavior === 'exclusive' ? 'exclusive' : 'inclusive';
+        }
 
         // Clé laissée vide = on garde celle déjà enregistrée
         foreach (array("secretKey", "webhookSecret") as $field) {

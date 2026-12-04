@@ -14,12 +14,21 @@ class StripeCheckout
     private $secretKey;
     private $webhookSecret;
     private $testMode;
+    private $automaticTax;
+    private $managedPayments;
+    private $taxBehavior;
 
     public function __construct($processor)
     {
         $this->secretKey = trim((string) $processor->secretKey);
         $this->webhookSecret = trim((string) $processor->webhookSecret);
         $this->testMode = (string) $processor->testMode === '1';
+        // TVA calculée par Stripe Tax (1.8.0) : colonnes absentes tant que la migration 067 n'est pas passée
+        $this->automaticTax = (string) ($processor->automaticTax ?? '0') === '1';
+        // Managed Payments : Stripe vend à la place de l'éditeur et s'occupe de la taxe de bout en bout.
+        // Il l'emporte sur Stripe Tax : Stripe refuse automatic_tax et tax_id_collection avec Managed Payments.
+        $this->managedPayments = (string) ($processor->managedPayments ?? '0') === '1';
+        $this->taxBehavior = (string) ($processor->taxBehavior ?? '') === 'exclusive' ? 'exclusive' : 'inclusive';
     }
 
     /**
@@ -87,6 +96,24 @@ class StripeCheckout
         if ($customerEmail && filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
             $params['customer_email'] = $customerEmail;
         }
+        // Taxe calculée par Stripe Tax selon le pays de l'acheteur. Prix affiché taxe comprise (inclusive) ou taxe en
+        // plus (exclusive). Un acheteur professionnel donne son numéro de TVA : Stripe applique l'autoliquidation.
+        if ($this->managedPayments) {
+            // Stripe est le vendeur (« Vendu via Link ») : il calcule, collecte, déclare et reverse la taxe.
+            // Il exige la conversion dans la devise du client (adaptive_pricing) ; la session garde quand même le
+            // montant et la devise de l'annuaire, que contrôle sessionMatches.
+            unset($params['adaptive_pricing[enabled]']);
+            $params['managed_payments[enabled]'] = 'true';
+            $params['line_items[0][price_data][tax_behavior]'] = $this->taxBehavior;
+            $params['line_items[0][price_data][product_data][tax_code]'] = 'txcd_10000000';
+        } elseif ($this->automaticTax) {
+            $params['automatic_tax[enabled]'] = 'true';
+            $params['line_items[0][price_data][tax_behavior]'] = $this->taxBehavior;
+            // Catégorie fiscale de Stripe : service fourni par voie électronique (inscription dans l'annuaire, publicité)
+            $params['line_items[0][price_data][product_data][tax_code]'] = 'txcd_10000000';
+            $params['billing_address_collection'] = 'required';
+            $params['tax_id_collection[enabled]'] = 'true';
+        }
 
         $session = $this->request('POST', 'checkout/sessions', $params);
         if (empty($session['id']) || empty($session['url'])) {
@@ -112,7 +139,11 @@ class StripeCheckout
         return is_array($session)
             && isset($session['payment_status']) && $session['payment_status'] === 'paid'
             && (string) ($session['client_reference_id'] ?? '') === (string) $payment->paymentId
-            && (int) ($session['amount_total'] ?? -1) === self::toCents($payment->amount)
+            // Avec Stripe Tax et une taxe ajoutée au prix, le total dépasse le prix de l'offre : on contrôle alors
+            // le montant avant taxe
+            && ((int) ($session['amount_total'] ?? -1) === self::toCents($payment->amount)
+                || (!empty($session['automatic_tax']['enabled'])
+                    && (int) ($session['amount_subtotal'] ?? -1) === self::toCents($payment->amount)))
             && strtolower((string) ($session['currency'] ?? '')) === strtolower($payment->currency);
     }
 
@@ -178,7 +209,10 @@ class StripeCheckout
         curl_setopt_array($ch, array(
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 20,
-            CURLOPT_HTTPHEADER => array('Authorization: Bearer ' . $this->secretKey),
+            // Managed Payments demande une version d'API 2025-03-31.basil ou plus récente
+            CURLOPT_HTTPHEADER => $this->managedPayments
+                ? array('Authorization: Bearer ' . $this->secretKey, 'Stripe-Version: 2025-03-31.basil')
+                : array('Authorization: Bearer ' . $this->secretKey),
         ));
         if ($method === 'POST') {
             curl_setopt($ch, CURLOPT_POST, true);

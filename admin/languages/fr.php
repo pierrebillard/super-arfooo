@@ -1866,6 +1866,14 @@ $language['pp_admin_clear'] = 'Effacer la clé enregistrée';
 $language['pp_admin_secret_help'] = 'Jamais réaffichée après l\'enregistrement.';
 $language['pp_admin_stripe_webhook'] = 'Secret du webhook (whsec_...)';
 $language['pp_admin_stripe_webhook_help'] = 'Chez Stripe, créez un webhook pour l\'événement checkout.session.completed vers :';
+$language['pp_admin_stripe_tax'] = 'TVA des paiements par carte';
+$language['pp_admin_stripe_tax_help'] = 'Managed Payments : Stripe devient le vendeur, sa page de paiement affiche « Vendu via Link », et il calcule, collecte, déclare et reverse la taxe lui-même dans plus de 80 pays, dont toute l\'Union européenne, le Royaume-Uni et les États-Unis. Vous n\'y avez aucune déclaration à faire. Activez-le d\'abord dans votre compte Stripe (Paramètres > Managed Payments). Stripe prend 3,5 % par vente en plus de ses frais habituels et traite lui-même les demandes de remboursement des clients. Stripe Tax : Stripe calcule la taxe du pays de l\'acheteur et la note sur chaque paiement, mais c\'est vous qui la déclarez et la reversez. Activez Stripe Tax dans votre compte Stripe et ajoutez-y vos inscriptions fiscales (l\'OSS de l\'Union européenne, par exemple) : sans elles, Stripe ne collecte rien.';
+$language['pp_admin_tax_none'] = 'non calculée';
+$language['pp_admin_tax_managed'] = 'Managed Payments : Stripe vend et déclare à votre place';
+$language['pp_admin_tax_stripe_tax'] = 'Stripe Tax : Stripe calcule, vous déclarez';
+$language['pp_admin_tax_behavior'] = 'Prix des offres';
+$language['pp_admin_tax_inclusive'] = 'taxe comprise';
+$language['pp_admin_tax_exclusive'] = 'taxe en plus';
 $language['siteWaiting_deadline'] = 'À valider avant';
 
 // Corrections, refus définitif, offres et validation automatique
