@@ -2,6 +2,15 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.8.1 (5 décembre 2026)
+
+Un délai gratuit plus long, et le nom de vos offres repris partout.
+
+- Dans Offres et validation, le délai de validation des fiches gratuites peut aller jusqu'à 180 jours (4 320 h). Avant, il s'arrêtait à 30 jours. Un long délai gratuit pousse vers une offre payante plus rapide.
+- Au-delà de 3 jours ronds, la page Offres écrit ce délai en jours : « Validation sous 60 jours » plutôt que « Validation sous 1440 h ».
+- Vous avez renommé l'offre Privilège, en Express par exemple ? La page Offres reprend ce nom dans la présentation de l'offre VIP (« Tout Express, plus 30 jours à la une »). Sa description pour les moteurs ne cite plus le nom des offres.
+- Quand la taxe est comprise dans le prix (Managed Payments, ou Stripe Tax taxe comprise), le montant perçu affiché dans Offres et validation porte la mention « avant TVA » : la TVA, qui dépend du pays de l'acheteur, en sort encore.
+
 ## 1.8.0 (4 décembre 2026)
 
 La TVA des paiements par carte, prise en charge par Stripe.

@@ -1256,7 +1256,7 @@ class WebmasterController extends AppController
         $settings = Config::getAll();
         $offers = array(array(
             'code' => 'free', 'name' => _t('offer_free_name'), 'price' => $price(0),
-            'validation' => sprintf(_t('offer_validation'), isset($settings['freeValidationHours']) ? (int) $settings['freeValidationHours'] : 48),
+            'validation' => OfferText::validation(isset($settings['freeValidationHours']) ? (int) $settings['freeValidationHours'] : 48),
             'pitch' => OfferText::pitch('free'),
             'cta' => _t('offer_free_cta'), 'url' => AppRouter::getRewrittedUrl("/webmaster/submitWebsite/basic"),
             'highlight' => false, 'featuredDays' => 0,
@@ -1264,7 +1264,7 @@ class WebmasterController extends AppController
         foreach ($packages as $p) {
             $offers[] = array(
                 'code' => $p['code'], 'name' => $p['name'], 'price' => $price($p['amount']),
-                'validation' => sprintf(_t('offer_validation'), (int) $p['validationHours']),
+                'validation' => OfferText::validation((int) $p['validationHours']),
                 'pitch' => OfferText::pitch($p['code'], $p),
                 'cta' => sprintf(_t('offer_paid_cta'), $p['name']),
                 'url' => AppRouter::getRewrittedUrl("/payment/selectPaymentOptions") . '?packageId=' . (int) $p['packageId'],

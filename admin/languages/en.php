@@ -1910,6 +1910,8 @@ $language['adminOffers_between'] = 'between';
 $language['adminOffers_and'] = 'and';
 $language['adminOffers_days'] = 'days';
 $language['adminOffers_fee'] = 'fees';
+$language['adminOffers_before_tax'] = 'before tax';
+$language['adminOffers_free_hours_hint'] = '1 day = 24 h; 60 days = 1,440 h (180 days at most).';
 $language['adminOffers_slot_late'] = 'The slot goes beyond the time shown.';
 $language['adminOffers_fees_note'] = 'Indicative fees, to check against your contract, editable for each payment method in';
 $language['adminOffers_checks'] = 'A listing is approved automatically only if every check passes: payment confirmed, domain not refused, no copied content flagged, site responding, no description alert, no pending change. Otherwise it stays in your list, with the reason.';

@@ -1916,6 +1916,8 @@ $language['adminOffers_between'] = 'entre';
 $language['adminOffers_and'] = 'et';
 $language['adminOffers_days'] = 'jours';
 $language['adminOffers_fee'] = 'frais';
+$language['adminOffers_before_tax'] = 'avant TVA';
+$language['adminOffers_free_hours_hint'] = '1 jour = 24 h ; 60 jours = 1 440 h (180 jours au plus).';
 $language['adminOffers_slot_late'] = 'Le créneau dépasse le délai affiché.';
 $language['adminOffers_fees_note'] = 'Frais indicatifs, à vérifier sur votre contrat et modifiables pour chaque moyen de paiement dans';
 $language['adminOffers_checks'] = 'Une fiche n\'est validée automatiquement que si tous les contrôles passent : paiement confirmé, domaine non refusé, pas de contenu copié signalé, site qui répond, aucune alerte sur la description, aucune modification en attente. Sinon elle reste dans votre liste, avec la raison.';

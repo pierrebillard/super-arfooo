@@ -21,13 +21,41 @@ class OfferText
         }
         $hours = $package ? (int) $package['validationHours'] : 0;
         $days = $package ? (int) $package['featuredDays'] : 0;
+        // Nom de la première offre tel que l'annuairiste l'a réglé (« Tout Express... »), plus « Privilège » écrit en dur
+        $first = self::packageName('privilege');
         if ($code === 'privilege' && $hours <= 0) {
             return _t('offer_privilege_pitch_nodelay');
         }
         if ($code === 'vip' && $days <= 0) {
-            return _t('offer_vip_pitch_nofeature');
+            return sprintf(_t('offer_vip_pitch_nofeature'), $hours, $days, $first);
         }
-        return sprintf(_t($key), $hours, $days);
+        return sprintf(_t($key), $hours, $days, $first);
+    }
+
+    /**
+     * Délai de validation affiché : « Validation sous 48 h », ou en jours quand il fait 3 jours ronds ou plus
+     * (« Validation sous 60 jours » plutôt que « 1440 h »)
+     */
+    public static function validation($hours)
+    {
+        $hours = (int) $hours;
+        if ($hours >= 72 && $hours % 24 === 0) {
+            return sprintf(_t('offer_validation_days'), $hours / 24);
+        }
+        return sprintf(_t('offer_validation'), $hours);
+    }
+
+    /** Nom d'une offre payante d'après son code (« Privilège » si elle n'existe plus) */
+    public static function packageName($code)
+    {
+        static $names = null;
+        if ($names === null) {
+            $names = array();
+            foreach (Model::factoryInstance('package')->findAll(new Criteria()) as $p) {
+                $names[$p['code']] = $p['name'];
+            }
+        }
+        return isset($names[$code]) && $names[$code] !== '' ? $names[$code] : 'Privilège';
     }
 
     /** Une fiche gratuite est-elle relue par un humain avant publication ? */

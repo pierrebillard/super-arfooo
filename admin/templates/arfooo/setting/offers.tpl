@@ -44,7 +44,7 @@
 <tr class="line1">
   <td><strong>{'adminOffers_free'|lang}</strong></td>
   <td>0,00 {$currencySymbol}</td>
-  <td><span class="offer-field"><input type="number" class="input_text_small" name="freeValidationHours" value="{$free.validationHours}" min="1" max="720" /> h</span></td>
+  <td><span class="offer-field"><input type="number" class="input_text_small" name="freeValidationHours" value="{$free.validationHours}" min="1" max="4320" /> h</span><br /><small>{'adminOffers_free_hours_hint'|lang}</small></td>
   <td>-</td>
   <td><label><input type="checkbox" name="freeAutoValidationEnabled" value="1"{if $free.autoValidationEnabled} checked="checked"{/if} /> {'adminOffers_on'|lang}</label></td>
   <td><span class="offer-field">{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="freeAutoMinHours" value="{$free.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="freeAutoMaxHours" value="{$free.autoMaxHours}" min="0" max="720" /> h</span>
@@ -62,7 +62,7 @@
   <td><span class="offer-field">{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMinHours]" value="{$p.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMaxHours]" value="{$p.autoMaxHours}" min="0" max="720" /> h</span>
   {if $p.slotTooLate}<br /><span class="text_red">{'adminOffers_slot_late'|lang}</span>{/if}</td>
   <td><label><input type="checkbox" name="offer[{$p.packageId}][sensitiveThemesAllowed]" value="1"{if $p.sensitiveThemesAllowed == '1'} checked="checked"{/if} /> {'adminOffers_accepted'|lang}</label></td>
-  <td>{foreach from=$p.nets value=n}<span class="offer-net">{$n.name}{'punct_colon'|lang}<strong>{$n.net}&nbsp;{$currencySymbol}</strong><small>{'adminOffers_fee'|lang} {$n.fee}&nbsp;{$currencySymbol}</small></span>{/foreach}</td>
+  <td>{foreach from=$p.nets value=n}<span class="offer-net">{$n.name}{'punct_colon'|lang}<strong>{$n.net}&nbsp;{$currencySymbol}</strong><small>{'adminOffers_fee'|lang} {$n.fee}&nbsp;{$currencySymbol}{if $n.beforeTax}, {'adminOffers_before_tax'|lang}{/if}</small></span>{/foreach}</td>
 </tr>
 {/foreach}
 </tbody>

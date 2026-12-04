@@ -583,6 +583,11 @@ class Admin_SettingController extends AppController
                     'name' => $pr['processorId'],
                     'fee' => number_format($fee, 2, ',', ' '),
                     'net' => number_format(max(0, (float) $p['amount'] - $fee), 2, ',', ' '),
+                    // Taxe comprise dans le prix (Managed Payments, ou Stripe Tax taxe comprise) : la TVA, qui dépend
+                    // du pays du client, sort aussi du montant ; le perçu affiché est donc avant TVA
+                    'beforeTax' => (isset($pr['managedPayments']) && (string) $pr['managedPayments'] === '1')
+                        || (isset($pr['automaticTax']) && (string) $pr['automaticTax'] === '1'
+                            && (string) ($pr['taxBehavior'] ?? 'inclusive') === 'inclusive'),
                 );
             }
             $p['slotTooLate'] = (int) $p['autoMaxHours'] > (int) $p['validationHours'];
@@ -620,7 +625,9 @@ class Admin_SettingController extends AppController
         // Offre gratuite
         $min = $hours($r->freeAutoMinHours, 24);
         $max = max($min, $hours($r->freeAutoMaxHours, 30));
-        $this->setting->set('freeValidationHours', max(1, $hours($r->freeValidationHours, 48)));
+        // Délai des fiches gratuites : jusqu'à 180 jours (4 320 h), pour pousser vers une offre payante plus rapide
+        $freeHours = (int) $r->freeValidationHours;
+        $this->setting->set('freeValidationHours', ($freeHours >= 1 && $freeHours <= 4320) ? $freeHours : 48);
         $this->setting->set('freeAutoValidationEnabled', empty($r->freeAutoValidationEnabled) ? '0' : '1');
         $this->setting->set('freeAutoMinHours', $min);
         $this->setting->set('freeAutoMaxHours', $max);
