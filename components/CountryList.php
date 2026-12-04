@@ -269,7 +269,7 @@ class CountryList
      */
     public static function options($language = null)
     {
-        $column = ($language !== null ? $language : Config::get("language")) === "fr" ? 0 : 1;
+        $column = ($language !== null ? $language : Lang::current()) === "fr" ? 0 : 1;
         $names = array();
         foreach (self::NAMES as $code => $pair) {
             $names[$code] = $pair[$column];

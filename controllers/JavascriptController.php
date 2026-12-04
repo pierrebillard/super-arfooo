@@ -62,7 +62,7 @@ class JavascriptController extends AppController
         foreach (self::$phrases as $phrase => $key) {
             $lang[$phrase] = _t($key);
         }
-        $settings = JsonView::php2js(array(
+        $values = array(
             "siteRootUrl" => rtrim((string) Config::get("siteRootUrl"), "/"),
             "urlRewriting" => (int) Config::get("urlRewriting"),
             "metaDataUrl" => AppRouter::getRewrittedUrl("/webmaster/getMetaData"),
@@ -74,7 +74,12 @@ class JavascriptController extends AppController
             "urlMandatory" => (int) Config::get("urlMandatory"),
             "backLinkMandatory" => (int) Config::get("backLinkMandatory"),
             "lang" => $lang,
-        ));
+        );
+        // Annuaire en plusieurs langues : préfixe de la langue de la page (« /en »), ajouté par AppRouter.getRewrittedUrl
+        if (Lang::isMultilingual()) {
+            $values["languagePrefix"] = Lang::prefix();
+        }
+        $settings = JsonView::php2js($values);
 
         // Le même script pour tout le monde, qui ne change qu'avec un réglage ou une traduction : le navigateur
         // le garde dix minutes, puis demande seulement s'il a changé (réponse 304, sans le renvoyer).

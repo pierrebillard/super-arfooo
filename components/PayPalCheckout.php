@@ -47,7 +47,7 @@ class PayPalCheckout
             )),
             'payment_source' => array('paypal' => array('experience_context' => array(
                 'brand_name' => utf8_substr($brandName, 0, 127),
-                'locale' => Config::get('language') === 'en' ? 'en-GB' : 'fr-FR',
+                'locale' => Lang::current() === 'en' ? 'en-GB' : 'fr-FR',
                 'shipping_preference' => 'NO_SHIPPING',
                 'user_action' => 'PAY_NOW',
                 'return_url' => $returnUrl,

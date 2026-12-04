@@ -13,17 +13,15 @@ class MainController extends AppController
         Display::set("adPage", "index");
         $this->set("metaDescription", Config::get("siteDescription"));
 
-        // Texte de présentation dans la langue du visiteur ({year} devient l'année)
-        $key = Config::get('language') === 'en' ? 'directoryDescEn' : 'directoryDescription';
+        // Texte de présentation dans la langue du visiteur ({year} devient l'année) : sa traduction (Annuaire >
+        // Traductions, 1.7.0), sinon l'anglais, sinon le texte de la langue par défaut
+        $key = 'directoryDescription';
         $cache = Cacher::getInstance();
-        $message = $cache->load($key);
+        $message = $cache->load(Lang::cacheKey($key));
         if (!is_array($message)) {
             $row = $this->customMessage->findByPk($key);
-            if (empty($row)) {
-                $row = $this->customMessage->findByPk("directoryDescription");
-            }
-            $message = $row ? $row->toArray() : array('title' => '', 'description' => '');
-            $cache->save($message, $key, true, array("custommessage"));
+            $message = CustomMessageModel::translate($key, $row ? $row->toArray() : array('title' => '', 'description' => ''));
+            $cache->save($message, Lang::cacheKey($key), true, array("custommessage"));
         }
         foreach (array('title', 'description') as $k) {
             $message[$k] = str_replace('{year}', date('Y'), isset($message[$k]) ? $message[$k] : '');
@@ -68,7 +66,7 @@ class MainController extends AppController
         $brand = Appearance::brandName();
         $title = trim(html_entity_decode((string) Config::get('siteTitle'), ENT_QUOTES, 'UTF-8'));
         $site = array('@type' => 'WebSite', '@id' => $root . '#site', 'name' => $brand, 'url' => $root,
-                      'inLanguage' => Config::get('language') === 'en' ? 'en' : 'fr', 'publisher' => array('@id' => $root . '#organisation'));
+                      'inLanguage' => Lang::current(), 'publisher' => array('@id' => $root . '#organisation'));
         if ($title !== '' && $title !== $brand) {
             $site['alternateName'] = $title;
         }
@@ -97,10 +95,10 @@ class MainController extends AppController
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_PRETTY_PRINT);
     }
 
-    /** 6000 donne « 6 000 » en français, « 6,000 » en anglais */
+    /** 6000 donne « 6 000 » en français, « 6,000 » en anglais (Lang::number, d'après la langue de la page) */
     private function formatCount($n)
     {
-        return Config::get('language') === 'en' ? number_format($n, 0, '.', ',') : number_format($n, 0, ',', "\u{202F}");
+        return Lang::number($n);
     }
 
     /** Note la page d'origine du visiteur quand elle est sur un autre site (référents, nuage de tags) */

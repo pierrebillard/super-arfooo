@@ -4,7 +4,7 @@
    réservée avant le chargement (width et height) pour que la page ne saute pas.
    Les noms évitent le mot anglais que visent les bloqueurs de publicité. *}
 <div class="masthead masthead--{$appearance.masthead.fit} masthead--{$appearance.masthead.place}" style="{$appearance.masthead.style}">
-  <a class="masthead-link" href="{$setting.siteRootUrl}" title="{'includesHeader_home_title'|lang}">
+  <a class="masthead-link" href="{$setting.siteHomeUrl}" title="{'includesHeader_home_title'|lang}">
     <picture>
 {if $appearance.masthead.small}
       <source media="(max-width: 640px)" srcset="{$appearance.masthead.small.src}" width="{$appearance.masthead.small.w}" height="{$appearance.masthead.small.h}" />

@@ -4,8 +4,8 @@
 <a href="{'/site/topRank'|url}" class="link_showarbo">{'siteTopRank_arbo'|lang}</a>
 {if $pageRank} &gt; <span>&#9733; {$pageRank}/5</span>{/if}{/capture}
 {* Chaque note a sa page : son titre et son h1 le disent, sinon cinq pages portent le même titre *}
-{capture assign="h1"}{'siteTopRank_h1'|lang}{if $pageRank} : {$pageRank}/5{/if}{/capture}
-{capture assign="pageTitle"}{'siteTopRank_html_title'|lang}{if $pageRank} : {$pageRank}/5{/if}{/capture}
+{capture assign="h1"}{'siteTopRank_h1'|lang}{if $pageRank}{'punct_colon'|lang}{$pageRank}/5{/if}{/capture}
+{capture assign="pageTitle"}{'siteTopRank_html_title'|lang}{if $pageRank}{'punct_colon'|lang}{$pageRank}/5{/if}{/capture}
 {include file="includes/pageTop.tpl" title=$pageTitle searchEngine=1 adPlace="overSitesList"}
 
 <div class="quality-score-nav">

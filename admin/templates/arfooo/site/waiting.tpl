@@ -15,7 +15,7 @@ setting.skipAutoRefresh = true;
 {include file='includes/pageTop.tpl' page="index" menu="index" title=" $totalCount {'siteWaiting_html_title'|lang}" h1=$waitingTitle}
 
 {if $missingReason}<p class="quality-alert"><strong>{'siteWaiting_missing_reason'|lang}</strong> ({$missingReason})</p>{/if}
-{if $correctionCount}<p>{'siteWaiting_corrections_pending'|lang} : <strong>{$correctionCount}</strong></p>{/if}
+{if $correctionCount}<p>{'siteWaiting_corrections_pending'|lang}{'punct_colon'|lang}<strong>{$correctionCount}</strong></p>{/if}
 
 {* Décision pour les fiches cochées : barre collée en haut de la liste ; chaque carte a aussi ses boutons directs *}
 <form action="{'/admin/site/updateSiteState'|url}" method="post" id="waitingSitesForm">

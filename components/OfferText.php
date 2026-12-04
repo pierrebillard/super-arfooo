@@ -50,6 +50,6 @@ class OfferText
     /** Nombre de caractères lisible : « 6 000 » (espace fine) ou « 6,000 » */
     public static function chars($n)
     {
-        return Config::get('language') === 'en' ? number_format($n, 0, '.', ',') : number_format($n, 0, ',', "\u{202F}");
+        return Lang::current() === 'en' ? number_format($n, 0, '.', ',') : number_format($n, 0, ',', "\u{202F}");
     }
 }

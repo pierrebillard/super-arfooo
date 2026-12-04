@@ -1,6 +1,6 @@
 {capture assign="headData"}{include file='includes/headFormTool.tpl'}{/capture}
 {capture assign="crumbs"}<a href="{'/admin/user'|url}">{'menuMenuHeader_users'|lang}</a> &gt; <a href="{'/admin/user/moderator'|url}">{'menuLeftUsers_moderators'|lang}</a> &gt; {$moderator.email}{/capture}
-{capture assign="h1"}{'userEditModerator_h1'|lang} : {$moderator.email}{/capture}
+{capture assign="h1"}{'userEditModerator_h1'|lang}{'punct_colon'|lang}{$moderator.email}{/capture}
 {include file='includes/pageTop.tpl' page="user" menu="users" title="{'userEditModerator_html_title'|lang}"}
 
 {* Adresse d'un modérateur *}

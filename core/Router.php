@@ -56,8 +56,9 @@ class Router
     /**
      * Adresse interne en adresse lisible, avec le dossier de l'annuaire si $absolute.
      * $urlParts peut être un tableau pour sprintf (les « / » des valeurs deviennent des espaces).
+     * L'adresse porte le préfixe de la langue de la page (« /en »), ou celui de $lang (1.7.0).
      */
-    public static function getRewrittedUrl($urlParts, $absolute = true)
+    public static function getRewrittedUrl($urlParts, $absolute = true, $lang = null)
     {
         if (is_array($urlParts)) {
             $format = array_shift($urlParts);
@@ -72,6 +73,10 @@ class Router
 
         if (self::$reverseRewrites) {
             $url = str_replace("\\", "/", self::firstRewrite(self::$reverseRewrites, $url));
+        }
+        // Administration et modération : jamais de préfixe de langue (elles restent dans la langue par défaut)
+        if (!preg_match('#^/(admin|moderation)(/|$)#', $url)) {
+            $url = Lang::prefix($lang) . $url;
         }
         if (!Config::get("urlRewriting")) {
             $url = "/index.php" . $url;

@@ -3510,3 +3510,24 @@ body#login #bottom_login.login-footer {
   #middle #ads_left, #middle #ads_right, #middle #ads_middle { grid-column: 1; grid-row: auto; border: 0; border-bottom: 1px dashed var(--line-strong); }
   #middle #ads_top1 { flex-wrap: wrap; }
 }
+
+/* Traductions (1.7.0) : filtres, barres de progression, liste modifiable */
+.translation-filter { display: flex; flex-wrap: wrap; gap: .6em 1.2em; align-items: flex-end; }
+.translation-filter label { display: inline-flex; flex-direction: column; gap: .2em; }
+.translation-filter label.inline-check { flex-direction: row; align-items: center; }
+.translation-stats ul { list-style: none; margin: .4em 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .3em 1.5em; }
+.translation-stats li.is-current a { font-weight: bold; }
+.translation-bar { display: inline-block; width: 90px; height: 8px; border-radius: 999px; background: var(--color-bg-alt); vertical-align: middle; overflow: hidden; }
+.translation-bar span { display: block; height: 100%; background: var(--color-success); }
+.translation-table td { vertical-align: top; }
+.translation-table .translation-key code { font-size: .8em; word-break: break-all; }
+.translation-table .translation-ref { white-space: pre-wrap; max-width: 32em; font-size: .9em; color: var(--ink-3); }
+.translation-table .translation-value input[type="text"], .translation-table .translation-value textarea { width: 100%; box-sizing: border-box; }
+.translation-status { display: inline-block; font-size: .8em; padding: .1em .5em; border-radius: 999px; white-space: nowrap; }
+.translation-status--db { background: var(--color-success-bg); color: var(--color-success); }
+.translation-status--file { background: var(--color-bg-alt); color: var(--ink-3); }
+.translation-status--missing { background: var(--color-primary-bg); color: var(--color-primary-dark); }
+.translation-actions { position: sticky; bottom: 0; padding: .6em 0; background: var(--color-bg, #fff); }
+.translation-add label, .translation-import label { margin-right: 1em; }
+.guide-lang { display: inline-block; padding: 0 .4em; border-radius: 4px; background: var(--color-bg-alt); text-transform: uppercase; }
+.category-lang-head th { text-align: left; padding-top: 1em; }

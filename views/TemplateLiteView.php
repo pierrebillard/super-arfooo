@@ -51,7 +51,7 @@ class TemplateLiteView extends View
         $tpl->assign("assetTemplateName", $parentName !== "" ? $parentName : $templateName);
         $tpl->assign("themeInfo", $themeInfo);
 
-        $tpl->compile_dir = CODE_ROOT_DIR . "compiled/" . $controller->localDir . $templateName . "_template/" . Config::get("language");
+        $tpl->compile_dir = CODE_ROOT_DIR . "compiled/" . $controller->localDir . $templateName . "_template/" . Lang::current();
         if (!is_dir($tpl->compile_dir)) {
             @mkdir($tpl->compile_dir, 0755, true);
         }

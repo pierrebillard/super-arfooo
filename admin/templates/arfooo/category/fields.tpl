@@ -1,9 +1,12 @@
 {* Champs d'une catégorie, communs à la création (category/index.tpl) et à la modification (category/edit.tpl).
-   Paramètre catEdit : 1 en modification (nom en deux langues ; valeurs posées par editOnLoad.js) *}
+   Paramètre catEdit : 1 en modification (nom en deux langues ; valeurs posées par editOnLoad.js ; le nom anglais passe dans le bloc « English » de edit.tpl quand l'anglais est actif) *}
 {assign var="info" value="/templates/$templateName/images/icone_info.gif"|resurl}
-{capture assign="rowLabel"}{'categoryEdit_category_name'|lang}{if $catEdit} (FR){/if}{/capture}{capture assign="rowField"}<input type="text" class="input_text_large" name="name" value="" />{/capture}
+{capture assign="rowLabel"}{'categoryEdit_category_name'|lang}{if $catEdit} ({$defaultLangCode}){/if}{/capture}{capture assign="rowField"}<input type="text" class="input_text_large" name="name" value="" />{/capture}
 {include file='includes/row.tpl'}
-{if $catEdit}
+{* Adresse libre : envoyée avec le formulaire et gardée telle quelle tant qu'on ne la change pas (vide en création : tirée du nom) *}
+{capture assign="rowLabel"}{'categoryEdit_url_name'|lang}{if $catEdit} ({$defaultLangCode}){/if} <span class="field-info aide" data-tooltip="{'categoryEdit_url_name_help'|lang}"></span>{/capture}{capture assign="rowField"}<input type="text" class="input_text_large" name="urlName" value="{if $catEdit}{$category.urlName|escape}{/if}" spellcheck="false" />{/capture}
+{include file='includes/row.tpl'}
+{if $catEdit && !$nameEnInTabs}
 {capture assign="rowLabel"}{'categoryEdit_category_name_en'|lang} (EN){/capture}{capture assign="rowField"}<input type="text" class="input_text_large" name="nameEn" value="" />{/capture}
 {include file='includes/row.tpl'}
 {/if}

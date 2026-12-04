@@ -65,7 +65,7 @@ class NewsletterController extends AppController
             $this->set("message", _t("Check your inbox and click on remove link"));
         }
         $this->set("status", "ok");
-        $this->set("redirectUrl", Config::get("siteRootUrl"));
+        $this->set("redirectUrl", Lang::homeUrl());
     }
 
     private function confirmLink($action, $verification)

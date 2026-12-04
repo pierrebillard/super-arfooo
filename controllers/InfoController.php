@@ -43,6 +43,27 @@ class InfoController extends AppController
         }
         $this->set("legalNotice", $message);
         $this->set("legalNoticeHtml", $html);
+        $this->setAlternates('/info/legalNotice', 'hasLegalNotice');
+    }
+
+    /**
+     * Page rédigée dans certaines langues seulement (1.7.0) : hreflang et sélecteur vers les langues où elle a un
+     * texte ($has : méthode de CustomMessageModel qui le dit, dans la langue en cours)
+     */
+    private function setAlternates($internal, $has)
+    {
+        if (!Lang::isMultilingual()) {
+            return;
+        }
+        $alternates = array();
+        foreach (Lang::active() as $lang) {
+            if (Lang::using($lang, function () use ($has) {
+                return $this->customMessage->$has();
+            })) {
+                $alternates[$lang] = Lang::urlFor($lang, $internal);
+            }
+        }
+        $this->set("languageAlternates", $alternates);
     }
 
     /**
@@ -62,5 +83,6 @@ class InfoController extends AppController
             $html = nl2br($html);
         }
         $this->set("aboutHtml", $html);
+        $this->setAlternates('/info/about', 'hasAboutPage');
     }
 }

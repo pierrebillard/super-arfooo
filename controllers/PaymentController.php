@@ -150,7 +150,7 @@ class PaymentController extends AppController
         $payment->packageId = $package->packageId;
         $payment->amount = $package->amount;
         $payment->currency = $processors[$processorId]['currency'] ? $processors[$processorId]['currency'] : 'EUR';
-        $payment->description = Appearance::brandName() . ' : '
+        $payment->description = Appearance::brandName() . Lang::colon()
                               . sprintf(_t('payment_item_name'), $package->name);
         $payment->ip = $this->request->getIp();
         $payment->userId = (int) $site->webmasterId;
@@ -225,7 +225,7 @@ class PaymentController extends AppController
         $payment->packageId = $package->packageId;
         $payment->amount = $package->amount;
         $payment->currency = $processor['currency'] ? $processor['currency'] : 'EUR';
-        $payment->description = Appearance::brandName() . ' : '
+        $payment->description = Appearance::brandName() . Lang::colon()
                               . sprintf(_t('payment_item_name'), $package->name);
         $payment->ip = $this->request->getIp();
         $payment->userId = $this->userId;

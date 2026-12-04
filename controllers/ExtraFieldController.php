@@ -42,7 +42,7 @@ class ExtraFieldController extends AppController
         }
         $this->set("searchCategories", $categories);
         if ($mode === "search" && Config::get("geoEnabled")) {
-            $this->set("geoCountries", $this->geoCountry->getActiveCountriesLocalized(Config::get("language")));
+            $this->set("geoCountries", $this->geoCountry->getActiveCountriesLocalized(Lang::current()));
         }
         $this->viewFile = $mode;
     }

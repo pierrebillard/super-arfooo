@@ -112,7 +112,7 @@
 	<td>{$ad.slot}</td>
 	<td>{$ad.title}</td>
 	<td>{$ad.email}</td>
-	<td>{$ad.statusText}{if $ad.reason} : {$ad.reason}{/if}</td>
+	<td>{$ad.statusText}{if $ad.reason}{'punct_colon'|lang}{$ad.reason}{/if}</td>
 </tr>
 {/foreach}
 {include file='includes/listBottom.tpl'}

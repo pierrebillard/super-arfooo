@@ -18,7 +18,7 @@
 <h1>{'autoReview_title'|lang}</h1>
 </div>
 
-{if $reviewed}<p class="text_green"><strong>{'autoReview_done'|lang} : {$reviewed}</strong></p>{/if}
+{if $reviewed}<p class="text_green"><strong>{'autoReview_done'|lang}{'punct_colon'|lang}{$reviewed}</strong></p>{/if}
 
 <div class="column_in">
 <p>{'autoReview_intro'|lang}</p>

@@ -21,7 +21,9 @@ class SettingsForm
         }
         return array(
             array('', '', array(
-                self::row('settingIndex_select_language', array(self::languages('language'))),
+                // Langues de l'annuaire (1.7.0) : langues actives, puis langue par défaut (sans préfixe d'adresse)
+                self::row('settingIndex_active_languages', array(self::activeLanguages('languages')), array('tip' => 'settingIndex_active_languages_desc')),
+                self::row('settingIndex_default_language', array(self::languages('language')), array('tip' => 'settingIndex_default_language_desc')),
                 self::row('settingIndex_dir_title', array(self::text('siteTitle', 'large')), array('tip' => 'settingIndex_dir_title_desc')),
                 self::row('settingIndex_dir_meta_desc', array(self::text('siteDescription', 'large')), array('tip' => 'settingIndex_dir_meta_desc_desc')),
                 self::row('settingIndex_share_image', array(self::text('defaultShareImage', 'large')), array('tip' => 'settingIndex_share_image_desc')),
@@ -232,10 +234,31 @@ class SettingsForm
                     $html .= '<option' . ($o['attr'] !== '' ? ' label="' . $e($o['attr']) . '"' : '') . ' value="' . $e($o['value']) . '">' . $o['label'] . '</option>';
                 }
                 return $html . '</select>';
+            case 'activeLanguages':
+                // Langues actives d'abord, dans leur ordre (celui du sélecteur), puis les autres langues installées
+                $order = array();
+                foreach (Lang::active() as $code) {
+                    if (isset(self::$languages[$code])) {
+                        $order[$code] = self::$languages[$code];
+                    }
+                }
+                $order += self::$languages;
+                $parts = array();
+                // Cases cochées dès le HTML (et non seulement par le JavaScript) : un formulaire enregistré sans script
+                // ne désactive pas les langues
+                $active = Lang::active();
+                foreach ($order as $code => $label) {
+                    $checked = in_array((string) $code, $active, true) ? ' checked="checked"' : '';
+                    $parts[] = '<label><input type="checkbox" name="' . $name . '[]" value="' . $e($code) . '"' . $checked . ' /> ' . $e($label)
+                             . ' <small>(' . $e($code) . ')</small></label>';
+                }
+                // Repère d'un formulaire complet : sans lui, aucune case cochée ne se distinguerait d'un envoi partiel
+                return implode(' &nbsp;&nbsp; ', $parts) . '<input type="hidden" name="' . $name . 'Sent" value="1" />';
             case 'languages':
                 $html = '<select name="' . $name . '">';
+                $current = $name === 'language' ? Lang::default() : (string) Config::get($name, '');
                 foreach (self::$languages as $code => $label) {
-                    $html .= '<option label="' . $e($label) . '" value="' . $e($code) . '">' . $e($label) . "</option>\n";
+                    $html .= '<option label="' . $e($label) . '" value="' . $e($code) . '"' . ((string) $code === $current ? ' selected="selected"' : '') . '>' . $e($label) . "</option>\n";
                 }
                 return $html . '</select>';
             case 'help':
@@ -358,6 +381,12 @@ class SettingsForm
     private static function languages($name)
     {
         return array('type' => 'languages', 'name' => $name);
+    }
+
+    /** Cases des langues actives de l'annuaire (réglage « languages », codes séparés par des virgules) */
+    private static function activeLanguages($name)
+    {
+        return array('type' => 'activeLanguages', 'name' => $name);
     }
 
     private static function help($label)

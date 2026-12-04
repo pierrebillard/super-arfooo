@@ -10,6 +10,9 @@
  * - chaque fiche porte sa dernière date de modification ou de vérification ;
  * - les guides publiés (Annuaire > Guides) et leur liste vont dans sitemap-pages.xml ;
  * - les fichiers sont gardés une heure dans cache/ : aucun bouton à presser après une validation.
+ * Annuaire en plusieurs langues (1.7.0) : un plan par langue (/sitemap.xml, /en/sitemap.xml...), robots.txt les
+ * cite tous. Chaque page qui existe dans toutes les langues porte ses autres versions (xhtml:link hreflang) ; une
+ * fiche ne figure que dans le plan de sa langue ; les guides, en 1.7.0, dans celui de la langue par défaut.
  */
 class SeoSitemap
 {
@@ -45,10 +48,51 @@ class SeoSitemap
         return $path === '' ? '/' : rtrim($path, '/') . '/';
     }
 
-    /** Adresse publique d'un chemin interne (/site/news -> https://exemple.fr/nouveautes.html) */
-    private static function url($internalPath)
+    /** Adresse publique d'un chemin interne (/site/news -> https://exemple.fr/nouveautes.html), dans la langue $lang */
+    private static function url($internalPath, $lang = null)
     {
-        return rtrim((string) Config::get('siteDomainUrl'), '/') . AppRouter::getRewrittedUrl($internalPath);
+        return rtrim((string) Config::get('siteDomainUrl'), '/') . AppRouter::getRewrittedUrl($internalPath, true, $lang);
+    }
+
+    /**
+     * Ligne du plan d'une page qui existe dans chaque langue : array(adresse, date, array(langue => adresse)).
+     * $urlOf : function ($lang) qui donne l'adresse de la page dans une langue.
+     */
+    private static function entry(callable $urlOf, $lastmod = '')
+    {
+        $alternates = array();
+        if (Lang::isMultilingual()) {
+            foreach (Lang::active() as $lang) {
+                $alternates[$lang] = $urlOf($lang);
+            }
+        }
+        return array($urlOf(Lang::current()), $lastmod, $alternates);
+    }
+
+    /** Ligne du plan d'une page qui n'existe que dans certaines langues ($langs) : ses versions dans ces langues */
+    private static function entryIn(array $langs, callable $urlOf, $lastmod = '')
+    {
+        $alternates = array();
+        if (Lang::isMultilingual() && count($langs) > 1) {
+            foreach ($langs as $lang) {
+                $alternates[$lang] = $urlOf($lang);
+            }
+        }
+        return array($urlOf(Lang::current()), $lastmod, $alternates);
+    }
+
+    /** Ligne du plan d'un chemin interne présent dans chaque langue */
+    private static function pageEntry($internalPath, $lastmod = '')
+    {
+        return self::entry(function ($lang) use ($internalPath) {
+            return self::url($internalPath, $lang);
+        }, $lastmod);
+    }
+
+    /** Champs d'une fiche à lire pour son adresse : sa langue en plus quand la base l'a */
+    private static function siteFields($fields)
+    {
+        return Lang::hasColumns() ? $fields . ', language' : $fields;
     }
 
     /** Identifiants des catégories qui contiennent au moins une fiche validée, directement ou dans une sous-catégorie */
@@ -146,7 +190,7 @@ class SeoSitemap
             $out[] = '';
         }
         $intro = Model::factoryInstance('customMessage')->findByPk('directoryDescription');
-        $intro = $intro ? $txt($intro->description) : '';
+        $intro = $intro ? $txt(CustomMessageModel::translate('directoryDescription', $intro)->description) : '';
         if ($intro !== '') {
             $out[] = mb_substr($intro, 0, 1200, 'UTF-8');
             $out[] = '';
@@ -155,7 +199,8 @@ class SeoSitemap
         // Familles et rubriques, dans l'ordre de l'annuaire
         $c = new Criteria();
         $c->addOrder('position, name');
-        $all = Model::factoryInstance('category')->findAll($c, 'categoryId, parentCategoryId, name, urlName, description, metaDescription');
+        $all = Model::factoryInstance('category')->findAll($c, 'categoryId, parentCategoryId, name, nameEn, urlName, description, metaDescription, navigationName');
+        CategoryModel::localizeCategories($all, Lang::current());
         $nonEmpty = array_flip(self::nonEmptyCategoryIds());
         $min = self::emptyCategoryMinWords();
         $keep = function ($cat) use ($nonEmpty, $min) {
@@ -181,7 +226,8 @@ class SeoSitemap
         }
 
         // Guides, blog et articles invités publiés (depuis la 1.6.1 : ils manquaient jusque-là) : un titre par sorte,
-        // le lien de sa liste, puis chaque page avec sa description, dans l'ordre de la liste publique (100 au plus)
+        // le lien de sa liste, puis chaque page avec sa description, dans l'ordre de la liste publique (100 au plus).
+        // Depuis la 1.7.0, chaque langue liste ses propres pages.
         foreach (GuideModel::KINDS as $kind) {
             $published = Model::factoryInstance('guide')->getPublished($kind);
             if (!$published) {
@@ -236,7 +282,7 @@ class SeoSitemap
         $c->addOrder('creationDate DESC');
         $c->setLimit(50);
         $siteModel = Model::factoryInstance('site');
-        $sites = $siteModel->findAll($c, 'siteId, siteTitle, shortDescription, categoryId');
+        $sites = $siteModel->findAll($c, self::siteFields('siteId, siteTitle, shortDescription, categoryId'));
         if ($sites) {
             // Catégories parentes : elles font partie de l'adresse de la fiche (même méthode que siteUrls)
             $siteModel->attachParents($sites);
@@ -247,13 +293,15 @@ class SeoSitemap
             }
             $out[] = '';
         }
-        $out[] = _t('llms_sitemap') . ' ' . self::root() . 'sitemap.xml';
+        $out[] = _t('llms_sitemap') . ' ' . Lang::homeUrl() . 'sitemap.xml';
         return implode("\n", $out) . "\n";
     }
 
+    /** Fiches validées de la langue du plan (toutes avec une seule langue) */
     public static function sitesCount()
     {
-        return (int) self::db()->sqlGet("SELECT COUNT(*) FROM " . self::table('sites') . " WHERE status = 'validated'");
+        return (int) self::db()->sqlGet("SELECT COUNT(*) FROM " . self::table('sites') . " WHERE status = 'validated' AND "
+            . Lang::siteLanguageSql(Lang::current()));
     }
 
     /** Liste des fichiers du plan : array('pages', 'categories', 'sites-1', ...) */
@@ -279,7 +327,8 @@ class SeoSitemap
         if ($part !== 'index' && !in_array($part, self::parts(), true)) {
             return null;
         }
-        $cache = CODE_ROOT_DIR . 'cache/sitemap-' . $part . '.xml';
+        // Un fichier par langue : sitemap-pages.xml dans la langue par défaut, sitemap-en-pages.xml en anglais
+        $cache = CODE_ROOT_DIR . 'cache/sitemap-' . (Lang::isDefault() ? '' : Lang::current() . '-') . $part . '.xml';
         if (is_file($cache) && (time() - filemtime($cache)) < self::CACHE_SECONDS) {
             return file_get_contents($cache);
         }
@@ -311,18 +360,34 @@ class SeoSitemap
         $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
              . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach (self::parts() as $part) {
-            $out .= ' <sitemap><loc>' . self::e(self::root() . 'sitemap-' . $part . '.xml') . "</loc></sitemap>\n";
+            $out .= ' <sitemap><loc>' . self::e(Lang::homeUrl() . 'sitemap-' . $part . '.xml') . "</loc></sitemap>\n";
         }
         return $out . "</sitemapindex>\n";
     }
 
+    /**
+     * Fichier du plan. Une ligne : array(adresse, date) ou array(adresse, date, array(langue => adresse)) pour une
+     * page qui existe dans chaque langue (ses versions, plus x-default : la langue par défaut).
+     */
     private static function buildUrlset(array $urls)
     {
+        $multilingual = Lang::isMultilingual();
         $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
-             . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+             . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+             . ($multilingual ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : '') . '>' . "\n";
         foreach ($urls as $u) {
+            $links = '';
+            if ($multilingual && !empty($u[2])) {
+                foreach ($u[2] as $lang => $href) {
+                    $links .= '<xhtml:link rel="alternate" hreflang="' . self::e($lang) . '" href="' . self::e($href) . '"/>';
+                }
+                $default = Lang::default();
+                if (isset($u[2][$default])) {
+                    $links .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . self::e($u[2][$default]) . '"/>';
+                }
+            }
             $out .= ' <url><loc>' . self::e($u[0]) . '</loc>'
-                  . (!empty($u[1]) ? '<lastmod>' . self::e($u[1]) . '</lastmod>' : '') . "</url>\n";
+                  . (!empty($u[1]) ? '<lastmod>' . self::e($u[1]) . '</lastmod>' : '') . $links . "</url>\n";
         }
         return $out . "</urlset>\n";
     }
@@ -335,7 +400,9 @@ class SeoSitemap
     /** Pages générales : accueil et pages de liste activées dans les réglages */
     private static function pageUrls()
     {
-        $urls = array(array(self::root(), self::lastSiteDate()));
+        $urls = array(self::entry(function ($lang) {
+            return Lang::homeUrl($lang);
+        }, self::lastSiteDate()));
         $pages = array(
             'newsEnabled' => '/site/news',
             'allCategoriesPageEnabled' => '/category/showAll',
@@ -346,38 +413,56 @@ class SeoSitemap
         );
         foreach ($pages as $setting => $path) {
             if (Config::get($setting) && self::listPageHasSites($path)) {
-                $urls[] = array(self::url($path), '');
+                $urls[] = self::pageEntry($path);
             }
         }
-        $urls[] = array(self::url('/webmaster/chooseSiteType'), '');
+        $urls[] = self::pageEntry('/webmaster/chooseSiteType');
         // Navigation par localité et page des emplacements publicitaires, quand elles sont ouvertes
         // (la page des pays seulement si au moins une fiche est rattachée à un lieu : sinon elle est hors de Google)
         if (self::hasGeoPages()) {
-            $urls[] = array(self::url('/geo/index'), '');
+            $urls[] = self::pageEntry('/geo/index');
         }
         if (SponsoredAds::forSale()) {
-            $urls[] = array(self::url('/advertise'), '');
+            $urls[] = self::pageEntry('/advertise');
         }
         // Pages d'information indexées : à propos et mentions légales (une fois rédigées), contact (s'il est ouvert)
+        // (1.7.0 : dans les langues où elles sont rédigées, traduites ou non)
         $messages = Model::factoryInstance('customMessage');
+        $written = function ($has) use ($messages) {
+            $langs = array();
+            foreach (Lang::active() as $lang) {
+                if (Lang::using($lang, function () use ($messages, $has) {
+                    return $messages->$has();
+                })) {
+                    $langs[] = $lang;
+                }
+            }
+            return $langs;
+        };
         if ($messages->hasAboutPage()) {
-            $urls[] = array(self::url('/info/about'), '');
+            $urls[] = self::entryIn($written('hasAboutPage'), function ($lang) {
+                return self::url('/info/about', $lang);
+            });
         }
         if (Config::get('contactPageEnabled')) {
-            $urls[] = array(self::url('/contact'), '');
+            $urls[] = self::pageEntry('/contact');
         }
         if ($messages->hasLegalNotice()) {
-            $urls[] = array(self::url('/info/legalNotice'), '');
+            $urls[] = self::entryIn($written('hasLegalNotice'), function ($lang) {
+                return self::url('/info/legalNotice', $lang);
+            });
         }
         // Conditions d'utilisation : page toujours ouverte et indexée, absente du plan jusqu'à la 1.3.3
-        $urls[] = array(self::url('/info/useCondition'), '');
+        $urls[] = self::pageEntry('/info/useCondition');
         if (PartnerModel::onPage() && Model::factoryInstance('partner')->hasVisible()) {
-            $urls[] = array(self::url('/partner'), '');
+            $urls[] = self::pageEntry('/partner');
         }
         // Guides, billets du blog et articles invités publiés (1.6.0 pour les deux derniers) : la liste de chaque
-        // sorte, puis chaque page avec sa date de dernière modification
+        // sorte, puis chaque page avec sa date de dernière modification. Depuis la 1.7.0, le plan d'une langue
+        // reprend les pages écrites dans cette langue ; une page et ses traductions se citent (xhtml:link).
+        $guideModel = Model::factoryInstance('guide');
         foreach (array('guide', 'blog', 'article') as $kind) {
-            $guides = Model::factoryInstance('guide')->getPublished($kind);
+            $guides = $guideModel->getPublished($kind);
             if (!$guides) {
                 continue;
             }
@@ -387,9 +472,14 @@ class SeoSitemap
             foreach ($guides as $g) {
                 $day = self::day(!empty($g['updateDate']) ? $g['updateDate'] : $g['publishDate']);
                 $last = max($last, $day);
-                $guideUrls[] = array(self::url($section['show'] . $g['slug']), $day);
+                $alternates = Lang::isMultilingual() ? $guideModel->translationsOf($g + array('kind' => $kind)) : array();
+                $guideUrls[] = array(self::url($section['show'] . $g['slug']), $day, count($alternates) > 1 ? $alternates : array());
             }
-            $urls[] = array(self::url($section['list']), $last);
+            // Liste : dans chaque langue qui a des pages de cette sorte
+            $langs = $guideModel->languagesWithPublished($kind);
+            $urls[] = self::entryIn($langs, function ($lang) use ($section) {
+                return self::url($section['list'], $lang);
+            }, $last);
             $urls = array_merge($urls, $guideUrls);
         }
         return $urls;
@@ -452,7 +542,9 @@ class SeoSitemap
         $urls = array();
         foreach (Model::factoryInstance('category')->findAll($c, 'categoryId, name, urlName') as $category) {
             $id = (int) $category['categoryId'];
-            $urls[] = array(AppRouter::getObjectUrl($category, 'category', true), isset($dates[$id]) ? $dates[$id] : '');
+            $urls[] = self::entry(function ($lang) use ($category) {
+                return AppRouter::getObjectUrl($category, 'category', true, $lang);
+            }, isset($dates[$id]) ? $dates[$id] : '');
         }
         return $urls;
     }
@@ -482,7 +574,7 @@ class SeoSitemap
         foreach ((array) self::db()->sqlGetAll("SELECT c.code, MAX(" . self::LAST_DATE . ") AS d FROM $sites s"
             . " JOIN " . self::table('geo_countries') . " c ON c.countryId = s.geoCountryId AND c.active = '1'"
             . " WHERE s.status = 'validated' GROUP BY c.code ORDER BY c.code") as $row) {
-            $urls[] = array(self::url('/geo/country/' . strtolower((string) $row['code'])), self::day($row['d']));
+            $urls[] = self::pageEntry('/geo/country/' . strtolower((string) $row['code']), self::day($row['d']));
         }
         // Régions et départements : la date d'un département remonte à sa région
         $regions = array();
@@ -507,14 +599,14 @@ class SeoSitemap
         }
         ksort($regions);
         foreach ($regions as $id => $region) {
-            $urls[] = array(self::url('/geo/region/' . $id . '/' . NameTool::strToAscii($region['name'])), self::day($region['d']));
+            $urls[] = self::pageEntry('/geo/region/' . $id . '/' . NameTool::strToAscii($region['name']), self::day($region['d']));
         }
         foreach ((array) self::db()->sqlGetAll("SELECT ci.cityId, ci.name, MAX(" . self::LAST_DATE . ") AS d FROM $sites s"
             . " JOIN " . self::table('geo_cities') . " ci ON ci.cityId = s.geoCityId"
             . " JOIN " . self::table('geo_regions') . " cr ON cr.regionId = ci.regionId"
             . " JOIN " . self::table('geo_countries') . " c ON c.countryId = cr.countryId AND c.active = '1'"
             . " WHERE s.status = 'validated' GROUP BY ci.cityId, ci.name ORDER BY ci.cityId LIMIT " . self::GEO_MAX) as $row) {
-            $urls[] = array(self::url('/geo/city/' . (int) $row['cityId'] . '/' . NameTool::strToAscii($row['name'])), self::day($row['d']));
+            $urls[] = self::pageEntry('/geo/city/' . (int) $row['cityId'] . '/' . NameTool::strToAscii($row['name']), self::day($row['d']));
         }
         return array_slice($urls, 0, self::GEO_MAX);
     }
@@ -524,11 +616,15 @@ class SeoSitemap
         $offset = max(0, $fileNumber - 1) * self::SITES_PER_FILE;
         $c = new Criteria();
         $c->add('status', 'validated');
+        // Fiches de la langue du plan seulement : une fiche n'existe que dans sa langue
+        if (Lang::isMultilingual()) {
+            $c->add(Lang::siteLanguageSql(Lang::current()));
+        }
         $c->addOrder('siteId');
         $c->setLimit(self::SITES_PER_FILE);
         $c->setOffset($offset);
         $siteModel = Model::factoryInstance('site');
-        $sites = $siteModel->findAll($c, 'siteId, siteTitle, categoryId, creationDate, verifiedDate, lastModifiedDate');
+        $sites = $siteModel->findAll($c, self::siteFields('siteId, siteTitle, categoryId, creationDate, verifiedDate, lastModifiedDate'));
         $siteModel->attachParents($sites);
         $urls = array();
         foreach ($sites as $site) {
@@ -553,7 +649,13 @@ class SeoSitemap
             $lines[] = 'Disallow: ' . $base . $path;
         }
         $lines[] = '';
+        // Un plan par langue active (1.7.0), celui de la langue par défaut d'abord
         $lines[] = 'Sitemap: ' . self::root() . 'sitemap.xml';
+        foreach (Lang::active() as $lang) {
+            if ($lang !== Lang::default()) {
+                $lines[] = 'Sitemap: ' . Lang::homeUrl($lang) . 'sitemap.xml';
+            }
+        }
         return implode("\n", $lines) . "\n";
     }
 }

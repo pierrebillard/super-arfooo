@@ -17,6 +17,10 @@ class FrontController extends Controller
     private $executeDir = "";
     /** Dossier de l'annuaire sur le serveur (« /arfooo »), vide à la racine */
     private $websiteDir = "";
+    /** Préfixe de langue de l'adresse demandée (« /en »), vide pour la langue par défaut */
+    private $languagePrefix = "";
+    /** Adresse demandée sans son préfixe de langue (null : celle de la requête) */
+    private $requestUri = null;
     private $lastUrl;
     /** Contrôleurs déjà créés pendant la page */
     private $controllers = array();
@@ -35,6 +39,9 @@ class FrontController extends Controller
         $path = (string) parse_url((string) Config::get("siteRootUrl"), PHP_URL_PATH);
         $path = rtrim($path, "/");
         $this->websiteDir = $path !== "" ? "/" . ltrim($path, "/") : "";
+        $this->detectLanguage();
+        // Accueil dans la langue de la page (liens « accueil » des gabarits)
+        Config::set("siteHomeUrl", Lang::homeUrl());
     }
 
     public function setRouter($router)
@@ -70,14 +77,19 @@ class FrontController extends Controller
         }
         $errorHandler->setOption('displayError', (bool) Config::get('errorHandlerDisplayErrorEnabled'));
 
+        // Langue par défaut (réglage « language ») gardée à part : Config "language" devient la langue de la page
+        Config::set("defaultLanguage", Lang::clean((string) Config::get("language")) ?: Lang::clean((string) Config::get("DEFAULT_LANGUAGE")));
+        // Textes traduits dans Annuaire > Traductions : lus avant les fichiers de langue (1.7.0)
+        PhraseTranslation::register();
+        Lang::reset();
+        Lang::setCurrent(Lang::default());
+
         $this->applyLanguage();
     }
 
     /**
-     * Langue de l'annuaire : celle du réglage de l'administration, pour tout le monde. Un annuaire est en
-     * français ou en anglais, pas les deux : il n'y a plus de sélecteur de langue. Une ancienne adresse en
-     * ?setlang=... est renvoyée pour de bon vers la même page sans ce paramètre, et le choix qu'un visiteur
-     * avait fait avec l'ancien sélecteur (session, témoin) est oublié.
+     * Le choix qu'un visiteur avait fait avec le sélecteur d'Arfooo (session, témoin) est oublié : la langue
+     * de la page vient de son adresse (detectLanguage).
      */
     private function applyLanguage()
     {
@@ -89,21 +101,70 @@ class FrontController extends Controller
             setcookie('arfooo_lang', '', array('expires' => time() - 3600, 'path' => '/',
                                                'secure' => Response::isHttps(), 'samesite' => 'Lax'));
         }
+    }
+
+    /**
+     * Langue de la page, d'après le début de son adresse (1.7.0) : la langue par défaut n'a pas de préfixe, une
+     * autre langue active répond sous /xx/ (/en/, /en/nouveautes.html ; sans réécriture d'adresses :
+     * /index.php/en/...). « /en » sans barre finale renvoie pour de bon vers « /en/ ». Un préfixe d'une langue
+     * qui n'est pas active n'est pas reconnu : l'adresse suit son chemin habituel (catégorie, sinon 404).
+     * Une ancienne adresse en ?setlang=xx renvoie pour de bon vers la même page dans cette langue si elle est
+     * active, sinon vers la même page sans ce paramètre.
+     */
+    private function detectLanguage()
+    {
+        if (PHP_SAPI === 'cli' || !isset($_SERVER['REQUEST_URI'])) {
+            return;
+        }
+        $uri = (string) $_SERVER['REQUEST_URI'];
+        $mark = strpos($uri, '?');
+        $query = $mark === false ? '' : substr($uri, $mark);
+        $path = (string) strtok($uri, '?');
+        $dir = ($this->websiteDir !== '' && strncmp($path, $this->websiteDir, strlen($this->websiteDir)) === 0) ? $this->websiteDir : '';
+        $rest = substr($path, strlen($dir));
+        $indexPhp = '';
+        $inner = $rest;
+        if (Lang::isMultilingual() && preg_match('#^(/index\.php)?/([a-z]{2})(/.*)?$#', $rest, $m)
+            && $m[2] !== Lang::default() && Lang::isActive($m[2])) {
+            if (!isset($m[3]) || $m[3] === '') {
+                $this->redirect($dir . $m[1] . '/' . $m[2] . '/' . $query, 301);
+            }
+            Lang::setCurrent($m[2]);
+            $this->languagePrefix = '/' . $m[2];
+            $indexPhp = $m[1];
+            $inner = $m[1] . $m[3];
+            $this->requestUri = $dir . $inner . $query;
+        }
 
         if (isset($_GET['setlang'])) {
-            $query = $_GET;
-            unset($query['setlang']);
-            $qs = http_build_query($query);
+            $wanted = Lang::clean((string) $_GET['setlang']);
+            $target = Lang::isActive($wanted) ? $wanted : Lang::current();
+            $params = $_GET;
+            unset($params['setlang']);
+            $qs = http_build_query($params);
             // Une seule barre en tête : « //autre-site » serait lu par le navigateur comme une adresse externe
-            $path = '/' . ltrim((string) strtok((string) $_SERVER['REQUEST_URI'], '?'), '/\\');
-            $this->redirect($path . ($qs !== '' ? '?' . $qs : ''), 301);
+            $page = '/' . ltrim(preg_replace('#^/index\.php#', '', $inner), '/\\');
+            $withIndex = $indexPhp !== '' || strncmp($inner, '/index.php', 10) === 0 ? '/index.php' : '';
+            $this->redirect('/' . ltrim($dir . $withIndex . Lang::prefix($target) . $page, '/\\') . ($qs !== '' ? '?' . $qs : ''), 301);
         }
+    }
+
+    /** Adresse demandée, sans le préfixe de langue */
+    public function getRequestUri()
+    {
+        return $this->requestUri !== null ? $this->requestUri : (string) $_SERVER["REQUEST_URI"];
+    }
+
+    /** Préfixe de langue de l'adresse demandée (« /en »), vide pour la langue par défaut */
+    public function getLanguagePrefix()
+    {
+        return $this->languagePrefix;
     }
 
     /** Partie de l'adresse qui désigne le contrôleur et l'action (sans dossier ni paramètres GET) */
     private function getUrlParams()
     {
-        $url = (string) $_SERVER["REQUEST_URI"];
+        $url = $this->getRequestUri();
         if ($this->websiteDir !== "" && strncmp($url, $this->websiteDir, strlen($this->websiteDir)) === 0) {
             $url = substr($url, strlen($this->websiteDir));
         }
@@ -113,7 +174,7 @@ class FrontController extends Controller
 
         // L'accueil n'a qu'une adresse : /index.php et /index.html y renvoient pour de bon
         if ($url == "/index.php" || $url == "/index.html") {
-            $this->redirect(Config::get("siteRootUrl"), 301);
+            $this->redirect(Lang::homeUrl(), 301);
         }
         $this->redirectLegacyAddress($url);
         $url = preg_replace("#^/index\.php#", "", $url);
@@ -165,14 +226,14 @@ class FrontController extends Controller
             return;
         }
         if ($url === "/index/") {
-            $this->redirect(Config::get("siteRootUrl"), 301);
+            $this->redirect(Lang::homeUrl(), 301);
         }
         $target = substr($url, 0, -1) . ".html";
         if ($this->router->getControllerActionUrl($target) === $target) {
             return;
         }
         $mark = strpos((string) $_SERVER["REQUEST_URI"], "?");
-        $this->redirect($this->websiteDir . $target . ($mark === false ? "" : substr((string) $_SERVER["REQUEST_URI"], $mark)), 301);
+        $this->redirect($this->websiteDir . $this->languagePrefix . $target . ($mark === false ? "" : substr((string) $_SERVER["REQUEST_URI"], $mark)), 301);
     }
 
     public function setExecuteDir($dir)
@@ -210,9 +271,14 @@ class FrontController extends Controller
     {
         empty($this->router) && $this->setRouter(new Router());
         // Sans adresse donnée : celle de la requête en cours
+        $requested = !$url;
         $url = trim($url ?: $this->getUrlParams(), "/");
         $route = $this->router->getRoute($url);
         $dir = isset($route['executeDir']) ? $route['executeDir'] : "";
+        // Administration, modération, extensions : jamais sous un préfixe de langue, /en/admin/ renvoie vers /admin/
+        if ($requested && $dir !== "" && $this->languagePrefix !== "") {
+            $this->redirect($this->getRequestUri(), 301);
+        }
         if ($dir !== "") {
             $url = preg_replace("#^" . preg_quote($dir, "#") . "/?#", "", $url);
         }

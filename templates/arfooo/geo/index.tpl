@@ -4,7 +4,7 @@
 {include file="includes/header.tpl" title=$title metaDescription=$metaDescription includeSearchEngine=true}
 
 <nav class="show_arbo" aria-label="{'includes_breadcrumb'|lang}">
-<a href="{$setting.siteRootUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a> &gt;
+<a href="{$setting.siteHomeUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a> &gt;
 <a href="{'/geo/index'|url}" class="link_showarbo">{'geo_navigation_title'|lang}</a>
 </nav>
 

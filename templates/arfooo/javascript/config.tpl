@@ -7,10 +7,10 @@ function _t(phrase) {
     return setting.lang[phrase] || phrase;
 }
 
-/** Adresse complète d'un chemin de l'annuaire, par exemple "/site/visit" */
+/** Adresse complète d'un chemin de l'annuaire, par exemple "/site/visit", dans la langue de la page */
 var AppRouter = {
     getRewrittedUrl: function (path) {
-        return setting.siteRootUrl + (setting.urlRewriting ? "" : "/index.php") + path;
+        return setting.siteRootUrl + (setting.urlRewriting ? "" : "/index.php") + (setting.languagePrefix || "") + path;
     }
 };
 {/literal}

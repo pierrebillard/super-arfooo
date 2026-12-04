@@ -36,7 +36,7 @@ class RssController extends AppController
         $channel->addProperty('title', $title);
         $channel->addProperty('link', $link);
         $channel->addProperty('description', $description);
-        $channel->addProperty('language', Config::get('language') === 'en' ? 'en-gb' : 'fr-fr');
+        $channel->addProperty('language', Lang::current() === 'en' ? 'en-gb' : (Lang::current() === 'fr' ? 'fr-fr' : Lang::current()));
         $channel->addProperty('lastBuildDate', date('D, j M Y H:i:s O'));
         $channel->addProperty('generator', 'RSS Generator');
         return array($doc, $channel);
@@ -71,7 +71,7 @@ class RssController extends AppController
     function categoryAction($categoryId)
     {
         $category = $this->openFeed("rssCategoriesEnabled", $this->category, $categoryId)->toArray();
-        $name = utf8_htmlspecialchars($category['name']);
+        $name = utf8_htmlspecialchars(Lang::categoryName($category));
         list($doc, $channel) = $this->channel($name, AppRouter::getObjectUrl($category, "category", true), _t('Category') . ' ' . $name);
         $this->appendSites($channel, $this->siteList->getValidatedSitesInCategory($categoryId));
         $this->output($doc);

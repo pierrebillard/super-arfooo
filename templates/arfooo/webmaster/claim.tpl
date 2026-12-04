@@ -3,7 +3,7 @@
 {include file="includes/header.tpl" title="{'claim_html_title'|lang}" metaDescription="{'claim_html_title'|lang}" metaRobots="noindex, nofollow" bodyClass="page-wide"}
 
 <nav class="show_arbo" aria-label="{'includes_breadcrumb'|lang}">
-<a href="{$setting.siteRootUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a> &gt;
+<a href="{$setting.siteHomeUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a> &gt;
 <a href="{'/webmaster/manage'|url}" class="link_showarbo">{'webmasterManage_arbo'|lang}</a> &gt;
 {'claim_arbo'|lang}
 </nav>

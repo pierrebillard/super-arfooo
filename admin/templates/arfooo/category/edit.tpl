@@ -31,6 +31,27 @@ setting.category = {$categoryJson|htmlspecialchars_decode};
 <col class="col7-1" /><col class="col7-2" />
 <tbody>
 {include file='category/fields.tpl' catEdit=1}
+{* Traductions de la catégorie (1.7.0) : un bloc par langue active autre que celle par défaut *}
+{if $categoryTranslations}
+<tr><td colspan="2"><small>{'categoryEdit_translations_help'|lang}</small></td></tr>
+{foreach from=$categoryTranslations value=t}
+<tr class="category-lang-head"><th colspan="2">{'categoryEdit_translations'|lang}{'punct_colon'|lang}{$t.name} ({$t.code})</th></tr>
+{capture assign="rowField"}<input type="text" class="input_text_large" name="tr[{$t.code}][name]" value="{$t.values.name}" lang="{$t.code}" />{/capture}
+{include file='includes/row.tpl' rowKey="categoryEdit_category_name"}
+{capture assign="rowField"}<input type="text" class="input_text_large" name="tr[{$t.code}][urlName]" value="{$t.values.urlName}" spellcheck="false" />{/capture}
+{include file='includes/row.tpl' rowKey="categoryEdit_url_name"}
+{capture assign="rowField"}<input type="text" class="input_text_large" name="tr[{$t.code}][title]" value="{$t.values.title}" lang="{$t.code}" />{/capture}
+{include file='includes/row.tpl' rowKey="categoryEdit_category_title"}
+{capture assign="rowField"}<input type="text" class="input_text_large" name="tr[{$t.code}][navigationName]" value="{$t.values.navigationName}" lang="{$t.code}" />{/capture}
+{include file='includes/row.tpl' rowKey="categoryEdit_nav"}
+{capture assign="rowField"}<input type="text" class="input_text_large" name="tr[{$t.code}][headerDescription]" value="{$t.values.headerDescription}" lang="{$t.code}" />{/capture}
+{include file='includes/row.tpl' rowKey="categoryEdit_tag_h1"}
+{capture assign="rowField"}<textarea name="tr[{$t.code}][metaDescription]" class="textarea_metas" lang="{$t.code}">{$t.values.metaDescription}</textarea>{/capture}
+{include file='includes/row.tpl' rowKey="categoryEdit_meta"}
+{capture assign="rowField"}<textarea class="textarea_extra_large" name="tr[{$t.code}][description]" cols="50" rows="5" lang="{$t.code}">{$t.values.description}</textarea>{/capture}
+{include file='includes/row.tpl' rowKey="categoryEdit_text_description"}
+{/foreach}
+{/if}
 {capture assign="rowField"}<input type="submit" name="edit" class="button2" value="{'button_edit'|lang}" /> <input type="button" name="delete" class="button2" value="{'button_delete'|lang}" onclick="return $.confirmLinkClick('{'Do you really want to delete it?'|lang}', '{"/admin/category/delete/$category.categoryId"|url}');" />{/capture}
 {include file='includes/row.tpl'}
 </tbody>

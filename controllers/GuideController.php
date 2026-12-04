@@ -20,15 +20,15 @@ class GuideController extends AppController
     const SECTIONS = GuideModel::SECTIONS;
 
     /** Adresse publique de la liste d'une sorte (GuideModel::listUrl, aussi utilisée par l'administration) */
-    static function listUrl($kind)
+    static function listUrl($kind, $lang = null)
     {
-        return GuideModel::listUrl($kind);
+        return GuideModel::listUrl($kind, $lang);
     }
 
-    /** Adresse publique d'une page d'après sa sorte et la fin de son adresse */
-    static function pageUrl($kind, $slug)
+    /** Adresse publique d'une page d'après sa sorte et la fin de son adresse (sous le préfixe de $lang) */
+    static function pageUrl($kind, $slug, $lang = null)
     {
-        return GuideModel::pageUrl($kind, $slug);
+        return GuideModel::pageUrl($kind, $slug, $lang);
     }
 
     function indexAction()
@@ -121,6 +121,12 @@ class GuideController extends AppController
         $this->set("section", self::labels($kind));
         $this->set("sectionUrl", self::listUrl($kind));
         $this->set("canonicalUrl", $origin . self::listUrl($kind));
+        // Liste dans les langues qui ont au moins une page de cette sorte (hreflang et sélecteur de langue)
+        $alternates = array();
+        foreach ($this->guide->languagesWithPublished($kind) as $lang) {
+            $alternates[$lang] = $origin . self::listUrl($kind, $lang);
+        }
+        $this->set("languageAlternates", $alternates);
     }
 
     private function showPage($kind, $slug)
@@ -129,9 +135,16 @@ class GuideController extends AppController
         if (!$guide) {
             return $this->notFound($kind, ($kind === 'blog' ? 'blog/' : 'articles/') . $slug);
         }
+        // Une page n'existe que dans sa langue (1.7.0) : demandée sous le préfixe d'une autre, renvoi vers son adresse
+        $lang = GuideModel::languageOf($guide);
+        if ($lang !== Lang::current()) {
+            $this->redirect($this->siteOrigin() . self::pageUrl($kind, $guide->slug, $lang), 301);
+        }
         $this->requireTrailingSlash($kind, self::pageUrl($kind, $guide->slug));
         $origin = $this->siteOrigin();
         $pageUrl = $origin . self::pageUrl($kind, $guide->slug);
+        // hreflang : seulement entre la page et ses traductions (page d'origine et pages qui la traduisent)
+        $this->set("languageAlternates", $this->guide->translationsOf($guide));
         $image = self::absoluteUrl((string) $guide->imageSrc, $origin);
         list($imageWidth, $imageHeight) = self::imageSize((string) $guide->imageSrc);
 
@@ -225,7 +238,7 @@ class GuideController extends AppController
             'author' => $author,
             'publisher' => $publisher,
             'mainEntityOfPage' => array('@type' => 'WebPage', '@id' => $pageUrl),
-            'inLanguage' => Config::get('language') === 'en' ? 'en' : 'fr',
+            'inLanguage' => Lang::current(),
         );
         if ($image !== '') {
             $article['image'] = $image;

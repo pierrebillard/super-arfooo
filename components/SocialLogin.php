@@ -63,8 +63,10 @@ class SocialLogin
     /** Adresse de retour à déclarer chez le fournisseur (adresse complète de l'annuaire) */
     public static function redirectUri($provider)
     {
-        // Adresse relative à la racine de l'annuaire (sans son dossier) : siteRootUrl le contient déjà
-        return rtrim((string) Config::get('siteRootUrl'), '/') . '/' . AppRouter::getRewrittedUrl('/webmaster/socialLogin/' . $provider, false);
+        // Adresse relative à la racine de l'annuaire (sans son dossier) : siteRootUrl le contient déjà. Toujours dans la
+        // langue par défaut (sans préfixe) : le fournisseur n'accepte que l'adresse déclarée chez lui
+        return rtrim((string) Config::get('siteRootUrl'), '/') . '/'
+            . AppRouter::getRewrittedUrl('/webmaster/socialLogin/' . $provider, false, Lang::default());
     }
 
     /**

@@ -33,7 +33,7 @@ class EmailShield
         if (strpos($body, '@') === false) {
             return $html;
         }
-        $label = htmlspecialchars(Translate::getInstance(Config::get('language'))->getPhrase('emailShield_reveal'), ENT_QUOTES, 'UTF-8');
+        $label = htmlspecialchars(Translate::getInstance(Lang::current())->getPhrase('emailShield_reveal'), ENT_QUOTES, 'UTF-8');
 
         // Liens mailto: entiers (le texte du lien répète souvent l'adresse)
         $body = preg_replace_callback(

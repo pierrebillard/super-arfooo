@@ -9,12 +9,12 @@
 	{else}
 	<div class="column_in_good_version"><strong>{'dbUpdate_done'|lang}</strong> ({$appliedNowCount})</div>
 	{/if}
-	{if $result.backup}<p>{'dbUpdate_backup'|lang} : save/{$result.backup}</p>{/if}
+	{if $result.backup}<p>{'dbUpdate_backup'|lang}{'punct_colon'|lang}save/{$result.backup}</p>{/if}
 {/if}
 
 <div class="column_in">
 <p>{'dbUpdate_intro'|lang}</p>
-<p>{'dbUpdate_applied'|lang} : <strong>{$appliedCount}</strong></p>
+<p>{'dbUpdate_applied'|lang}{'punct_colon'|lang}<strong>{$appliedCount}</strong></p>
 </div>
 
 {* Mises à jour de la base en attente, appliquées d'un seul bouton *}

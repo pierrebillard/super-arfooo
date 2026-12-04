@@ -10,6 +10,8 @@
  * (texte brut et HTML habillé aux couleurs de l'annuaire par components/EmailLayout.php), encodées en base64 (une ligne
  * de plus de 998 caractères, courante en HTML, est refusée par certains serveurs).
  * L'ancien mode de mise au point, qui recopiait chaque e-mail dans inbox.html à la racine du site, est retiré.
+ * Annuaire en plusieurs langues (1.7.0) : chaque e-mail est écrit dans la langue de son destinataire (langue de la
+ * fiche, sinon de son compte), ceux de l'administrateur dans la langue par défaut (recipientLanguage).
  */
 class Mailer extends Model
 {
@@ -51,11 +53,40 @@ class Mailer extends Model
     /** Message type de l'administration (table custommessages), lu une fois par page ; null s'il n'existe pas */
     private function message($messageId)
     {
-        if (!array_key_exists($messageId, $this->messages)) {
+        // Gardé par langue : un même envoi peut écrire à des destinataires de langues différentes
+        $key = Lang::current() . "|" . $messageId;
+        if (!array_key_exists($key, $this->messages)) {
             $message = $this->customMessage->findByPk($messageId);
-            $this->messages[$messageId] = $message ? $message : null;
+            // Titre et texte dans la langue de l'e-mail (Annuaire > Traductions), sinon en anglais, sinon d'origine
+            $this->messages[$key] = $message ? CustomMessageModel::translate($messageId, $message) : null;
         }
-        return $this->messages[$messageId];
+        return $this->messages[$key];
+    }
+
+    /**
+     * Langue d'un e-mail : la langue par défaut pour l'administrateur ; pour un e-mail qui concerne une fiche, la
+     * langue de la fiche ; sinon la langue du compte du destinataire (users.language) ; sinon celle de la page.
+     */
+    private function recipientLanguage($email, $site = null)
+    {
+        if (!Lang::isMultilingual()) {
+            return Lang::current();
+        }
+        $to = self::address($email);
+        if ($to !== "" && $to === self::address($this->adminEmail)) {
+            return Lang::default();
+        }
+        if ($site) {
+            return Lang::siteLanguage($site);
+        }
+        $lang = Lang::ofEmail($to);
+        return $lang !== "" ? $lang : Lang::current();
+    }
+
+    /** Écrit et envoie un e-mail ($send) dans la langue de son destinataire */
+    private function inLanguageOf($email, $site, callable $send)
+    {
+        return Lang::using($this->recipientLanguage($email, $site), $send);
     }
 
     /** Envoie un message type, ses variables remplacées ; false si le message n'existe pas */
@@ -84,13 +115,15 @@ class Mailer extends Model
 
     private function sendTemplate($messageId, $email, $site = null, array $more = array())
     {
-        $message = $this->message($messageId);
-        if (!$message) {
-            return false;
-        }
-        // Les valeurs de $more passent avant celles de la fiche : elles peuvent en remplacer une ([url site] vide...)
-        $body = $this->replaceTags(strtr(self::dropEmptyLines(self::withRequiredTag($messageId, $message->description), $more), $more), $site);
-        return $this->sendEmail($email, $this->replaceTags($message->title, $site, false), $body);
+        return $this->inLanguageOf($email, $site, function () use ($messageId, $email, $site, $more) {
+            $message = $this->message($messageId);
+            if (!$message) {
+                return false;
+            }
+            // Les valeurs de $more passent avant celles de la fiche : elles peuvent en remplacer une ([url site] vide...)
+            $body = $this->replaceTags(strtr(self::dropEmptyLines(self::withRequiredTag($messageId, $message->description), $more), $more), $site);
+            return $this->sendEmail($email, $this->replaceTags($message->title, $site, false), $body);
+        });
     }
 
     /**
@@ -104,19 +137,19 @@ class Mailer extends Model
             // Nom court pour les objets (« Annuaire Super Arfooo : ... ») : nom réglé dans Apparence, sinon le titre
             // de l'annuaire coupé avant « : », « - » ou « | », sinon le domaine
             "[directory short name]" => EmailLayout::shortName(),
-            "[url of your directory]" => (string) Config::get("siteRootUrl"),
+            "[url of your directory]" => Lang::homeUrl(),
         );
         if ($site) {
             $this->site->attachParents($site);
-            $category = $this->category->findByPk($site->categoryId, "categoryId, name, urlName");
+            $category = $this->category->findByPk($site->categoryId, "categoryId, name, nameEn, urlName");
             // Début de la description (100 caractères environ), coupé entre deux mots et suivi de « … »
             // (l'ancien code coupait au 100e caractère, en plein mot, sans rien signaler)
             $description = self::descriptionText($site, 100);
             $values += array(
                 "[site name]" => (string) $site->siteTitle,
-                "[name of the category]" => $category ? (string) $category->name : "",
+                "[name of the category]" => $category ? (string) Lang::categoryName($category) : "",
                 // Adresse complète de la page de la catégorie (« dans la catégorie Agences SEO » devient un lien)
-                "[url of the category]" => $category ? AppRouter::getObjectUrl($category, "category", true) : (string) Config::get("siteRootUrl"),
+                "[url of the category]" => $category ? AppRouter::getObjectUrl($category, "category", true) : Lang::homeUrl(),
                 "[url site details]" => AppRouter::getObjectUrl($site, "siteDetails", true),
                 // Annuaire où l'adresse est facultative (réglage urlMandatory) : « votre site [url site] » garde son sens
                 "[url site]" => (string) $site->url !== "" ? (string) $site->url : (string) $site->siteTitle,
@@ -264,15 +297,17 @@ class Mailer extends Model
         if (!isset(self::$stateMessages[$status])) {
             return false;
         }
-        $message = $this->message(self::$stateMessages[$status]);
-        if (!$subject) {
-            $subject = $message ? $message->title : "";
-        }
-        if (!$description) {
-            $description = $message ? $message->description : "";
-        }
-        $this->context = 'site';
-        return $this->sendEmail($webmasterEmail, $this->replaceTags($subject, $site, false), $this->replaceTags($description, $site));
+        return $this->inLanguageOf($webmasterEmail, $site, function () use ($webmasterEmail, $site, $status, $subject, $description) {
+            $message = $this->message(self::$stateMessages[$status]);
+            if (!$subject) {
+                $subject = $message ? $message->title : "";
+            }
+            if (!$description) {
+                $description = $message ? $message->description : "";
+            }
+            $this->context = 'site';
+            return $this->sendEmail($webmasterEmail, $this->replaceTags($subject, $site, false), $this->replaceTags($description, $site));
+        });
     }
 
     /**
@@ -281,19 +316,21 @@ class Mailer extends Model
      */
     function sendSiteDecision($webmasterEmail, $site, $messageId, $reason, $editUrl = '', $moreTags = array())
     {
-        $message = $this->message($messageId);
-        if (!$message) {
-            return false;
-        }
-        $subject = strtr($this->replaceTags($message->title, $site, false),
-                         array("[reason]" => (string) $reason, "[edit link]" => (string) $editUrl));
-        $inBody = array_merge(array(
-            "[reason]" => nl2br(htmlspecialchars((string) $reason, ENT_QUOTES, 'UTF-8')),
-            "[edit link]" => htmlspecialchars((string) $editUrl, ENT_QUOTES, 'UTF-8'),
-            "[refund]" => '',
-        ), (array) $moreTags);
-        $this->context = 'site';
-        return $this->sendEmail($webmasterEmail, $subject, strtr($this->replaceTags($message->description, $site), $inBody));
+        return $this->inLanguageOf($webmasterEmail, $site, function () use ($webmasterEmail, $site, $messageId, $reason, $editUrl, $moreTags) {
+            $message = $this->message($messageId);
+            if (!$message) {
+                return false;
+            }
+            $subject = strtr($this->replaceTags($message->title, $site, false),
+                             array("[reason]" => (string) $reason, "[edit link]" => (string) $editUrl));
+            $inBody = array_merge(array(
+                "[reason]" => nl2br(htmlspecialchars((string) $reason, ENT_QUOTES, 'UTF-8')),
+                "[edit link]" => htmlspecialchars((string) $editUrl, ENT_QUOTES, 'UTF-8'),
+                "[refund]" => '',
+            ), (array) $moreTags);
+            $this->context = 'site';
+            return $this->sendEmail($webmasterEmail, $subject, strtr($this->replaceTags($message->description, $site), $inBody));
+        });
     }
 
     /** Lien de confirmation d'une adresse (inscription, lettre d'information...) */
@@ -310,7 +347,8 @@ class Mailer extends Model
         $link = htmlspecialchars((string) $link, ENT_QUOTES, 'UTF-8');
         $name = EmailLayout::shortName();
         $this->context = 'account';
-        if (Config::get("language") === "en") {
+        // Texte en français pour un compte en français, en anglais pour toute autre langue
+        if ($this->recipientLanguage($userEmail) !== "fr") {
             return $this->sendEmail($userEmail, $name . ' directory: choose a new password',
                 '<p>Hello,</p><p>A new password was requested for your account. This link works once, for one hour.</p>'
                 . '<p><a href="' . $link . '">Choose my new password</a></p>'
@@ -369,7 +407,9 @@ class Mailer extends Model
     /** Fin d'une tâche de fond : message à l'administrateur */
     private function taskFinished($phrase)
     {
-        return $this->sendEmailToAdmin(_t($phrase), _t($phrase) . _t('You can go in your administration for further informations.'));
+        return Lang::using(Lang::default(), function () use ($phrase) {
+            return $this->sendEmailToAdmin(_t($phrase), _t($phrase) . _t('You can go in your administration for further informations.'));
+        });
     }
 
     /**
@@ -436,7 +476,11 @@ class Mailer extends Model
         }
         // Sujet sur une ligne, en UTF-8 (RFC 2047)
         $plainSubject = EmailLayout::cleanSubject(trim(preg_replace('/[\r\n]+/', ' ', (string) $subject)));
-        list($body, $boundary) = $this->buildBody($plainSubject, $text, $to);
+        // Habillage dans la langue du destinataire, sauf si l'appelant l'a déjà choisie (Lang::using)
+        list($body, $boundary) = Lang::isPinned() ? $this->buildBody($plainSubject, $text, $to)
+            : Lang::using($this->recipientLanguage($to), function () use ($plainSubject, $text, $to) {
+                return $this->buildBody($plainSubject, $text, $to);
+            });
         $this->context = "";
         return $this->transport($to, '=?UTF-8?B?' . base64_encode($plainSubject) . '?=', $body,
                                $this->createMailHeaders($from, $replyTo, $boundary));

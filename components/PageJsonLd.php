@@ -46,7 +46,7 @@ class PageJsonLd
         }
         $root = (string) Config::get('siteRootUrl');
         $data = array('@context' => 'https://schema.org', '@type' => $type, '@id' => $url, 'url' => $url, 'name' => $title,
-                      'inLanguage' => Config::get('language') === 'en' ? 'en' : 'fr',
+                      'inLanguage' => Lang::current(),
                       'isPartOf' => array('@type' => 'WebSite', '@id' => $root . '#site', 'name' => Appearance::brandName(), 'url' => $root));
         $description = $get('#<meta\s+name="description"\s+content="([^"]*)"#i');
         if ($description !== '') {

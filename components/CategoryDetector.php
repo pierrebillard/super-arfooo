@@ -254,10 +254,9 @@ class CategoryDetector
     public static function label($id)
     {
         $voc = self::vocabulary();
-        $en = Config::get('language') === 'en';
         $names = array();
         foreach (self::path($id) as $cid) {
-            $names[] = ($en && $voc['nameEn'][$cid] !== '') ? $voc['nameEn'][$cid] : $voc['name'][$cid];
+            $names[] = Lang::categoryName(array('name' => $voc['name'][$cid], 'nameEn' => $voc['nameEn'][$cid]));
         }
         return implode(' › ', $names);
     }

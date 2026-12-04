@@ -4,7 +4,7 @@ Super Arfooo est un script d'annuaire de sites en PHP, pour PHP 8.2 à 8.5. [Sup
 
 Il est gratuit et open source. Vous pouvez l'installer, le modifier et le redistribuer, à condition de citer ses auteurs : c'est la licence Creative Commons BY 4.0, détaillée dans [LICENSE.md](LICENSE.md).
 
-Version actuelle : **1.5.1**, du 2 décembre 2026. Avant une mise à jour, sauvegardez la base (Système > Sauvegarder la base, dans l'administration) et copiez les fichiers de l'annuaire.
+Version actuelle : **1.7.0**, du 4 décembre 2026. Avant une mise à jour, sauvegardez la base (Système > Sauvegarder la base, dans l'administration) et copiez les fichiers de l'annuaire.
 
 ## Ce que fait Super Arfooo
 
@@ -18,7 +18,7 @@ Les offres payantes (Privilège, VIP et Pro, aux prix que vous fixez) achètent 
 
 Le webmaster colle l'adresse de son site : l'annuaire lit la page d'accueil et choisit la catégorie, avec deux ou trois autres propositions à portée de clic ; s'il donne son SIRET, le code d'activité de l'entreprise confirme ou corrige ce choix. Les listes de catégories restent sous ses yeux, pour vérifier ce choix ou repérer où ranger ses autres sites. Le formulaire ne montre d'abord que trois champs obligatoires, le reste est replié en rubriques, et la saisie est gardée dans le navigateur : une page rechargée ou un onglet fermé par erreur ne fait rien perdre. L'installation propose 2 215 catégories de départ sur trois niveaux (30 familles, 265 sous-catégories, 1 920 activités, dont une famille entière pour l'intelligence artificielle), chacune avec son nom anglais, ses mots de détection et ses codes NAF. Vous pouvez les garder, les renommer, en supprimer ou les importer plus tard dans un annuaire déjà en place.
 
-Neuf thèmes sont livrés et se choisissent dans l'administration : Classique ; Marché (la recherche et les catégories dans l'en-tête, comme sur un site de petites annonces) ; Minuit (fond bleu nuit, jaune vif, menu latéral sur grand écran) ; Console (fond noir, police de code) ; Mystique (indigo et or, cadres ornés, pour l'ésotérisme) ; Orbite (spatial, lueur orange) ; Papier (fond ivoire, titres à empattements) ; Pixel (pixel art aux couleurs pastel) ; Rétro 2000 (fenêtres grises en relief des années 2000). La page Apparence propose ensuite six préréglages (Classique, Maître Fou, Ardoise, Atelier, Lagon, Nuit), à appliquer d'un clic puis à retoucher : couleur, police, arrondis, en-tête clair, sombre ou coloré, mode clair, sombre ou celui de l'appareil du visiteur, logo, icône du site, illustrations et bannière du haut de page. Le tout sans toucher au code. Pour aller plus loin, un thème enfant remplace un seul gabarit et hérite de tout le reste. Un annuaire est en français ou en anglais : la langue se choisit dans les réglages généraux et vaut pour tous les visiteurs.
+Neuf thèmes sont livrés et se choisissent dans l'administration : Classique ; Marché (la recherche et les catégories dans l'en-tête, comme sur un site de petites annonces) ; Minuit (fond bleu nuit, jaune vif, menu latéral sur grand écran) ; Console (fond noir, police de code) ; Mystique (indigo et or, cadres ornés, pour l'ésotérisme) ; Orbite (spatial, lueur orange) ; Papier (fond ivoire, titres à empattements) ; Pixel (pixel art aux couleurs pastel) ; Rétro 2000 (fenêtres grises en relief des années 2000). La page Apparence propose ensuite six préréglages (Classique, Maître Fou, Ardoise, Atelier, Lagon, Nuit), à appliquer d'un clic puis à retoucher : couleur, police, arrondis, en-tête clair, sombre ou coloré, mode clair, sombre ou celui de l'appareil du visiteur, logo, icône du site, illustrations et bannière du haut de page. Le tout sans toucher au code. Pour aller plus loin, un thème enfant remplace un seul gabarit et hérite de tout le reste. Le français et l'anglais sont livrés, et un même annuaire peut servir plusieurs langues (voir « Plusieurs langues », plus bas).
 
 Les fiches se parcourent aussi par localité : pays, régions, villes, avec une carte de France cliquable. Vous choisissez les pays que votre annuaire couvre dans Configurations > Pays couverts (la France seule, les pays francophones, les pays anglophones, ou les 40 pays livrés).
 
@@ -104,6 +104,14 @@ Le plan du site se construit tout seul à l'adresse `/sitemap.xml`, à partir de
 
 IndexNow prévient Bing, Yandex, Seznam et Naver dès qu'une fiche est publiée ou modifiée. Il est coupé par défaut et s'active dans Configurations > IndexNow. Google ne l'utilise pas.
 
+## Plusieurs langues
+
+Depuis la version 1.7.0, un annuaire peut répondre dans plusieurs langues. Cochez-les dans Réglages généraux > Langues de l'annuaire et choisissez la langue par défaut. Celle-ci garde ses adresses sans préfixe ; les autres répondent sous leur code, `/en/` pour l'anglais. Les pages présentes dans chaque langue se signalent aux moteurs par des balises hreflang, le plan du site les liste toutes, et un sélecteur de langue apparaît dans l'en-tête. Avec une seule langue cochée, rien ne change.
+
+Le français et l'anglais sont livrés complets. Pour une autre langue, ajoutez son code dans le menu Traductions de l'administration : elle démarre avec les textes anglais, et la même page sert à tout traduire, phrase par phrase, avec le pourcentage déjà fait. Interface, e-mails, catégories, pages, titre de l'annuaire. Un pack de langue, fichier JSON exporté depuis cette page, emporte ces traductions vers un autre annuaire ; à l'import, l'annuaire montre ce qui va changer avant d'écrire quoi que ce soit.
+
+Une fiche vit dans la langue où elle a été inscrite. Les e-mails partent dans la langue de leur destinataire, et ceux de l'administrateur dans la langue par défaut.
+
 ## Ce que l'annuaire contacte à l'extérieur
 
 La liste est courte, et vous gardez la main dessus :
@@ -140,8 +148,10 @@ L'historique des changements est dans [CHANGELOG.md](CHANGELOG.md).
 
 ## In English
 
-Super Arfooo is a PHP web directory script for PHP 8.2 to 8.5, written by [Super Webmaster](https://super-webmaster.com/) from Arfooo (2007 to 2010, by Guillaume Hocine and Adrian Galewski). It is free and open, under the Creative Commons BY 4.0 licence (see [LICENSE.md](LICENSE.md)). The interface is available in French and English.
+Super Arfooo is a PHP web directory script for PHP 8.2 to 8.5, written by [Super Webmaster](https://super-webmaster.com/) from Arfooo (2007 to 2010, by Guillaume Hocine and Adrian Galewski). It is free and open, under the Creative Commons BY 4.0 licence (see [LICENSE.md](LICENSE.md)). The interface ships in French and English.
 
 Requirements: PHP 8.2 to 8.5 with mysqli, mbstring, gd (WebP) and curl; MySQL or MariaDB; Apache with mod_rewrite. Upload the files, create an empty database, open `/install/`, then delete the `install/` folder and add the cron line `*/10 * * * * php /path/to/super-arfooo/cron/autovalidate.php`. To update, back up the database, replace the files (keep `config/db.php`, `uploads/` and `save/`) and click System > Database update in the admin.
+
+Several languages (since 1.7.0): tick them in General settings > Directory languages and pick the default one. The default language keeps unprefixed addresses; the others live under `/en/`, `/it/` and so on, with hreflang tags, sitemap alternates and a language switcher. The Translations menu of the admin lists every text of the site, the admin and the emails, plus categories and pages, with a search, a "to translate" filter and progress per part. Add any language by its code; it starts from the English texts. Language packs (JSON) carry translations from one directory to another, with a preview before anything is written. Emails go out in the recipient's language.
 
 Coming from Arfooo 2.0.x or Arfooo Ultimate: back up the database, install Super Arfooo in an empty folder, and give the wizard the database and the table prefix of the old directory. It recognises the directory and offers to take it over. Copy the old `uploads/` folder, log in to the admin with your usual account and click the database update. Listings, categories, accounts and settings are kept, page addresses stay the same, and the old addresses of Arfooo Ultimate (ending with a slash) are redirected for good.

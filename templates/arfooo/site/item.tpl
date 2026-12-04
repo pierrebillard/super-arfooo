@@ -42,7 +42,7 @@
 
 {if $setting.keywordsEnabled && isset($site.keywords)}
 <p class="site-row-meta">
-<span class="text_characters_boldgras">{'siteItem_keywords'|lang} :</span>
+<span class="text_characters_boldgras">{'siteItem_keywords'|lang}{'punct_colon'|lang}</span>
 {foreach from=$site.keywords value=keyword key=keywordId}
 <a href="{"site/keyword/$keywordId/%s/1"|url:$keyword}" class="link_black_grey">{$keyword}</a>
 {/foreach}
@@ -54,15 +54,15 @@
 <span class="quality-badge-inline quality-{$site.pageRank}">{'siteItem_pagerank'|lang} {$site.pageRank}/5</span>
 {/if}
 {if isset($display.referrersCountInListItem)}
-<span>{'siteItem_number_visitors_sent'|lang} : {$site.referrerTimes}</span>
+<span>{'siteItem_number_visitors_sent'|lang}{'punct_colon'|lang}{$site.referrerTimes}</span>
 {/if}
 {if isset($display.hitsCountInListItem)}
-<span>{'siteItem_hits'|lang} : {$site.visitsCount}</span>
+<span>{'siteItem_hits'|lang}{'punct_colon'|lang}{$site.visitsCount}</span>
 {/if}
 {if isset($display.notesCountInListItem)}
-<span>{'siteItem_rate'|lang} : {$site.votesAverage}{'siteItem_5'|lang} {'siteItem_for'|lang} {$site.votesCount} {'siteItem__rate'|lang}</span>
+<span>{'siteItem_rate'|lang}{'punct_colon'|lang}{$site.votesAverage}{'siteItem_5'|lang} {'siteItem_for'|lang} {$site.votesCount} {'siteItem__rate'|lang}</span>
 {/if}
-<a href="{$site|objurl:'siteDetails'}" class="site-row-more">{'siteItem_details'|lang}<span class="visually-hidden"> : {$site.siteTitle}</span></a>
+<a href="{$site|objurl:'siteDetails'}" class="site-row-more">{'siteItem_details'|lang}<span class="visually-hidden">{'punct_colon'|lang}{$site.siteTitle}</span></a>
 {if $site.url}
 <a href="{$site.url}" class="site-row-visit" target="_blank" rel="noopener{if $site.unclaimed == '1'} nofollow{/if}" onclick="return visitSite({$site.siteId})">{'siteDetails_visit_site'|lang}</a>
 {/if}

@@ -28,8 +28,8 @@
 </div>
 
 <ul class="antispam-state">
-  <li class="{if $providers.google.active}is-on{else}is-off{/if}"><strong>{'social_google_title'|lang} :</strong> {if $providers.google.active}{'social_state_on'|lang}{else}{'social_state_off'|lang}{/if}</li>
-  <li class="{if $providers.facebook.active}is-on{else}is-off{/if}"><strong>{'social_facebook_title'|lang} :</strong> {if $providers.facebook.active}{'social_state_on'|lang}{else}{'social_state_off'|lang}{/if}</li>
+  <li class="{if $providers.google.active}is-on{else}is-off{/if}"><strong>{'social_google_title'|lang}{'punct_colon'|lang}</strong> {if $providers.google.active}{'social_state_on'|lang}{else}{'social_state_off'|lang}{/if}</li>
+  <li class="{if $providers.facebook.active}is-on{else}is-off{/if}"><strong>{'social_facebook_title'|lang}{'punct_colon'|lang}</strong> {if $providers.facebook.active}{'social_state_on'|lang}{else}{'social_state_off'|lang}{/if}</li>
 </ul>
 
 <div class="title_h_2">

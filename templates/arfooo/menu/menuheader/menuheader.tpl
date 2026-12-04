@@ -1,6 +1,6 @@
 <nav id="menutop2" aria-label="{'includesHeader_menu'|lang}">
 <ul>
-<li id="index"><a href="{$setting.siteRootUrl}">{'menuMenuheader_directory'|lang}</a></li>
+<li id="index"><a href="{$setting.siteHomeUrl}">{'menuMenuheader_directory'|lang}</a></li>
 {if !empty($setting.newsEnabled)}<li id="news"><a href="{'/site/news'|url}">{'menuMenuheader_news'|lang}</a></li>
 {/if}
 {if !empty($setting.topRankEnabled)}<li id="toprank"><a href="{'/site/topRank'|url}">{'menuMenuheader_top_rank'|lang}</a></li>

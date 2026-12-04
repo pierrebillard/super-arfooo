@@ -151,7 +151,7 @@ class SwPageRank
         if (!$row || $row['swPageRank'] === null) {
             return null;
         }
-        $decimal = Config::get('language') === 'fr' ? ',' : '.';
+        $decimal = Lang::current() === 'fr' ? ',' : '.';
         return array(
             'value' => number_format((float) $row['swPageRank'], 1, $decimal, ''),
             'url' => self::PAGE_URL . rawurlencode(self::domain($url)),

@@ -132,6 +132,10 @@ class WebmasterController extends AppController
         $user->email = $this->request->email;
         $user->password = PasswordHash::hash($this->request->password);
         $user->role = 'webmaster';
+        // Langue de la page d'inscription : celle des e-mails du compte
+        if (Lang::hasColumns()) {
+            $user->language = Lang::current();
+        }
         if ($confirm) {
             $user->active = 0;
         }
@@ -302,6 +306,10 @@ class WebmasterController extends AppController
             if (!$error) {
                 $site = new SiteRecord();
                 $site->siteType = $siteType;
+                // Langue de la page d'inscription : la fiche n'existe que dans cette langue
+                if (Lang::hasColumns()) {
+                    $site->language = Lang::current();
+                }
                 $site->descriptionDisplayMethod = Config::get('siteDescriptionHtmlEnabled') ? 'html' : 'text';
                 if ($registered) {
                     $site->webmasterId = $this->userId;
@@ -735,7 +743,7 @@ class WebmasterController extends AppController
         $this->set("allKeywordsList", $this->keyword->generateSortedList());
 
         if (Config::get("geoEnabled")) {
-            $this->set("geoCountries", $this->geoCountry->getActiveCountriesLocalized(Config::get("language")));
+            $this->set("geoCountries", $this->geoCountry->getActiveCountriesLocalized(Lang::current()));
             if ($site->geoCountryId) {
                 $this->set("geoRegions", $this->geoRegion->getAllRegionsForCountry($site->geoCountryId));
             }
@@ -763,7 +771,7 @@ class WebmasterController extends AppController
 
         $this->set("countryFlags", CountryList::options());
         if (Config::get("geoEnabled")) {
-            $this->set("geoCountries", $this->geoCountry->getActiveCountriesLocalized(Config::get("language")));
+            $this->set("geoCountries", $this->geoCountry->getActiveCountriesLocalized(Lang::current()));
         }
         $this->setSiteFormExtras();
     }
@@ -774,7 +782,7 @@ class WebmasterController extends AppController
         $c = new Criteria();
         $c->addOrder("position");
         $categories = $this->category->getChilds(0, false, $c, "categoryId as id, name, nameEn");
-        CategoryModel::localizeCategories($categories, Config::get('language'));
+        CategoryModel::localizeCategories($categories, Lang::current());
         return $categories;
     }
 
@@ -957,6 +965,8 @@ class WebmasterController extends AppController
         if (!isset($_GET['code']) && !isset($_GET['error'])) {
             $pending = SocialLogin::newState();
             $pending['provider'] = $provider;
+            // Langue de la page de départ (1.7.0) : le retour arrive sur l'adresse déclarée, sans préfixe de langue
+            $pending['lang'] = Lang::current();
             $this->session->set("socialLogin", $pending);
             $this->redirect(SocialLogin::authorizeUrl($provider, $pending['state'], $pending['verifier']));
         }
@@ -964,6 +974,11 @@ class WebmasterController extends AppController
         // Retour : la demande doit venir de cette session, pour ce fournisseur, et être récente
         $pending = $this->session->get("socialLogin");
         $this->session->del("socialLogin");
+        // Suite dans la langue de la page de départ : liens, compte créé (users.language, langue de ses e-mails)
+        if (is_array($pending) && Lang::isActive((string) ($pending['lang'] ?? '')) && !Lang::isPinned()) {
+            Lang::setCurrent($pending['lang']);
+            $back = $this->moduleLink("login");
+        }
         $state = isset($_GET['state']) && is_string($_GET['state']) ? $_GET['state'] : '';
         if (!is_array($pending) || ($pending['provider'] ?? '') !== $provider || $state === ''
             || !hash_equals((string) ($pending['state'] ?? ''), $state) || time() - (int) ($pending['time'] ?? 0) > SocialLogin::STATE_TTL) {
@@ -1025,6 +1040,9 @@ class WebmasterController extends AppController
                 $user->password = PasswordHash::hash(bin2hex(random_bytes(24)));
                 $user->passwordChosen = '0';
                 $user->role = 'webmaster';
+                if (Lang::hasColumns()) {
+                    $user->language = Lang::current();
+                }
                 $user->$column = $identity['id'];
                 $user->save();
                 $created = true;
@@ -1283,7 +1301,7 @@ class WebmasterController extends AppController
     /** 1300 -> « 1 300 » en français, « 1,300 » en anglais */
     private function formatChars($n)
     {
-        return Config::get('language') === 'en' ? number_format($n, 0, '.', ',') : number_format($n, 0, ',', "\u{202F}");
+        return Lang::current() === 'en' ? number_format($n, 0, '.', ',') : number_format($n, 0, ',', "\u{202F}");
     }
 
     /**

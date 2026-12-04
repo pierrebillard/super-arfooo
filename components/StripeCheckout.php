@@ -63,7 +63,7 @@ class StripeCheckout
             // Prix affiché et payé dans la devise de l'annuaire : sans cela, Stripe propose d'abord la devise du
             // pays du visiteur, avec des frais de conversion à sa charge
             'adaptive_pricing[enabled]' => 'false',
-            'locale' => Config::get('language') === 'en' ? 'en' : 'fr',
+            'locale' => Lang::current() === 'en' ? 'en' : 'fr',
         );
         // Page de paiement à durée limitée (publicité : elle expire avant la fin de la réservation de l'emplacement)
         if (!empty($details['expiresInMinutes'])) {

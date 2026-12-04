@@ -78,6 +78,22 @@ class Admin_CategoryController extends AppController
         }
         $this->set("category", $category);
         $this->set("categoryJson", JsonView::php2js($category));
+        // Un bloc par langue active autre que celle par défaut (1.7.0) : nom, adresse libre et textes traduits
+        $translations = array();
+        foreach (Lang::active() as $lang) {
+            if ($lang === Lang::default()) {
+                continue;
+            }
+            $values = array();
+            foreach (ContentTranslation::FIELDS['category'] as $field) {
+                $values[$field] = ContentTranslation::value('category', (int) $categoryId, $field, $lang);
+            }
+            $translations[] = array('code' => $lang, 'name' => Lang::name($lang), 'values' => $values);
+        }
+        $this->set("categoryTranslations", $translations);
+        // Le nom anglais se saisit dans le bloc « English » quand l'anglais est actif
+        $this->set("nameEnInTabs", in_array('en', array_column($translations, 'code'), true));
+        $this->set("defaultLangCode", strtoupper(Lang::default()));
         $this->set("categoryExtraFields", $this->extraField->getCategoryFields($categoryId));
         $this->set("categoriesSelect", $this->category->createOptionsList());
     }
@@ -118,6 +134,10 @@ class Admin_CategoryController extends AppController
         $rebuild = $edit && $category->parentCategoryId != $this->request->parentCategoryId
                 && $category->changeParent($this->request->parentCategoryId);
 
+        // Adresse libre d'avant : une modification la garde tant que l'administrateur ne la change pas lui-même
+        // (avant la 1.7.0, le formulaire ne l'envoyait pas et chaque enregistrement la refaisait d'après le nom :
+        // les liens vers la catégorie cassaient sans prévenir)
+        $previousUrlName = $edit ? (string) $category->urlName : '';
         $category->fromArray($this->request->getArray(array(
             "name", "nameEn", "urlName", "navigationName", "title", "headerDescription", "possibleTender",
             "description", "metaDescription", "parentCategoryId", "forbidden", "keywords", "nafCodes",
@@ -128,11 +148,21 @@ class Admin_CategoryController extends AppController
             }
             $category->imageSrc = $imageSrc;
         }
-        if (empty($category->urlName)) {
-            $category->urlName = $category->name;
+        $postedUrlName = trim((string) $category->urlName);
+        if ($previousUrlName !== '' && ($postedUrlName === '' || $postedUrlName === $previousUrlName)) {
+            $category->urlName = $previousUrlName;
+        } else {
+            $category->urlName = $this->category->getFreeUrlName($postedUrlName !== '' ? $postedUrlName : $category->name,
+                $edit ? $category->categoryId : false);
         }
-        $category->urlName = $this->category->getFreeUrlName($category->urlName, $edit ? $category->categoryId : false);
+        // Nom anglais saisi dans le bloc « English » (1.7.0) : le champ nameEn n'est alors pas dans le formulaire
+        $translations = isset($_POST['tr']) && is_array($_POST['tr']) ? $_POST['tr'] : array();
+        if ($edit && !isset($_POST['nameEn'])) {
+            $category->nameEn = isset($translations['en']['name']) && is_string($translations['en']['name'])
+                ? trim($translations['en']['name']) : (string) $this->category->findByPk($category->categoryId, "nameEn")->nameEn;
+        }
         $category->save();
+        $this->saveTranslations((int) $category->categoryId, $translations);
 
         if (!$edit) {
             $this->categoryParent->addNode($this->request->parentCategoryId, $category->categoryId);
@@ -142,6 +172,39 @@ class Admin_CategoryController extends AppController
             $this->category->updateValidatedSitesCount();
         }
         $this->redirect(AppRouter::getRewrittedUrl("/admin/category/index/" . $category->parentCategoryId));
+    }
+
+    /**
+     * Traductions du formulaire de la catégorie (tr[langue][champ]), pour les langues actives autres que celle par
+     * défaut. Une adresse libre traduite est rendue unique dans sa langue ; un champ vide efface la traduction.
+     */
+    private function saveTranslations($categoryId, array $translations)
+    {
+        $changed = false;
+        foreach ($translations as $lang => $fields) {
+            $lang = (string) $lang;
+            if (!is_array($fields) || $lang === Lang::default() || !Lang::isActive($lang)) {
+                continue;
+            }
+            foreach (ContentTranslation::FIELDS['category'] as $field) {
+                if (!isset($fields[$field]) || !is_string($fields[$field]) || ($lang === 'en' && $field === 'name')) {
+                    continue;
+                }
+                $value = trim($fields[$field]);
+                // Adresse traduite inchangée : gardée telle quelle (pas de nouvelle forme ni de numéro ajouté)
+                if ($field === 'urlName' && $value !== ''
+                        && $value !== ContentTranslation::value('category', $categoryId, 'urlName', $lang)) {
+                    $value = ContentTranslation::freeCategoryUrlName($categoryId, $value, $lang);
+                }
+                if ($value !== ContentTranslation::value('category', $categoryId, $field, $lang)) {
+                    ContentTranslation::set('category', $categoryId, $field, $lang, $value);
+                    $changed = true;
+                }
+            }
+        }
+        if ($changed) {
+            ContentTranslation::clearCaches('category');
+        }
     }
 
     /** Image envoyée avec le formulaire, enregistrée (en WebP si possible) ; false sans image valable */

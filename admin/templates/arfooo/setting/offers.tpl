@@ -62,7 +62,7 @@
   <td><span class="offer-field">{'adminOffers_between'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMinHours]" value="{$p.autoMinHours}" min="0" max="720" /> {'adminOffers_and'|lang} <input type="number" class="input_text_small" name="offer[{$p.packageId}][autoMaxHours]" value="{$p.autoMaxHours}" min="0" max="720" /> h</span>
   {if $p.slotTooLate}<br /><span class="text_red">{'adminOffers_slot_late'|lang}</span>{/if}</td>
   <td><label><input type="checkbox" name="offer[{$p.packageId}][sensitiveThemesAllowed]" value="1"{if $p.sensitiveThemesAllowed == '1'} checked="checked"{/if} /> {'adminOffers_accepted'|lang}</label></td>
-  <td>{foreach from=$p.nets value=n}<span class="offer-net">{$n.name} : <strong>{$n.net}&nbsp;{$currencySymbol}</strong><small>{'adminOffers_fee'|lang} {$n.fee}&nbsp;{$currencySymbol}</small></span>{/foreach}</td>
+  <td>{foreach from=$p.nets value=n}<span class="offer-net">{$n.name}{'punct_colon'|lang}<strong>{$n.net}&nbsp;{$currencySymbol}</strong><small>{'adminOffers_fee'|lang} {$n.fee}&nbsp;{$currencySymbol}</small></span>{/foreach}</td>
 </tr>
 {/foreach}
 </tbody>
@@ -77,7 +77,7 @@
 <p><label><input type="checkbox" name="refundOnFinalRefusal" value="1"{if $refundOnFinalRefusal} checked="checked"{/if} /> <strong>{'adminOffers_refund'|lang}</strong></label><br />
 <small>{'adminOffers_refund_help'|lang}</small></p>
 {if $failedRefunds}<p class="text_red"><strong>{'adminOffers_refund_failed'|lang}</strong><br />
-{foreach from=$failedRefunds value=fr}n° {$fr.paymentId} : {$fr.processorId}, {$fr.amount} {$currencySymbol}, fiche {$fr.siteId}<br />{/foreach}</p>{/if}
+{foreach from=$failedRefunds value=fr}n° {$fr.paymentId}{'punct_colon'|lang}{$fr.processorId}, {$fr.amount} {$currencySymbol}, fiche {$fr.siteId}<br />{/foreach}</p>{/if}
 </div>
 
 <div class="column_in">

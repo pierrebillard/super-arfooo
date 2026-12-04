@@ -15,7 +15,7 @@ class AntispamController extends AppController
         $this->set("token", $fields['token']);
         $this->set("honeypot", AntiSpam::HONEYPOT);
         $this->set("siteKey", AntiSpam::turnstileEnabled() ? AntiSpam::siteKey() : "");
-        $this->set("language", Config::get("language") === "fr" ? "fr" : "en");
+        $this->set("language", Lang::current() === "fr" ? "fr" : "en");
         $this->viewClass = "JsonView";
     }
 }

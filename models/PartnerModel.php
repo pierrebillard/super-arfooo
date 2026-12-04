@@ -9,11 +9,15 @@ class PartnerModel extends Model
 {
     protected $primaryKey = "partnerId";
 
-    /** Partenaires visibles, dans l'ordre choisi ; tableau vide si la table n'existe pas encore (mise à jour 050) */
+    /**
+     * Partenaires visibles, dans l'ordre choisi ; tableau vide si la table n'existe pas encore (mise à jour 050).
+     * Présentation dans la langue de la page (1.7.0, Annuaire > Traductions) : une liste en cache par langue.
+     */
     function getVisible()
     {
         $cache = Cacher::getInstance();
-        $partners = $cache->load("partners");
+        $cacheId = Lang::cacheKey("partners");
+        $partners = $cache->load($cacheId);
         if (!is_array($partners)) {
             try {
                 $c = new Criteria();
@@ -28,7 +32,11 @@ class PartnerModel extends Model
             $partners = array_values(array_filter(is_array($partners) ? $partners : array(), function ($p) {
                 return trim((string) $p['name']) !== '' || trim((string) $p['imageSrc']) !== '';
             }));
-            $cache->save($partners, "partners", true, array("partner"));
+            foreach ($partners as &$p) {
+                $p = ContentTranslation::apply('partner', (int) $p['partnerId'], $p, array('description'));
+            }
+            unset($p);
+            $cache->save($partners, $cacheId, true, array("partner"));
         }
         return $partners;
     }
@@ -87,10 +95,12 @@ class PartnerModel extends Model
         return $this->findAll($c);
     }
 
-    /** Toute écriture fait sortir la liste du cache */
+    /** Toute écriture fait sortir la liste du cache (celle de chaque langue) */
     protected function afterWrite()
     {
-        Cacher::getInstance()->delete("partners");
+        foreach (array_keys(Lang::installed()) as $lang) {
+            Cacher::getInstance()->delete(Lang::cacheKey("partners", $lang));
+        }
     }
 }
 

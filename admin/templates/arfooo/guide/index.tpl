@@ -22,7 +22,7 @@
 {else}{include file='includes/listTop.tpl' listHeads="guide_col_guide guide_col_state guide_col_published guide_col_updated guide_col_actions"}{/if}
 {foreach from=$guides value=g}
 <tr class="line{cycle values='1,2'}">
-	<td><a href="{"/admin/guide/edit/$g.guideId"|url}"><strong>{$g.title}</strong></a><br /><small>/{$g.slug}</small></td>
+	<td><a href="{"/admin/guide/edit/$g.guideId"|url}"><strong>{$g.title}</strong></a><br /><small>/{$g.slug}</small>{if $showLanguages} <small class="guide-lang" title="{'guide_language'|lang}">{$g.language}</small>{/if}</td>
 	{if $kind == 'article'}<td>{$g.partnerName}{if $g.internalNote}<br /><small>{$g.internalNote}</small>{/if}</td>{/if}
 	<td>
 		<form action="{"/admin/guide/toggle/$g.guideId"|url}" method="post" class="inline-form">

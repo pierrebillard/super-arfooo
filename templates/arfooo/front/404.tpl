@@ -10,7 +10,7 @@
       <input type="search" id="notfound-q" name="phrase" placeholder="{'front404_search_placeholder'|lang}" />
       <button type="submit" class="button">{'front404_search_button'|lang}</button>
     </form>
-    <p class="notfound-links"><a href="{$setting.siteRootUrl}">{'front404_home'|lang}</a> <a href="{'/category/showAll'|url}">{'front404_categories'|lang}</a></p>
+    <p class="notfound-links"><a href="{$setting.siteHomeUrl}">{'front404_home'|lang}</a> <a href="{'/category/showAll'|url}">{'front404_categories'|lang}</a></p>
   </div>
   {if $appearance.appearance404Image}<img class="appearance-404-art" src="{$appearance.appearance404Image}" alt="" />{/if}
 </div>

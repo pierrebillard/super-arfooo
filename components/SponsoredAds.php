@@ -437,11 +437,14 @@ class SponsoredAds
         self::reset();
 
         $title = $booking->title !== '' ? $booking->title : $booking->url;
-        Mailer::getInstance()->sendEmailToAdmin(
-            _t('advertise_mail_admin_subject'),
-            $conflict ? sprintf(_t('advertise_mail_admin_conflict'), $title, self::link('/admin/adSale'))
-                      : sprintf(_t('advertise_mail_admin_body'), $title, self::link('/admin/adSale'))
-        );
+        // E-mail à l'administrateur : dans la langue par défaut de l'annuaire
+        Lang::using(Lang::default(), function () use ($conflict, $title) {
+            Mailer::getInstance()->sendEmailToAdmin(
+                _t('advertise_mail_admin_subject'),
+                $conflict ? sprintf(_t('advertise_mail_admin_conflict'), $title, self::link('/admin/adSale'))
+                          : sprintf(_t('advertise_mail_admin_body'), $title, self::link('/admin/adSale'))
+            );
+        });
     }
 
     /** Une autre publicité est-elle déjà en ligne sur l'emplacement de cette commande ? */
@@ -545,10 +548,12 @@ class SponsoredAds
         }
         self::reset();
 
-        Mailer::getInstance()->sendEmailToAdmin(
-            _t('advertise_mail_admin_fixed_subject'),
-            sprintf(_t('advertise_mail_admin_fixed_body'), $content['title'], self::link('/admin/adSale'))
-        );
+        Lang::using(Lang::default(), function () use ($content) {
+            Mailer::getInstance()->sendEmailToAdmin(
+                _t('advertise_mail_admin_fixed_subject'),
+                sprintf(_t('advertise_mail_admin_fixed_body'), $content['title'], self::link('/admin/adSale'))
+            );
+        });
 
         return true;
     }

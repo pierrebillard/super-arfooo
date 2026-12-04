@@ -41,7 +41,7 @@ class AdminEmails
     /** Texte d'une variable dans la langue de l'annuaire (français par défaut) */
     public static function label($key)
     {
-        $lang = class_exists('Config') && Config::get('language') === 'en' ? 'en' : 'fr';
+        $lang = Lang::default() === 'en' ? 'en' : 'fr';
         return self::LABELS[$lang][$key];
     }
 

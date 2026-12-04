@@ -9,7 +9,7 @@
 {if !empty($searchEngine)}{include file="includes/header.tpl" title=$title includeSearchEngine=true}{else}{include file="includes/header.tpl" title=$title}{/if}
 
 <nav class="show_arbo" aria-label="{'includes_breadcrumb'|lang}">
-<a href="{$setting.siteRootUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a>{if !empty($crumbs)} {$crumbs}{/if}
+<a href="{$setting.siteHomeUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a>{if !empty($crumbs)} {$crumbs}{/if}
 </nav>
 
 {if !empty($adPlace)}{displayAd place=$adPlace}{/if}

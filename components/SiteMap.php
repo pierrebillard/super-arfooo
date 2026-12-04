@@ -125,7 +125,7 @@ class SiteMap
             CURLOPT_SSL_VERIFYPEER => true,
             // Nominatim demande que chaque application s'identifie
             CURLOPT_USERAGENT      => 'Super Arfooo (annuaire ; +' . Config::get('siteRootUrl') . ')',
-            CURLOPT_HTTPHEADER     => array('Accept-Language: ' . (Config::get('language') === 'en' ? 'en' : 'fr')),
+            CURLOPT_HTTPHEADER     => array('Accept-Language: ' . Lang::current()),
         ));
         $body = curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);

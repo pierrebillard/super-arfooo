@@ -47,11 +47,13 @@ class Admin_GuideController extends AppController
         foreach ($this->guide->getAllForAdmin($kind) as $g) {
             $g['publishDay'] = !empty($g['publishDate']) ? date("d/m/Y", strtotime($g['publishDate'])) : "";
             $g['updateDay'] = !empty($g['updateDate']) ? date("d/m/Y", strtotime($g['updateDate'])) : "";
-            $g['url'] = GuideModel::pageUrl($kind, $g['slug']);
+            $g['language'] = GuideModel::languageOf($g);
+            $g['url'] = GuideModel::pageUrl($kind, $g['slug'], $g['language']);
             $guides[] = $g;
         }
         $this->setKind($kind);
         $this->set("guides", $guides);
+        $this->set("showLanguages", Lang::isMultilingual());
         $this->set("token", $this->adminFormToken());
         $this->set("notice", (string) ($_GET['notice'] ?? ''));
     }
@@ -61,7 +63,7 @@ class Admin_GuideController extends AppController
     {
         $this->showForm(array('kind' => GuideModel::kind($kind), 'title' => '', 'slug' => '', 'metaDescription' => '', 'intro' => '',
             'content' => '', 'imageSrc' => '', 'authorName' => '', 'partnerName' => '', 'partnerUrl' => '', 'internalNote' => '',
-            'active' => 0, 'publishDay' => '', 'position' => 0), 0, '');
+            'active' => 0, 'publishDay' => '', 'position' => 0, 'language' => Lang::default(), 'translationOf' => 0), 0, '');
     }
 
     function editAction($guideId)
@@ -72,6 +74,8 @@ class Admin_GuideController extends AppController
         }
         $form = $guide->toArray();
         $form['kind'] = GuideModel::kind($form['kind'] ?? 'guide');
+        $form['language'] = GuideModel::languageOf($form);
+        $form['translationOf'] = (int) ($form['translationOf'] ?? 0);
         $form['publishDay'] = !empty($form['publishDate']) ? substr($form['publishDate'], 0, 10) : '';
         $this->showForm($form, (int) $guideId, (string) ($_GET['notice'] ?? ''), $guide->slug);
     }
@@ -114,6 +118,10 @@ class Admin_GuideController extends AppController
         $kind = $guide ? GuideModel::kind($guide->kind) : 'guide';
         if ($guide && $this->validAdminPost()) {
             $this->guide->delByPk((int) $guideId);
+            // Ses traductions deviennent des pages d'origine (plus de hreflang vers une page disparue)
+            if ($this->guide->hasLanguageColumn()) {
+                $this->guide->update(array("translationOf" => null), (new Criteria())->add("translationOf", (int) $guideId));
+            }
             $this->redirect($this->listLink($kind) . "?notice=deleted");
         }
         $this->redirect($this->listLink($kind) . "?notice=token");
@@ -165,12 +173,36 @@ class Admin_GuideController extends AppController
         $this->set("token", $this->adminFormToken());
         $this->set("notice", $notice);
         // Début et fin de l'adresse publique, affichés autour du champ (https://annuaire.fr/blog/ ... /),
-        // et adresse de la page enregistrée pour le lien « Voir en ligne »
-        $parts = explode("slugxyz", $this->siteOrigin() . GuideModel::pageUrl($kind, "slugxyz"), 2);
+        // et adresse de la page enregistrée pour le lien « Voir en ligne » (sous le préfixe de la langue de la page)
+        $lang =Lang::isActive((string) ($form['language'] ?? '')) ? (string) $form['language'] : Lang::default();
+        $parts = explode("slugxyz", $this->siteOrigin() . GuideModel::pageUrl($kind, "slugxyz", $lang), 2);
         $this->set("slugPrefix", $parts[0]);
         $this->set("slugSuffix", $parts[1] ?? "");
-        $this->set("guideUrl", $savedSlug !== '' ? GuideModel::pageUrl($kind, $savedSlug) : "");
+        $this->set("guideUrl", $savedSlug !== '' ? GuideModel::pageUrl($kind, $savedSlug, $lang) : "");
         $this->set("contentImages", range(1, self::CONTENT_IMAGES));
+        // Langue de la page et page dont elle est la traduction (1.7.0) : pages d'origine de la même sorte
+        $languages = array();
+        foreach (Lang::active() as $code) {
+            $languages[$code] = Lang::name($code);
+        }
+        $this->set("guideLanguages", $languages);
+        $this->set("showLanguages", Lang::isMultilingual() && $this->guide->hasLanguageColumn());
+        $this->set("translationChoices", $this->translationChoices($kind, (int) $guideId));
+    }
+
+    /** Pages d'origine de la même sorte (elles-mêmes pas des traductions) qu'une page peut traduire : id => « titre (fr) » */
+    private function translationChoices($kind, $guideId)
+    {
+        $choices = array();
+        if (!$this->guide->hasLanguageColumn()) {
+            return $choices;
+        }
+        foreach ($this->guide->getAllForAdmin($kind) as $g) {
+            if ((int) $g['guideId'] !== $guideId && empty($g['translationOf'])) {
+                $choices[(int) $g['guideId']] = $g['title'] . ' (' . GuideModel::languageOf($g) . ')';
+            }
+        }
+        return $choices;
     }
 
     /** Champs tels qu'ils ont été envoyés, pour réafficher le formulaire après un refus */
@@ -191,6 +223,8 @@ class Admin_GuideController extends AppController
             'active' => $this->request->active ? 1 : 0,
             'publishDay' => (string) $this->request->publishDay,
             'position' => (int) $this->request->position,
+            'language' => Lang::clean((string) $this->request->language),
+            'translationOf' => (int) $this->request->translationOf,
         );
     }
 
@@ -285,7 +319,29 @@ class Admin_GuideController extends AppController
         } elseif ($active) {
             $publishDate = $publishDate ?: date("Y-m-d H:i:s");
         }
-        return array(
+        // Langue de la page (une langue active) et page d'origine dont elle est la traduction (1.7.0) : une page
+        // d'origine de la même sorte, dans une autre langue ; la traduction d'une traduction renvoie à son origine
+        $language = array();
+        if ($this->guide->hasLanguageColumn()) {
+            $lang = Lang::clean((string) $this->request->language);
+            $lang = Lang::isActive($lang) ? $lang : Lang::default();
+            $origin = (int) $this->request->translationOf;
+            if ($origin > 0) {
+                $source = $this->guide->findByPk($origin);
+                if ($source && !empty($source->translationOf)) {
+                    $source = $this->guide->findByPk((int) $source->translationOf);
+                }
+                if (!$source || (int) $source->guideId === (int) $guideId || GuideModel::kind($source->kind) !== $kind) {
+                    return "translation";
+                }
+                if (GuideModel::languageOf($source) === $lang) {
+                    return "translation_language";
+                }
+                $origin = (int) $source->guideId;
+            }
+            $language = array("language" => $lang, "translationOf" => $origin > 0 ? $origin : null);
+        }
+        return $language + array(
             "title" => $title,
             "slug" => $slug,
             "metaDescription" => mb_substr($line($this->request->metaDescription), 0, 300),

@@ -126,6 +126,17 @@ return array (
   UNIQUE KEY `siteUser` (`siteId`,`userId`),
   KEY `siteId` (`siteId`,`remoteIp`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci',
+  'content_translations' => 'CREATE TABLE `{PREFIX}content_translations` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `lang` char(2) NOT NULL,
+  `objectType` varchar(32) NOT NULL,
+  `objectId` varchar(64) NOT NULL,
+  `field` varchar(64) NOT NULL,
+  `value` mediumtext NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `lang_object_field` (`lang`,`objectType`,`objectId`,`field`),
+  KEY `type_field_value` (`objectType`,`field`,`lang`,`value`(100))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
   'custommessages' => 'CREATE TABLE `{PREFIX}custommessages` (
   `messageId` varchar(20) NOT NULL,
   `title` mediumtext NOT NULL,
@@ -218,6 +229,8 @@ return array (
   'guides' => 'CREATE TABLE `{PREFIX}guides` (
   `guideId` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `kind` varchar(10) NOT NULL DEFAULT \'guide\',
+  `language` char(2) DEFAULT NULL,
+  `translationOf` int(10) unsigned DEFAULT NULL,
   `title` varchar(160) NOT NULL,
   `slug` varchar(160) NOT NULL,
   `metaDescription` varchar(300) NOT NULL DEFAULT \'\',
@@ -236,7 +249,9 @@ return array (
   PRIMARY KEY (`guideId`),
   UNIQUE KEY `slug` (`slug`),
   KEY `active` (`active`,`position`,`publishDate`),
-  KEY `kind_active` (`kind`,`active`,`position`,`publishDate`)
+  KEY `kind_active` (`kind`,`active`,`position`,`publishDate`),
+  KEY `kind_language` (`kind`,`language`,`active`),
+  KEY `translationOf` (`translationOf`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
   'hits' => 'CREATE TABLE `{PREFIX}hits` (
   `hitId` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -415,6 +430,7 @@ return array (
   `unclaimed` enum(\'0\',\'1\') NOT NULL DEFAULT \'0\' COMMENT \'Fiche ajoutée par l\'\'annuaire, pas encore revendiquée\',
   `status` enum(\'waiting\',\'validated\',\'banned\') NOT NULL,
   `categoryId` mediumint(8) NOT NULL,
+  `language` char(2) DEFAULT NULL,
   `referrerTimes` int(11) NOT NULL DEFAULT 0,
   `proposalForKeywords` mediumtext DEFAULT NULL,
   `proposalForCategory` mediumtext DEFAULT NULL,
@@ -514,6 +530,7 @@ return array (
   KEY `featuredUntil` (`featuredUntil`),
   KEY `autoValidateAt` (`autoValidateAt`),
   KEY `url` (`url`(249)),
+  KEY `language_status` (`language`,`status`),
   FULLTEXT KEY `description` (`description`),
   FULLTEXT KEY `siteTitle` (`siteTitle`),
   FULLTEXT KEY `siteTitle_description` (`siteTitle`,`description`)
@@ -535,6 +552,16 @@ return array (
   `data` longtext NOT NULL,
   PRIMARY KEY (`taskId`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci',
+  'translations' => 'CREATE TABLE `{PREFIX}translations` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `lang` char(2) NOT NULL,
+  `area` varchar(16) NOT NULL DEFAULT \'site\',
+  `phraseKey` varchar(191) NOT NULL,
+  `text` mediumtext NOT NULL,
+  `updatedAt` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `lang_area_key` (`lang`,`area`,`phraseKey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin',
   'users' => 'CREATE TABLE `{PREFIX}users` (
   `userId` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
   `login` varchar(64) NOT NULL DEFAULT \'\',
@@ -544,6 +571,7 @@ return array (
   `googleId` varchar(64) DEFAULT NULL,
   `facebookId` varchar(64) DEFAULT NULL,
   `role` varchar(32) NOT NULL,
+  `language` char(2) DEFAULT NULL,
   `active` enum(\'0\',\'1\') NOT NULL DEFAULT \'1\',
   PRIMARY KEY (`userId`),
   UNIQUE KEY `email` (`email`),

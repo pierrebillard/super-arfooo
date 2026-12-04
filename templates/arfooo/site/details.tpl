@@ -187,7 +187,7 @@
 
 <div class="site-meta-row">
 <span class="site-meta-label">{'siteDetails_validation_date'|lang}</span>
-<span class="site-meta-value">{$site.creationDate|strtotime|date:$setting.dateFormat}</span>
+<span class="site-meta-value">{$site.creationDate|langdate}</span>
 </div>
 
 <div class="site-meta-row">

@@ -25,7 +25,7 @@
 </div>
 <div class="column_in">
 <p><a href="{$sitemapUrl}" target="_blank" rel="noopener" class="link_green"><strong>{$sitemapUrl}</strong></a></p>
-<p>{'seo_sitemap_sites'|lang} : <strong>{$sitesCount}</strong> &nbsp;|&nbsp; {'seo_sitemap_categories'|lang} : <strong>{$categoriesListed}</strong> / {$categoriesTotal} &nbsp;|&nbsp; {'seo_sitemap_files'|lang} : <strong>{$filesCount}</strong></p>
+<p>{'seo_sitemap_sites'|lang}{'punct_colon'|lang}<strong>{$sitesCount}</strong> &nbsp;|&nbsp; {'seo_sitemap_categories'|lang}{'punct_colon'|lang}<strong>{$categoriesListed}</strong> / {$categoriesTotal} &nbsp;|&nbsp; {'seo_sitemap_files'|lang}{'punct_colon'|lang}<strong>{$filesCount}</strong></p>
 <p>{'seo_sitemap_help'|lang}</p>
 <p><small>{'seo_sitemap_empty_help'|lang}</small></p>
 <form action="{'/admin/sitemap'|url}" method="post">
@@ -49,7 +49,7 @@
 <div class="column_in">
 {if $indexNowEnabled}
 <p><strong>{'seo_indexnow_on'|lang}</strong></p>
-{if $indexNowKeyUrl}<p>{'seo_indexnow_key'|lang} : <a href="{$indexNowKeyUrl}" target="_blank" rel="noopener">{$indexNowKeyUrl}</a></p>{/if}
+{if $indexNowKeyUrl}<p>{'seo_indexnow_key'|lang}{'punct_colon'|lang}<a href="{$indexNowKeyUrl}" target="_blank" rel="noopener">{$indexNowKeyUrl}</a></p>{/if}
 {if !$indexNowPublicHost}<p class="quality-alert">{'seo_indexnow_local'|lang}</p>{/if}
 {else}
 <p>{'seo_indexnow_off'|lang}</p>

@@ -16,7 +16,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
   <ul class="rail-links">
-    <li><a class="rail-link" href="{$setting.siteRootUrl}">
+    <li><a class="rail-link" href="{$setting.siteHomeUrl}">
       <span class="rail-pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500 12 4l8 7.500"/><path d="M6.500 10v9.500h11V10"/></svg></span>
       {'menuMenuheader_directory'|lang}</a></li>
 {if !empty($setting.newsEnabled)}

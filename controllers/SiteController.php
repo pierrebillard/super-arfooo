@@ -15,7 +15,7 @@ class SiteController extends AppController
     function randomListAction()
     {
         $cache = Cacher::getInstance();
-        $cacheName = "indexRandomSites" . Config::get("language") . "Template" . AppTemplateLiteView::currentTemplateName();
+        $cacheName = "indexRandomSites" . Lang::current() . "Template" . AppTemplateLiteView::currentTemplateName();
 
         $lastDraw = (string) Config::get('selectionGenerationDate');
         $redraw = !preg_match('#^\d{4}-\d{2}-\d{2}$#', $lastDraw)
@@ -88,7 +88,13 @@ class SiteController extends AppController
         $byAddress = $advanced && empty($categoryId);
         $wanted = $byAddress ? $urlName : $categoryId;
         empty($wanted) && $this->return404();
-        $category = $this->category->find((new Criteria())->add($byAddress ? "urlName" : "categoryId", $wanted));
+        // Sous le préfixe d'une autre langue : adresse libre traduite d'abord (1.7.0), puis celle de la langue par défaut
+        // (renvoyée ensuite vers l'adresse traduite quand elle existe)
+        $translatedId = $byAddress ? ContentTranslation::categoryIdByUrlName($urlName, Lang::current()) : null;
+        $category = $translatedId ? $this->category->findByPk($translatedId) : null;
+        if (empty($category)) {
+            $category = $this->category->find((new Criteria())->add($byAddress ? "urlName" : "categoryId", $wanted));
+        }
 
         if (empty($category)) {
             // Ancienne adresse libre d'une catégorie renommée
@@ -98,12 +104,17 @@ class SiteController extends AppController
             $this->return404();
         }
 
-        // Une seule adresse par page : l'adresse libre, ou l'identifiant suivi du nom exact
-        if (($categoryId && $advanced) || (!$advanced && NameTool::strToAscii($category->name) != $urlName)) {
+        // Une seule adresse par page : l'adresse libre (traduite dans la langue de la page s'il y a lieu), ou
+        // l'identifiant suivi du nom exact
+        if (($categoryId && $advanced) || (!$advanced && NameTool::strToAscii($category->name) != $urlName)
+            || ($byAddress && ContentTranslation::categoryUrlName($category->categoryId, $category->urlName) !== (string) $urlName)) {
             $this->toExactAddress($category, "category", $page);
         }
 
         $categoryId = $category->categoryId;
+        // Nom de la catégorie dans la langue de la page (l'adresse garde le nom d'origine)
+        $localized = array($category);
+        CategoryModel::localizeCategories($localized, Lang::current());
         foreach (array("adPage" => "category" . $categoryId, "currentCategoryId" => $categoryId,
                        "categoryRssHref" => AppRouter::getRewrittedUrl("/rss/category/$categoryId")) as $name => $value) {
             Display::set($name, $value);
@@ -129,11 +140,18 @@ class SiteController extends AppController
         }
         $this->set("categoryHasSites", $hasSites);
         $parents = $this->category->getParents($categoryId);
+        CategoryModel::localizeCategories($parents, Lang::current());
         $this->set("categoryParentsData", $parents);
         // Une seule adresse annoncée, celle de la catégorie telle qu'elle est enregistrée (pas celle qui a été tapée)
         $exact = clone $category;
         $exact->page = $page;
         $this->set("canonicalUrl", $this->siteOrigin() . AppRouter::getObjectUrl($exact, "category"));
+        // Même catégorie dans chaque langue active (hreflang et sélecteur) : chaque langue a son adresse libre
+        $alternates = array();
+        foreach (Lang::active() as $lang) {
+            $alternates[$lang] = $this->siteOrigin() . AppRouter::getObjectUrl($exact, "category", false, $lang);
+        }
+        $this->set("languageAlternates", $alternates);
         $this->set("categoryJsonLd", $this->buildCategoryJsonLd($category, $parents, $sites, $this->siteOrigin() . AppRouter::getObjectUrl($exact, "category")));
         $this->set("siteCategoryLink", $this->moduleLink("category/"));
         $this->set("sitesInCategory", $sites);
@@ -141,9 +159,9 @@ class SiteController extends AppController
         $neighbours = array();
         if (!empty($category->parentCategoryId)) {
             $byPosition = (new Criteria())->addOrder("position, name");
-            foreach ($this->category->getChilds($category->parentCategoryId, false, $byPosition, "categoryId, name, urlName, parentCategoryId") as $row) {
+            foreach ($this->category->getChilds($category->parentCategoryId, false, $byPosition, "categoryId, name, nameEn, urlName, parentCategoryId") as $row) {
                 if ((int) $row['categoryId'] !== (int) $categoryId) {
-                    $neighbours[] = array('name' => $row['name'], 'url' => AppRouter::getObjectUrl($row, "category"));
+                    $neighbours[] = array('name' => Lang::categoryName($row), 'url' => AppRouter::getObjectUrl($row, "category"));
                 }
             }
         }
@@ -153,7 +171,7 @@ class SiteController extends AppController
         $c = new Criteria();
         $c->add("categoryId", $categoryId);
         $c->add("status", "validated");
-        $nameInUrl = $advanced ? $category->urlName : NameTool::strToAscii($category->name);
+        $nameInUrl = $advanced ? ContentTranslation::categoryUrlName($categoryId, $category->urlName) : NameTool::strToAscii($category->name);
         $this->set("pageNavigation", array(
             "baseLink" => "/site/category/$categoryId/$nameInUrl/",
             "totalPages" => ceil($this->site->getCount($c) / max(1, (int) Config::get("sitesPerPageInCategory"))),
@@ -169,11 +187,8 @@ class SiteController extends AppController
      */
     private function setCategorySeo($category)
     {
-        $en = Config::get('language') === 'en';
-        $label = function ($row) use ($en) {
-            $name = is_object($row) ? $row->name : $row['name'];
-            $nameEn = is_object($row) ? $row->nameEn : (isset($row['nameEn']) ? $row['nameEn'] : '');
-            return ($en && !empty($nameEn)) ? $nameEn : $name;
+        $label = function ($row) {
+            return Lang::categoryName($row);
         };
         $name = $label($category);
 
@@ -184,7 +199,7 @@ class SiteController extends AppController
         }
         $c = new Criteria();
         $c->addOrder("position, name");
-        $childNames = array_map($label, $this->category->getChilds($category->categoryId, false, $c, "name, nameEn"));
+        $childNames = array_map($label, $this->category->getChilds($category->categoryId, false, $c, "categoryId, name, nameEn"));
 
         if ($childNames) {
             $list = implode(', ', array_slice($childNames, 0, 3));
@@ -290,7 +305,7 @@ class SiteController extends AppController
 
         $cache = Cacher::getInstance();
         $cacheEnabled = (bool) Config::get("siteDetailsCacheEnabled");
-        $site = $cacheEnabled ? $cache->load("siteDetails$siteId", true, Config::get("siteDetailsCacheLifeTime")) : null;
+        $site = $cacheEnabled ? $cache->load(Lang::cacheKey("siteDetails$siteId"), true, Config::get("siteDetailsCacheLifeTime")) : null;
 
         if ($site === null) {
             $site = $this->site->getSiteWithDetails($siteId);
@@ -325,6 +340,12 @@ class SiteController extends AppController
         $this->set("metaDescription", utf8_substr(preg_replace("#\r?\n#", " ", strip_tags($metaSource)), 0, 300));
 
         $this->siteHtml->configureSiteHtmlDisplay($site);
+        // Fil d'Ariane et données structurées : noms des catégories dans la langue de la page
+        if (!empty($site->categoryParents)) {
+            $parents = $site->categoryParents;
+            CategoryModel::localizeCategories($parents, Lang::current());
+            $site->categoryParents = $parents;
+        }
         $this->set("site", $site);
         // Détail du score qualité (les critères cochés ou non, environ 150 mots) : pour le webmaster de la fiche et
         // l'équipe de l'annuaire. Les visiteurs voient la note seule. Avant la 1.4.1, ce bloc identique sur chaque
@@ -485,22 +506,21 @@ class SiteController extends AppController
 
     private function setProvenance($site)
     {
-        $format = Config::get('dateFormat');
         $verified = !empty($site->verifiedDate) ? strtotime($site->verifiedDate) : strtotime($site->creationDate);
         $modified = !empty($site->lastModifiedDate) ? strtotime($site->lastModifiedDate) : 0;
         $author = !empty($site->name) ? html_entity_decode($site->name, ENT_QUOTES, 'UTF-8') : _t('siteDetails_provenance_company');
         $text = '';
         if ($verified) {
             $text = self::writtenByDirectory($site)
-                ? sprintf(_t('siteDetails_provenance_by_directory'), date($format, $verified))
-                : sprintf(_t('siteDetails_provenance'), $author, date($format, $verified));
+                ? sprintf(_t('siteDetails_provenance_by_directory'), Lang::date($verified))
+                : sprintf(_t('siteDetails_provenance'), $author, Lang::date($verified));
         }
 
         $this->set('provenanceText', $text);
         $this->set('lastUpdatedText', ($modified && $verified && $modified > $verified + 60)
-            ? sprintf(_t('siteDetails_provenance_updated'), date($format, $modified)) : '');
+            ? sprintf(_t('siteDetails_provenance_updated'), Lang::date($modified)) : '');
         $this->set('siretBadgeTooltip', (!empty($site->siretVerified) && $site->siretVerified == '1' && !empty($site->siretCheckedDate))
-            ? sprintf(_t('siteDetails_verified_company_tooltip'), date($format, strtotime($site->siretCheckedDate))) : '');
+            ? sprintf(_t('siteDetails_verified_company_tooltip'), Lang::date($site->siretCheckedDate)) : '');
     }
 
     /** Fil d'Ariane d'une catégorie en données structurées Schema.org (les mêmes liens que le fil affiché) */
@@ -508,7 +528,7 @@ class SiteController extends AppController
     {
         $origin = $this->siteOrigin();
         $items = array(array('@type' => 'ListItem', 'position' => 1, 'name' => _t('show_arbo_directory'),
-                             'item' => (string) Config::get('siteRootUrl')));
+                             'item' => Lang::homeUrl()));
         $seen = array();
         $chain = is_array($parents) ? array_values($parents) : array();
         $chain[] = $category;
@@ -538,7 +558,7 @@ class SiteController extends AppController
         $page = array('@type' => 'CollectionPage', '@id' => $pageUrl, 'url' => $pageUrl,
                       'name' => $txt(!empty($category->headerDescription) ? $category->headerDescription : $category->name),
                       'isPartOf' => array('@type' => 'WebSite', '@id' => $root . '#site', 'url' => $root),
-                      'inLanguage' => Config::get('language') === 'en' ? 'en' : 'fr',
+                      'inLanguage' => Lang::current(),
                       'breadcrumb' => $breadcrumb);
         if (!empty($category->metaDescription)) {
             $page['description'] = $txt($category->metaDescription);
@@ -869,7 +889,7 @@ class SiteController extends AppController
         }
 
         // Fil d'Ariane : annuaire > catégories > fiche
-        $crumbs = array(array('name' => $txt(_t('show_arbo_directory')), 'item' => $root));
+        $crumbs = array(array('name' => $txt(_t('show_arbo_directory')), 'item' => Lang::homeUrl()));
         if (!empty($site->categoryParents)) {
             foreach ($site->categoryParents as $category) {
                 $name = !empty($category['navigationName']) ? $category['navigationName'] : $category['name'];

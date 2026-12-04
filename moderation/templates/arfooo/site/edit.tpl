@@ -215,7 +215,7 @@ setting.webmasterDataUrl = "/moderation/site/getWebmasterData";
 {'siteEdit_payment_free'|lang}
 {else}
 {'siteEdit_payment_premium'|lang} -  {$package.name} - {$site.paymentProcessorName} <br/>
-{'siteEdit_payment_status'|lang} : {if $site.paymentStatus == "pending"}{'siteEdit_payment_status_pending'|lang}{elseif $site.paymentStatus == "denied"}{'siteEdit_payment_status_denied'|lang}{else}{'siteEdit_payment_status_paid'|lang}{/if}
+{'siteEdit_payment_status'|lang}{'punct_colon'|lang}{if $site.paymentStatus == "pending"}{'siteEdit_payment_status_pending'|lang}{elseif $site.paymentStatus == "denied"}{'siteEdit_payment_status_denied'|lang}{else}{'siteEdit_payment_status_paid'|lang}{/if}
 {/if}
 {/capture}
 {include file='includes/row.tpl' rowKey="siteEdit_website_payment_detail"}

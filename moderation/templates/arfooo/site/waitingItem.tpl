@@ -29,13 +29,13 @@
       {if $site.proposalForCategory}<dt>{'siteWaiting_suggest_cat'|lang}</dt><dd>{$site.proposalForCategory}</dd>{/if}
       {if $setting.keywordsEnabled && ($site.keywords || $site.proposalForKeywords)}
       <dt>{'siteWaiting_keywords'|lang}</dt>
-      <dd>{foreach from=$site.keywords value=keyword name=kw}{if $templatelite.foreach.kw.iteration > 1}, {/if}{$keyword.keyword}{/foreach}{if $site.proposalForKeywords}{if $site.keywords} · {/if}<em>{'siteWaiting_suggest_key'|lang} : {$site.proposalForKeywords}</em>{/if}</dd>
+      <dd>{foreach from=$site.keywords value=keyword name=kw}{if $templatelite.foreach.kw.iteration > 1}, {/if}{$keyword.keyword}{/foreach}{if $site.proposalForKeywords}{if $site.keywords} · {/if}<em>{'siteWaiting_suggest_key'|lang}{'punct_colon'|lang}{$site.proposalForKeywords}</em>{/if}</dd>
       {/if}
       {if $site.returnBond}<dt>{'siteWaiting_backlink'|lang}</dt><dd><a href="{$site.returnBond}" target="_blank" rel="noopener">{$site.returnBond}</a></dd>{/if}
       {if $site.rssFeedOfSite}<dt>{'siteWaiting_rss_feed'|lang}</dt><dd>{$site.rssTitle} <a href="{$site.rssFeedOfSite}" target="_blank" rel="noopener">{$site.rssFeedOfSite}</a></dd>{/if}
       {if $site.siteType != "basic"}
       <dt>{'siteWaiting_offer'|lang}</dt>
-      <dd>{if $site.packageName}{$site.packageName}{else}{'siteWaiting_payment_premium'|lang}{/if}{if $site.paymentProcessorName} · {$site.paymentProcessorName}{/if} · {'siteWaiting_payment_status'|lang} :
+      <dd>{if $site.packageName}{$site.packageName}{else}{'siteWaiting_payment_premium'|lang}{/if}{if $site.paymentProcessorName} · {$site.paymentProcessorName}{/if} · {'siteWaiting_payment_status'|lang}{'punct_colon'|lang}
         {if $site.paymentStatus == "pending"}<span class="wq-pill wq-pill--warn">{'siteWaiting_payment_pending'|lang}</span>{elseif $site.paymentStatus == "denied"}<span class="wq-pill wq-pill--ko">{'siteWaiting_payment_denied'|lang}</span>{else}<span class="wq-pill wq-pill--ok">{'siteWaiting_payment_paid'|lang}</span>{/if}</dd>
       {/if}
       {if $setting.emailConfirmationEnabled && !$setting.registrationOfWebmastersEnabled}

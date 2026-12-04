@@ -12,7 +12,7 @@ class MenuController extends AppController
     /** HTML en cache sous $name (langue et thème compris), sinon fabriqué par $build et gardé avec $tags */
     private function cachedHtml($name, array $tags, $build)
     {
-        $id = $name . Config::get("language") . "Template" . Config::get("templateName");
+        $id = $name . Lang::current() . "Template" . Config::get("templateName");
         $cache = Cacher::getInstance();
         $html = $cache->load($id, false);
         if ($html === null) {
@@ -29,7 +29,9 @@ class MenuController extends AppController
         return $this->cachedHtml("categoryMenuHtml" . $parentId, array("category"), function () use ($parentId) {
             $c = new Criteria();
             $c->addOrder('position, name');
-            $this->set("categories", $this->category->getChilds($parentId, false, $c));
+            $categories = $this->category->getChilds($parentId, false, $c);
+            CategoryModel::localizeCategories($categories, Lang::current());
+            $this->set("categories", $categories);
             $this->viewFile = "menuleft/categories";
             return $this->render();
         });
@@ -47,7 +49,7 @@ class MenuController extends AppController
             $c->addOrder('position, name');
             $c->setLimit(9);
             $categories = $this->category->findAll($c, "categoryId, name, nameEn, urlName");
-            CategoryModel::localizeCategories($categories, Config::get('language'));
+            CategoryModel::localizeCategories($categories, Lang::current());
             $this->set("categories", $categories);
             $this->viewFile = "menuheader/mainCategories";
             return $this->render();
@@ -93,7 +95,7 @@ class MenuController extends AppController
     function displayHeroStatsAction()
     {
         return $this->cachedHtml("heroStatsHtml", array("site", "category"), function () {
-            $sep = Config::get('language') === 'fr' ? "\u{202F}" : ',';
+            $sep = Lang::current() === 'fr' ? "\u{202F}" : ',';
             $stats = array();
             foreach ($this->statistic->getHeroStats() as $key => $count) {
                 $stats[$key] = number_format((int) $count, 0, '', $sep);

@@ -1,6 +1,6 @@
 {capture assign="headData"}{include file='includes/headFormTool.tpl'}{/capture}
 {capture assign="crumbs"}<a href="{'/admin/user'|url}">{'menuMenuHeader_users'|lang}</a> &gt; <a href="{'/admin/user/webmaster'|url}">{'menuLeftUsers_webmasters'|lang}</a> &gt; {$webmaster.email}{/capture}
-{capture assign="h1"}{'userEditWebmaster_h1'|lang} : {$webmaster.email}{/capture}
+{capture assign="h1"}{'userEditWebmaster_h1'|lang}{'punct_colon'|lang}{$webmaster.email}{/capture}
 {include file='includes/pageTop.tpl' page="user" menu="users" title="{'userEditWebmaster_html_title'|lang}"}
 
 {* Fiches de ce webmaster *}

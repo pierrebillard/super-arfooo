@@ -13,6 +13,7 @@ class AdminMenu
         'admin' => array(
             'index' => array('menuMenuHeader_directory', '/admin/'),
             'setting' => array('menuMenuHeader_settings', '/admin/setting'),
+            'translation' => array('menuMenuHeader_translations', '/admin/translation'),
             'ad' => array('menuMenuHeader_ad', '/admin/adSale'),
             'user' => array('menuMenuHeader_users', '/admin/user'),
             'template' => array('menuMenuHeader_templates', '/admin/template'),
@@ -118,6 +119,12 @@ class AdminMenu
                     array('adminOffers_title', '/admin/setting/offers'),
                     array('menuLeftSettings_pay_proc', '/admin/setting/paymentProcessor'),
                     array('menuLeftSettings_manage_criteria', '/admin/setting/package'),
+                )),
+            ),
+            'translations' => array(
+                array('menuLeftTranslations_title', array(
+                    array('menuLeftTranslations_texts', '/admin/translation'),
+                    array('menuLeftTranslations_languages', '/admin/setting'),
                 )),
             ),
             'system' => array(

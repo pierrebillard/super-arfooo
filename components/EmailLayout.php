@@ -35,9 +35,6 @@ class EmailLayout
     /** Polices du système : aucune police distante (souvent bloquée par les messageries) */
     const FONT = "-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
-    /** Textes du pied de page public (languages/), lus une fois */
-    private static $phrases = null;
-
     /**
      * Couleurs de l'e-mail : thème public, puis thème de couleurs d'Apparence (tons neutres, bandeau sombre),
      * puis couleur d'accent choisie par l'administrateur (bandeau, boutons, liens, cartes).
@@ -139,7 +136,9 @@ class EmailLayout
         };
         $root = rtrim((string) Config::get('siteRootUrl'), '/') . '/';
         $host = preg_replace('#^www\.#', '', (string) parse_url($root, PHP_URL_HOST));
-        $lang = Config::get('language') === 'en' ? 'en' : 'fr';
+        // Langue du destinataire (Mailer l'impose avec Lang::using) ; bandeau vers l'accueil dans cette langue
+        $lang = Lang::current();
+        $home = Lang::homeUrl();
         $siteTitle = trim((string) Config::get('siteTitle'));
         $directory = $siteTitle !== '' ? $siteTitle : $host;
 
@@ -169,7 +168,7 @@ class EmailLayout
             }
         }
 
-        $content = self::styleBody((string) $body, $p, $root);
+        $content = self::styleBody((string) $body, $p, $home);
         // Pied allégé : le seul lien vers l'annuaire est le bandeau ; plus de phrase
         // « Vous recevez cet e-mail parce que… » ; une seule
         // ligne « Propulsé par ». « Basé sur Arfooo… » reste dans le pied de page du site.
@@ -210,7 +209,7 @@ class EmailLayout
             . 'box-shadow:0 6px 24px rgba(15,23,42,0.08)">' . "\n"
             // Bandeau aux couleurs du thème
             . '<tr><td class="sa-px" style="padding:26px 36px;background:' . $p['band'] . ';' . $font . '">'
-            . '<a href="' . $e($root) . '" style="text-decoration:none;color:' . $p['bandInk'] . '">' . $brand . '</a>'
+            . '<a href="' . $e($home) . '" style="text-decoration:none;color:' . $p['bandInk'] . '">' . $brand . '</a>'
             . ($note !== '' ? '<div style="margin-top:6px;font-size:13px;color:' . $p['bandInk'] . '">' . $e($note) . '</div>' : '')
             . '</td></tr>' . "\n"
             . '<tr><td style="height:5px;line-height:5px;font-size:0;background:' . $p['stripe'] . '">&nbsp;</td></tr>' . "\n"
@@ -295,8 +294,7 @@ class EmailLayout
      */
     public static function plain($body, $forAdmin = false, $context = '')
     {
-        $root = rtrim((string) Config::get('siteRootUrl'), '/') . '/';
-        $foot = self::shortName() . ' : ' . $root . "\n";
+        $foot = self::shortName() . Lang::colon() . Lang::homeUrl() . "\n";
         if (!$forAdmin) {
             if (empty(Config::get('hideModernizedCredit'))) {
                 $foot .= self::phrase('includesFooter_powered', 'Propulsé par') . ' '
@@ -317,7 +315,7 @@ class EmailLayout
             $label = trim(strip_tags($m[2]));
             $href = html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
             $plain = html_entity_decode($label, ENT_QUOTES, 'UTF-8');
-            return ($plain === '' || $plain === $href || strpos($href, 'mailto:') === 0) ? ($plain !== '' ? $plain : $href) : $plain . ' : ' . $href;
+            return ($plain === '' || $plain === $href || strpos($href, 'mailto:') === 0) ? ($plain !== '' ? $plain : $href) : $plain . Lang::colon() . $href;
         }, $t);
         $t = preg_replace('#<br\s*/?>#i', "\n", $t);
         $t = preg_replace('#</(p|div|tr|h[1-6]|li|table)>#i', "\n\n", $t);
@@ -330,22 +328,13 @@ class EmailLayout
         return trim($t) . "\n";
     }
 
-    /** Texte du fichier de langue public (le pied de page du site), quel que soit le dossier qui envoie l'e-mail */
+    /**
+     * Texte des pages publiques (le pied de page du site) dans la langue de l'e-mail, quel que soit le dossier qui
+     * l'envoie (administration, modération...)
+     */
     private static function phrase($key, $default)
     {
-        if (self::$phrases === null) {
-            self::$phrases = array();
-            $lang = basename((string) Config::get('language', 'fr'));
-            $file = CODE_ROOT_DIR . 'languages/' . $lang . '.php';
-            if (!is_file($file)) {
-                $file = CODE_ROOT_DIR . 'languages/fr.php';
-            }
-            if (is_file($file)) {
-                $language = array();
-                include $file;
-                self::$phrases = $language;
-            }
-        }
-        return isset(self::$phrases[$key]) && is_string(self::$phrases[$key]) ? self::$phrases[$key] : $default;
+        $text = Translate::getInstance(Lang::current(), CODE_ROOT_DIR . 'languages/')->getPhrase($key);
+        return is_string($text) && $text !== $key ? $text : $default;
     }
 }

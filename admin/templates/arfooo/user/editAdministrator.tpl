@@ -1,6 +1,6 @@
 {capture assign="headData"}{include file='includes/headFormTool.tpl'}{/capture}
 {capture assign="crumbs"}<a href="{'/admin/user'|url}">{'menuMenuHeader_users'|lang}</a> &gt; <a href="{'/admin/user/administrator'|url}">{'menuLeftUsers_admin'|lang}</a> &gt; {$administrator.email}{/capture}
-{capture assign="h1"}{'userEditAdmin_h1'|lang} : {$administrator.email}{/capture}
+{capture assign="h1"}{'userEditAdmin_h1'|lang}{'punct_colon'|lang}{$administrator.email}{/capture}
 {include file='includes/pageTop.tpl' page="user" menu="users" title="{'userEditAdmin_html_title'|lang}"}
 
 {* Identifiant et nouveau mot de passe d'un administrateur (mot de passe vide : inchangé) *}

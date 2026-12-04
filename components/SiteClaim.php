@@ -141,12 +141,15 @@ class SiteClaim
         $site->save();
         try {
             $link = Config::get('siteRootUrl');
-            Mailer::getInstance()->sendEmailToAdmin(
-                sprintf(_t('claim_admin_subject'), $site->siteTitle),
-                '<p>' . sprintf(_t('claim_admin_body'), htmlspecialchars((string) $site->siteTitle, ENT_QUOTES, 'UTF-8'),
-                    htmlspecialchars((string) $site->url, ENT_QUOTES, 'UTF-8'), htmlspecialchars((string) $user->email, ENT_QUOTES, 'UTF-8'),
-                    _t('claim_method_' . $how)) . '</p>'
-                . '<p><a href="' . htmlspecialchars(rtrim((string) $link, '/') . '/admin', ENT_QUOTES, 'UTF-8') . '">' . _t('claim_admin_link') . '</a></p>');
+            // E-mail à l'administrateur : dans la langue par défaut de l'annuaire, quelle que soit la page
+            Lang::using(Lang::default(), function () use ($site, $user, $how, $link) {
+                Mailer::getInstance()->sendEmailToAdmin(
+                    sprintf(_t('claim_admin_subject'), $site->siteTitle),
+                    '<p>' . sprintf(_t('claim_admin_body'), htmlspecialchars((string) $site->siteTitle, ENT_QUOTES, 'UTF-8'),
+                        htmlspecialchars((string) $site->url, ENT_QUOTES, 'UTF-8'), htmlspecialchars((string) $user->email, ENT_QUOTES, 'UTF-8'),
+                        _t('claim_method_' . $how)) . '</p>'
+                    . '<p><a href="' . htmlspecialchars(rtrim((string) $link, '/') . '/admin', ENT_QUOTES, 'UTF-8') . '">' . _t('claim_admin_link') . '</a></p>');
+            });
         } catch (Throwable $e) {
             // La revendication est faite ; un e-mail qui ne part pas ne doit pas l'annuler
         }

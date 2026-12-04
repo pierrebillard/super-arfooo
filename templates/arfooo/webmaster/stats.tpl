@@ -1,7 +1,7 @@
 {include file="includes/header.tpl" title="{'webmasterStats_html_title'|lang}" metaDescription="{'webmasterStats_html_title'|lang}" metaRobots="noindex, nofollow" bodyClass="page-wide"}
 
 <nav class="show_arbo" aria-label="{'includes_breadcrumb'|lang}">
-<a href="{$setting.siteRootUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a> &gt;
+<a href="{$setting.siteHomeUrl}" class="link_showarbo">{'show_arbo_directory'|lang}</a> &gt;
 <a href="{'/webmaster/manage'|url}" class="link_showarbo">{'webmasterManage_arbo'|lang}</a> &gt;
 {'webmasterStats_arbo'|lang}
 </nav>
@@ -41,14 +41,14 @@
       <span class="wm-kpi-help">{'webmasterStats_referrals_help'|lang}</span>
     </div>
   </div>
-  <p class="wm-alltime">{'webmasterStats_alltime'|lang} : {'webmasterStats_views'|lang} {$statsAll.views} · {'webmasterStats_clicks'|lang} {$statsAll.clicks} · {'webmasterStats_referrals'|lang} {$statsAll.referrals}</p>
+  <p class="wm-alltime">{'webmasterStats_alltime'|lang}{'punct_colon'|lang}{'webmasterStats_views'|lang} {$statsAll.views} · {'webmasterStats_clicks'|lang} {$statsAll.clicks} · {'webmasterStats_referrals'|lang} {$statsAll.referrals}</p>
 </section>
 
 <section class="wm-months">
   <h2 class="wm-h2">{'webmasterStats_12months'|lang}</h2>
   <div class="wm-chart" role="img" aria-label="{'webmasterStats_chart_label'|lang}">
     {foreach from=$months value=m}
-    <div class="wm-chart-col" title="{$m.label} : {$m.views} / {$m.clicks} / {$m.referrals}">
+    <div class="wm-chart-col" title="{$m.label}{'punct_colon'|lang}{$m.views} / {$m.clicks} / {$m.referrals}">
       <div class="wm-chart-bars">
         <span class="wm-bar wm-bar-views" style="height: {$m.viewsPct}%"></span>
         <span class="wm-bar wm-bar-clicks" style="height: {$m.clicksPct}%"></span>

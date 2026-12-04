@@ -2,6 +2,25 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.7.0 (4 décembre 2026)
+
+Un annuaire en plusieurs langues.
+
+- Nouveau : un même annuaire répond dans plusieurs langues. Dans Réglages généraux > Langues de l'annuaire, vous cochez les langues ouvertes aux visiteurs et vous choisissez la langue par défaut. Un annuaire qui garde une seule langue ne voit aucune différence, ni dans ses pages ni dans ses adresses.
+- La langue par défaut garde ses adresses, sans préfixe. Les autres langues répondent sous leur code : /en/ pour l'anglais, /it/ pour l'italien. La langue d'une page vient de son adresse, jamais du navigateur du visiteur, et Google trouve chaque version à sa place. /en sans barre finale renvoie vers /en/ ; le préfixe d'une langue fermée donne une page introuvable.
+- Les pages qui existent dans chaque langue (accueil, catégories, classements, nouveautés, localités, partenaires, contact, offres, inscription) annoncent leurs autres versions aux moteurs avec des balises hreflang, x-default désignant la langue par défaut. Le plan du site les reprend, robots.txt donne un plan par langue, et chaque langue a son llms.txt (/en/llms.txt). Une page fermée aux moteurs n'en porte jamais.
+- Un sélecteur de langue s'affiche dans l'en-tête dès que deux langues sont ouvertes. Il mène à la même page dans l'autre langue quand elle y existe, sinon à son accueil.
+- Nouveau menu Traductions dans l'administration. Il montre tous les textes du site public, de l'administration et de la modération, langue par langue, avec le texte de référence à côté, une recherche, un filtre « à traduire » et le pourcentage déjà traduit de chaque partie. Une phrase se corrige sur place, sans ouvrir un fichier. Les catégories, les pages et les e-mails, le titre et la description de l'annuaire et les présentations des partenaires se traduisent au même endroit.
+- Ajouter une langue : choisissez son code (it, de, es...) sur la page Traductions. Elle part des textes anglais, que vous traduisez à votre rythme, et s'ouvre aux visiteurs le jour où vous la cochez dans les réglages.
+- Packs de langue : un bouton exporte toutes les traductions d'une langue dans un fichier JSON, un autre l'importe dans un autre annuaire. Avant d'écrire quoi que ce soit, l'import affiche combien de textes sont nouveaux, identiques ou en conflit avec les vôtres, et vous décidez si vos propres traductions sont remplacées.
+- Formulaire d'une catégorie : un bloc par langue ouverte, pour son nom, son adresse, son titre et ses descriptions. Un champ laissé vide reprend le texte de la langue par défaut.
+- Guides, blog et articles invités : chaque page a sa langue et peut être déclarée traduction d'une autre. Les deux versions se citent alors pour les moteurs, et chaque langue a sa propre liste.
+- Une fiche vit dans la langue où le webmaster l'a inscrite, à une seule adresse : demandée sous un autre préfixe, elle renvoie vers la bonne. Les catégories, les nouveautés et les classements montrent toutes les fiches, quelle que soit leur langue.
+- Les e-mails partent dans la langue de leur destinataire, celle de la page où le webmaster a ouvert son compte ou inscrit sa fiche. Ceux de l'administrateur restent dans la langue par défaut. Quand vous ouvrez le français ou l'anglais, l'annuaire prépare les e-mails et les pages de départ dans cette langue, sans toucher à une page que vous avez déjà réécrite.
+- Chaque page porte le code de sa langue (balise html, og:locale, flux RSS, données structurées) et écrit les nombres à sa façon : 12 345 en français, 12,345 en anglais. Dans une langue autre que celle par défaut, les dates s'écrivent en toutes lettres (« December 4, 2026 ») : « 04-12-2026 » se lit 12 avril aux États-Unis. La langue par défaut garde le format choisi dans la configuration. Les pages en anglais perdent l'espace française avant les deux-points (« Categories: 2215 » au lieu de « Categories : 2215 »), et la carte de France y écrit « no sites ».
+- Correction : modifier une catégorie dans l'administration changeait son adresse sans prévenir. Le formulaire n'envoyait pas l'adresse libre, refaite d'après le nom à chaque enregistrement : corriger une faute dans le nom cassait les liens vers la catégorie. L'adresse libre s'affiche maintenant dans le formulaire et ne bouge plus tant que vous ne la changez pas vous-même. Même chose pour l'adresse traduite de chaque langue.
+- Mise à jour de la base : deux étapes (065 et 066) ajoutent les tables des traductions et la langue des fiches, des comptes et des guides. Tout ce qui existe passe dans la langue de l'annuaire.
+
 ## 1.6.1 (4 décembre 2026)
 
 Le fichier llms.txt présente tout l'annuaire.

@@ -35,6 +35,8 @@ $language = array();
 
 
 // all
+// Deux-points entre un libellé et sa valeur (espace avant en français, pas en anglais)
+$language['punct_colon'] = ' : ';
 $language['show_arbo_directory'] = 'Annuaire';
 $language['page'] = 'page';
 
@@ -122,6 +124,7 @@ $language['front404_categories'] = 'Voir toutes les catégories';
 //// --> template/templateName/includes/
 // header.tpl
 $language['includesHeader_language'] = 'fr';
+$language['includesHeader_languages'] = 'Choix de la langue';
 
 // footer.tpl
 $language['includesFooter_powered'] = 'Propulsé par';

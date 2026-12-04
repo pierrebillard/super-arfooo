@@ -1,6 +1,7 @@
 <?php
 /**
  * Super Arfooo - Fichiers pour les moteurs de recherche : sitemap.xml, robots.txt, clé IndexNow
+ * Plan du site et llms.txt existent dans chaque langue active (/en/sitemap.xml, /en/llms.txt) depuis la 1.7.0.
  */
 class SeoController extends AppController
 {
@@ -24,9 +25,15 @@ class SeoController extends AppController
         $this->output($xml, 'application/xml');
     }
 
-    /** /robots.txt (un fichier robots.txt posé à la racine par le propriétaire a la priorité) */
+    /**
+     * /robots.txt (un fichier robots.txt posé à la racine par le propriétaire a la priorité). Un seul, à la racine :
+     * /en/robots.txt n'existe pas.
+     */
     function robotsAction()
     {
+        if (!Lang::isDefault()) {
+            return $this->return404();
+        }
         $this->output(SeoSitemap::robotsTxt(), 'text/plain');
     }
 

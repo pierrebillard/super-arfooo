@@ -23,7 +23,7 @@
     <p class="offer-pitch">{$offer.pitch}</p>
     <ul class="offer-features">
       {foreach from=$offer.features value=f}
-      <li class="{if $f.ok}is-ok{else}is-no{/if}"><span class="visually-hidden">{if $f.ok}{'offer_included'|lang}{else}{'offer_not_included'|lang}{/if} : </span>{$f.text}</li>
+      <li class="{if $f.ok}is-ok{else}is-no{/if}"><span class="visually-hidden">{if $f.ok}{'offer_included'|lang}{else}{'offer_not_included'|lang}{/if}{'punct_colon'|lang}</span>{$f.text}</li>
       {/foreach}
     </ul>
     <a class="btn {if $offer.highlight}btn-primary{else}btn-ghost{/if} offer-cta" href="{$offer.url}" rel="nofollow">{$offer.cta}</a>

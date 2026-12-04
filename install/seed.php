@@ -70,6 +70,8 @@ return array(
         '062_connexion_google_facebook.php',
         '063_mot_de_passe_choisi.php',
         '064_blog_articles_invites.php',
+        '065_annuaire_multilingue.php',
+        '066_traductions.php',
     ),
     'rows' => array(
         'adslots' => array(
@@ -1263,6 +1265,8 @@ return array(
                 array('googleClientSecret', ''),
                 array('facebookAppId', ''),
                 array('facebookAppSecret', ''),
+                array('languages', '{LANGUAGE}'),
+                array('languageNames', ''),
             ),
         ),
     ),

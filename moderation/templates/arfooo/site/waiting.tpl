@@ -17,7 +17,7 @@ setting.skipAutoRefresh = true;
 </div>
 
 {if $missingReason}<p class="quality-alert"><strong>{'siteWaiting_missing_reason'|lang}</strong> ({$missingReason})</p>{/if}
-{if $correctionCount}<p>{'siteWaiting_corrections_pending'|lang} : <strong>{$correctionCount}</strong></p>{/if}
+{if $correctionCount}<p>{'siteWaiting_corrections_pending'|lang}{'punct_colon'|lang}<strong>{$correctionCount}</strong></p>{/if}
 
 {* Décision pour les fiches cochées : barre collée en haut de la liste ; chaque carte a aussi ses boutons directs *}
 <form action="{'/moderation/site/updateSiteState'|url}" method="post" id="waitingSitesForm">

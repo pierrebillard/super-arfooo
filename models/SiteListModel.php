@@ -93,20 +93,19 @@ class SiteListModel extends SiteModel
     private function prepareHomeCards($sites)
     {
         $this->attachParents($sites);
-        $dateFormat = Config::get('dateFormat');
-        $lang = Config::get('language');
         foreach ($sites as $site) {
             $checked = !empty($site->verifiedDate) ? $site->verifiedDate : $site->creationDate;
             $ts = $checked ? strtotime($checked) : false;
-            $site->checkedDateText = $ts ? date($dateFormat, $ts) : '';
+            $site->checkedDateText = $ts ? Lang::date($ts) : '';
             $site->checkedDateIso = $ts ? date('Y-m-d', $ts) : '';
 
             $site->categoryLabel = '';
             if (!empty($site->categoryParents)) {
                 $parents = $site->categoryParents;
                 $own = end($parents);
-                if ($lang === 'en' && !empty($own['nameEn'])) {
-                    $site->categoryLabel = $own['nameEn'];
+                $localized = Lang::categoryName($own);
+                if ($localized !== $own['name']) {
+                    $site->categoryLabel = $localized;
                 } else {
                     $site->categoryLabel = !empty($own['navigationName']) ? $own['navigationName'] : $own['name'];
                 }

@@ -59,6 +59,9 @@ class Admin_SettingController extends AppController
         SettingsForm::setLanguages($languages);
         $this->set("settingsSections", SettingsForm::sections());
         $settings = $this->setting->getArray(null, "value");
+        // Langues actives : une case par langue (codes séparés par des virgules dans le réglage)
+        $settings["languages[]"] = Lang::active();
+        unset($settings["languages"]);
         foreach (self::$checkboxFields as $field) {
             $values = isset($settings[$field]) ? (string) $settings[$field] : "";
             unset($settings[$field]);
@@ -87,6 +90,12 @@ class Admin_SettingController extends AppController
             $head = (string) file_get_contents($path, false, null, 0, 4096);
             if (preg_match("#languageName = '(.*?)';#", $head, $name)) {
                 $languages[$m[1]] = $name[1];
+            }
+        }
+        // Langues ajoutées dans Annuaire > Traductions sans fichier livré (1.7.0) : textes anglais en attendant
+        foreach (Lang::declared() as $code => $name) {
+            if (!isset($languages[$code])) {
+                $languages[$code] = $name;
             }
         }
         asort($languages);
@@ -121,6 +130,9 @@ class Admin_SettingController extends AppController
             }
         }
         $indexNowWasEnabled = IndexNow::enabled();
+        $languagesBefore = Lang::default() . "|" . implode(",", Lang::active());
+        $activeBefore = Lang::active();
+        $this->prepareLanguages();
 
         foreach ($this->request as $key => $value) {
             if ($key == "adminEmail") {
@@ -147,6 +159,17 @@ class Admin_SettingController extends AppController
         }
         // Les pages listées dans le plan du site dépendent des réglages
         SeoSitemap::clearCache();
+        // Langues changées : gabarits compilés refaits (en-tête : hreflang et sélecteur de langue)
+        Config::set("defaultLanguage", Lang::clean((string) Config::get("language")));
+        Lang::reset();
+        if ($languagesBefore !== Lang::default() . "|" . implode(",", Lang::active())) {
+            self::clearCompiledTemplates();
+            // Langue qui vient d'être activée : ses e-mails et pages de départ, s'ils existent dans cette langue
+            // (components/StarterMessages.php : français et anglais), au lieu des textes de la langue par défaut
+            foreach (array_diff(Lang::active(), $activeBefore) as $lang) {
+                ContentTranslation::seedMessages($lang);
+            }
+        }
 
         $this->saveWatermark();
         if (isset($this->request->newSelectionButton)) {
@@ -159,6 +182,45 @@ class Admin_SettingController extends AppController
         // Retour sur l'onglet d'où l'on vient, avec le message « Réglages enregistrés »
         $tab = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $this->request->settingsTab);
         $this->redirect($this->moduleLink() . "?saved=1" . ($tab !== '' ? "#" . $tab : ""));
+    }
+
+    /**
+     * Langues de l'annuaire envoyées par le formulaire : langue par défaut parmi les langues installées, langues
+     * actives (cases cochées) en texte « fr,en », la langue par défaut toujours comprise. Un envoi partiel (sans le
+     * repère languagesSent) ne change pas les langues actives.
+     */
+    private function prepareLanguages()
+    {
+        $installed = $this->getAvailableLanguages();
+        if (isset($this->request->language) && !isset($installed[(string) $this->request->language])) {
+            unset($this->request["language"]);
+        }
+        if (!isset($this->request->languagesSent)) {
+            unset($this->request["languages"]);
+            return;
+        }
+        $default = isset($this->request->language) ? (string) $this->request->language : Lang::default();
+        $list = array();
+        foreach ((array) $this->request->languages as $code) {
+            $code = Lang::clean((string) $code);
+            if ($code !== "" && isset($installed[$code]) && !in_array($code, $list, true)) {
+                $list[] = $code;
+            }
+        }
+        if (!in_array($default, $list, true)) {
+            array_unshift($list, $default);
+        }
+        $this->request->languages = implode(",", $list);
+        unset($this->request["languagesSent"]);
+    }
+
+    /** Gabarits compilés de toutes les parties du site et de toutes les langues (refaits à la page suivante) */
+    private static function clearCompiledTemplates()
+    {
+        foreach (array_merge(glob(CODE_ROOT_DIR . 'compiled/*/*/*.php') ?: array(),
+                             glob(CODE_ROOT_DIR . 'compiled/*/*/*/*.php') ?: array()) as $file) {
+            @unlink($file);
+        }
     }
 
     /** Filigrane des photos (uploads/custom/watermark.<extension>) */
@@ -331,7 +393,7 @@ class Admin_SettingController extends AppController
         $this->set("message", $message);
         // Modèle à adapter (components/TermsTemplate.php), proposé par un bouton ; rappel si le texte est encore celui
         // d'attente de l'installation (« pas encore rédigées ») ou vide
-        $this->set("termsModelJson", json_encode(TermsTemplate::html(Config::get("language") === "en" ? "en" : "fr"),
+        $this->set("termsModelJson", json_encode(TermsTemplate::html(Lang::default() === "en" ? "en" : "fr"),
             JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE));
         $text = $message ? trim(strip_tags((string) $message->description)) : '';
         $this->set("termsEmpty", $text === '' || strpos($text, 'pas encore rédigées') !== false || strpos($text, 'not been written yet') !== false);
@@ -371,7 +433,7 @@ class Admin_SettingController extends AppController
     {
         $message = $this->customMessage->findByPk("legalNotice");
         $this->set("message", $message);
-        $lang = Config::get("language") === "en" ? "en" : "fr";
+        $lang = Lang::default() === "en" ? "en" : "fr";
         $this->set("legalModelJson", json_encode(LegalNoticeTemplate::html($lang, LegalNoticeTemplate::siteName()),
             JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE));
         $this->set("legalEmpty", !$this->customMessage->hasLegalNotice());
@@ -672,7 +734,7 @@ class Admin_SettingController extends AppController
         }
         $continents = array();
         $active = 0;
-        foreach ($this->geoCountry->getAllCountriesLocalized(Config::get("language")) as $country) {
+        foreach ($this->geoCountry->getAllCountriesLocalized(Lang::default()) as $country) {
             $continents[strtolower($country->continent ?: 'other')][] = array(
                 'id' => (int) $country->countryId, 'code' => $country->code, 'name' => $country->name,
                 'active' => $country->active == '1', 'sites' => isset($counts[(int) $country->countryId]) ? $counts[(int) $country->countryId] : 0,
@@ -683,7 +745,7 @@ class Admin_SettingController extends AppController
         $this->set("activeCount", $active);
         $this->set("geoEnabled", (bool) Config::get("geoEnabled"));
         $this->set("restrictCountries", (bool) Config::get("restrictCountries"));
-        $this->set("suggested", GeoPresets::forLanguage(Config::get("language")));
+        $this->set("suggested", GeoPresets::forLanguage(Lang::default()));
         $this->set("token", $this->adminFormToken());
         $result = isset($_GET['result']) ? (string) $_GET['result'] : '';
         $this->set("result", in_array($result, array('saved', 'none', 'token'), true) ? $result : '');

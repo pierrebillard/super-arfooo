@@ -19,14 +19,14 @@
 </div>
 
 {if $error}<div class="column_in_bad_version">{'taxonomy_error'|lang} {$error}</div>{/if}
-{if $report}<div class="column_in_good_version">{'taxonomy_done'|lang} {'taxonomy_created'|lang} : <strong>{$report.created}</strong> &nbsp;|&nbsp; {'taxonomy_linked'|lang} : <strong>{$report.linked}</strong> &nbsp;|&nbsp; {'taxonomy_moved'|lang} : <strong>{$report.moved}</strong> &nbsp;|&nbsp; {'taxonomy_completed'|lang} : <strong>{$report.completed}</strong></div>{/if}
+{if $report}<div class="column_in_good_version">{'taxonomy_done'|lang} {'taxonomy_created'|lang}{'punct_colon'|lang}<strong>{$report.created}</strong> &nbsp;|&nbsp; {'taxonomy_linked'|lang}{'punct_colon'|lang}<strong>{$report.linked}</strong> &nbsp;|&nbsp; {'taxonomy_moved'|lang}{'punct_colon'|lang}<strong>{$report.moved}</strong> &nbsp;|&nbsp; {'taxonomy_completed'|lang}{'punct_colon'|lang}<strong>{$report.completed}</strong></div>{/if}
 {if $saved}<div class="column_in_good_version">{'taxonomy_saved'|lang}</div>{/if}
 
 <div class="title_h_2">
 <h2>{'taxonomy_tree_h2'|lang}</h2>
 </div>
 <div class="column_in">
-<p>{'taxonomy_file'|lang} <strong>{$fileTotal}</strong> {'taxonomy_categories'|lang} : {$fileFamilies} {'taxonomy_families'|lang}, {$fileSubs} {'taxonomy_subs'|lang}, {$fileActivities} {'taxonomy_activities'|lang}.</p>
+<p>{'taxonomy_file'|lang} <strong>{$fileTotal}</strong> {'taxonomy_categories'|lang}{'punct_colon'|lang}{$fileFamilies} {'taxonomy_families'|lang}, {$fileSubs} {'taxonomy_subs'|lang}, {$fileActivities} {'taxonomy_activities'|lang}.</p>
 <p>{'taxonomy_db'|lang} <strong>{$dbTotal}</strong> {'taxonomy_categories'|lang}, {'taxonomy_db_linked'|lang} <strong>{$dbLinked}</strong>, {'taxonomy_db_keywords'|lang} <strong>{$dbWithKeywords}</strong>.</p>
 <p>{'taxonomy_import_help'|lang}</p>
 <p><small>{'taxonomy_empty_help'|lang}</small></p>

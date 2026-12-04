@@ -51,7 +51,7 @@ class AdvertiseController extends AppController
             $state = '';
             if ($occupant) {
                 $state = ($occupant['status'] === 'live' && !empty($occupant['endDate']))
-                    ? sprintf(_t('advertise_free_on'), date('d/m/Y', strtotime($occupant['endDate'])))
+                    ? sprintf(_t('advertise_free_on'), Lang::date($occupant['endDate'], 'd/m/Y'))
                     : _t('advertise_busy');
             }
             $cards[] = array(
@@ -228,7 +228,7 @@ class AdvertiseController extends AppController
         $payment->used = 1;
         $payment->amount = $prices[$days];
         $payment->currency = $currency;
-        $payment->description = $brand . ' : ' . sprintf(_t('advertise_payment_item'), _t('adSlot_' . $code), _t('advertise_days_' . $days));
+        $payment->description = $brand . Lang::colon() . sprintf(_t('advertise_payment_item'), _t('adSlot_' . $code), _t('advertise_days_' . $days));
         $payment->ip = $this->request->getIp();
         $payment->userId = $this->userId;
         $payment->status = 'unpaid';
@@ -369,7 +369,7 @@ class AdvertiseController extends AppController
                 'price' => SponsoredAds::priceLabel($b['amount']),
                 'status' => $b['status'],
                 'statusText' => _t('advertise_status_' . $b['status']),
-                'until' => ($b['status'] === 'live' && !empty($b['endDate'])) ? date('d/m/Y', strtotime($b['endDate'])) : '',
+                'until' => ($b['status'] === 'live' && !empty($b['endDate'])) ? Lang::date($b['endDate'], 'd/m/Y') : '',
                 'reason' => in_array($b['status'], array('refused', 'correction'), true) ? $b['refusalReason'] : '',
                 'editPath' => $b['status'] === 'correction' ? '/advertise/edit/' . (int) $b['bookingId'] : '',
             );
@@ -409,7 +409,7 @@ class AdvertiseController extends AppController
         $this->set("promo", $promo ? array(
             'percent' => $promo['percent'],
             'remaining' => $promo['remaining'],
-            'endText' => date(Config::get('language') === 'en' ? 'd/m/Y H:i' : 'd/m/Y \à H\hi', $promo['end']),
+            'endText' => date(Lang::current() === 'en' ? 'd/m/Y H:i' : 'd/m/Y \à H\hi', $promo['end']),
         ) : null);
         $this->set("quote", SponsoredAds::quote());
     }

@@ -14,7 +14,7 @@ class CategoryController extends AppController
     function listAction()
     {
         $parentId = Display::get("currentCategoryId", 0);
-        $cacheId = "categoryMiddleHtml" . $parentId . Config::get("language") . "Template" . AppTemplateLiteView::currentTemplateName();
+        $cacheId = "categoryMiddleHtml" . $parentId . Lang::current() . "Template" . AppTemplateLiteView::currentTemplateName();
         $cache = Cacher::getInstance();
         $html = $cache->load($cacheId, false);
         if ($html !== null) {
@@ -43,7 +43,7 @@ class CategoryController extends AppController
                 }
             }
             $list = array_values($list);
-            CategoryModel::localizeCategories($list, Config::get('language'));
+            CategoryModel::localizeCategories($list, Lang::current());
         }
         $this->set("categoriesList", $list);
         // Page d'une catégorie : un intertitre H2 annonce ses sous-catégories, dont les noms sont en H3 (sans lui, la
@@ -64,7 +64,7 @@ class CategoryController extends AppController
         Display::set("adPage", "allcategories");
         $byParent = (new Criteria())->addOrder("parentCategoryId, name");
         $categories = $this->category->findAll($byParent, "categoryId, parentCategoryId, name, nameEn, urlName, validatedSitesCount");
-        CategoryModel::localizeCategories($categories, Config::get('language'));
+        CategoryModel::localizeCategories($categories, Lang::current());
 
         $parentOf = array_column($categories, 'parentCategoryId', 'categoryId');
         $tree = new NavigationTree();
@@ -99,7 +99,7 @@ class CategoryController extends AppController
         $c = (new Criteria())->addOrder("position");
         $children = function ($parentId) use ($c) {
             $rows = $this->category->getChilds($parentId, false, $c, "categoryId as id, name, nameEn, possibleTender");
-            CategoryModel::localizeCategories($rows, Config::get('language'));
+            CategoryModel::localizeCategories($rows, Lang::current());
             return $rows;
         };
         if (empty($this->request->all)) {

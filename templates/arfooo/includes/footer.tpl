@@ -18,7 +18,7 @@
 <div id="column_bottom">
   <div class="footer-grid">
     <div class="footer-brand">
-      <a class="brand" href="{$setting.siteRootUrl}" title="{'includesHeader_home_title'|lang}">
+      <a class="brand" href="{$setting.siteHomeUrl}" title="{'includesHeader_home_title'|lang}">
         {if $appearance.appearanceLogo}<img class="brand-logo" src="{$appearance.appearanceLogo}"{$appearance.appearanceLogoSize} alt="" />{else}<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
           <g transform="translate(20 20)">
             <ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#e23b2e"/>
@@ -45,7 +45,7 @@
     <nav aria-label="{'includesFooter_directory'|lang}">
       <p class="footer-title">{'includesFooter_directory'|lang}</p>
       <ul class="footer-links">
-        <li><a href="{$setting.siteRootUrl}">{'menuMenuheader_directory'|lang}</a></li>
+        <li><a href="{$setting.siteHomeUrl}">{'menuMenuheader_directory'|lang}</a></li>
 {if !empty($setting.newsEnabled)}
         <li><a href="{'/site/news'|url}">{'menuMenuheader_news'|lang}</a></li>
 {/if}

@@ -82,9 +82,11 @@ class AppRouter extends Router
 
     /**
      * Adresse lisible d'un tag, d'un mot-clé, d'une catégorie ou d'une fiche (« siteDetails »).
-     * $absolute : précédée du domaine de l'annuaire (e-mails, flux)
+     * $absolute : précédée du domaine de l'annuaire (e-mails, flux).
+     * Langue de l'adresse : celle de la page, ou $lang ; une fiche n'existe que dans sa propre langue
+     * (Lang::siteLanguage), quelle que soit la page qui la cite.
      */
-    public static function getObjectUrl($object, $type, $absolute = false)
+    public static function getObjectUrl($object, $type, $absolute = false, $lang = null)
     {
         $page = isset($object['page']) ? $object['page'] : 1;
         $advanced = Config::get("advancedUrlRewritingEnabled");
@@ -100,17 +102,29 @@ class AppRouter extends Router
                 break;
 
             case "category":
-                $name = $advanced ? $object['urlName'] : NameTool::strToAscii($object['name']);
+                // Adresse libre traduite dans la langue de l'adresse (1.7.0), sinon celle de la langue par défaut ;
+                // sans adresse libre, le nom d'origine (CategoryModel::localizeCategories le garde dans defaultName)
+                if ($advanced) {
+                    $name = isset($object['categoryId']) && class_exists('ContentTranslation')
+                        ? ContentTranslation::categoryUrlName($object['categoryId'], $object['urlName'], $lang)
+                        : $object['urlName'];
+                } else {
+                    $name = NameTool::strToAscii(isset($object['defaultName']) ? $object['defaultName'] : $object['name']);
+                }
                 $urlParts = array("/site/category/%d/%s/%d", $object['categoryId'], $name, $page);
                 break;
 
             case "siteDetails":
                 $title = NameTool::strToAscii($object['siteTitle']);
+                $lang = Lang::siteLanguage($object);
                 if ($advanced) {
-                    // Catégories parentes de la fiche, séparées par « \ » (rendu « / » dans l'adresse)
+                    // Catégories parentes de la fiche, séparées par « \ » (rendu « / » dans l'adresse), nommées dans la
+                    // langue de la fiche (1.7.0 : une fiche anglaise a un chemin anglais quand les noms sont traduits)
                     $names = array();
                     foreach (isset($object['categoryParents']) ? (array) $object['categoryParents'] : array() as $parent) {
-                        $names[] = NameTool::strToAscii($parent['name']);
+                        $names[] = NameTool::strToAscii(Lang::isDefault($lang)
+                            ? (isset($parent['defaultName']) ? $parent['defaultName'] : $parent['name'])
+                            : Lang::categoryName($parent, $lang));
                     }
                     $urlParts = array("/site/details/%d/%s/%s", $object['siteId'], implode("\\", $names), $title);
                 } else {
@@ -119,7 +133,7 @@ class AppRouter extends Router
                 break;
         }
 
-        $url = self::getRewrittedUrl($urlParts);
+        $url = self::getRewrittedUrl($urlParts, true, $lang);
         return $absolute ? Config::get("siteDomainUrl") . $url : $url;
     }
 

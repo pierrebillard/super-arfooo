@@ -28,16 +28,32 @@ class GuideModel extends Model
     /** Colonnes de la liste publique : tout sauf le texte, qui ne sert que sur la page elle-même */
     const LIST_FIELDS = "guideId, title, slug, metaDescription, intro, imageSrc, authorName, publishDate, updateDate, position";
 
-    /** Adresse publique de la liste d'une sorte */
-    static function listUrl($kind)
+    /** Colonnes de la liste publique, avec la langue et la page d'origine quand la base les a (mise à jour 066) */
+    function listFields()
     {
-        return AppRouter::getRewrittedUrl(self::SECTIONS[self::kind($kind)]['list']);
+        return self::LIST_FIELDS . ($this->hasLanguageColumn() ? ", language, translationOf" : "");
     }
 
-    /** Adresse publique d'une page d'après sa sorte et la fin de son adresse */
-    static function pageUrl($kind, $slug)
+    /** Adresse publique de la liste d'une sorte, dans une langue (celle de la page par défaut) */
+    static function listUrl($kind, $lang = null)
     {
-        return AppRouter::getRewrittedUrl(self::SECTIONS[self::kind($kind)]['show'] . $slug);
+        return AppRouter::getRewrittedUrl(self::SECTIONS[self::kind($kind)]['list'], true, $lang);
+    }
+
+    /**
+     * Adresse publique d'une page d'après sa sorte et la fin de son adresse, sous le préfixe de sa langue
+     * ($lang : langue de la page, GuideModel::languageOf ; celle de la page en cours par défaut). Depuis la 1.7.0,
+     * chaque guide, billet ou article est écrit dans une langue et n'existe qu'à cette adresse.
+     */
+    static function pageUrl($kind, $slug, $lang = null)
+    {
+        return AppRouter::getRewrittedUrl(self::SECTIONS[self::kind($kind)]['show'] . $slug, true, $lang);
+    }
+
+    /** Langue d'une page (tableau ou objet) : la sienne si elle est active, sinon la langue par défaut */
+    static function languageOf($guide)
+    {
+        return Lang::siteLanguage($guide);
     }
 
     /** Sorte reconnue, sinon « guide » */
@@ -47,9 +63,9 @@ class GuideModel extends Model
     }
 
     /** Clé du cache de la liste publiée d'une sorte (celle des guides reste « guides », comme avant la 1.6.0) */
-    private static function cacheKey($kind)
+    private static function cacheKey($kind, $lang = null)
     {
-        return $kind === "guide" ? "guides" : "guides_" . $kind;
+        return Lang::cacheKey($kind === "guide" ? "guides" : "guides_" . $kind, $lang);
     }
 
     /** Forme d'une adresse de guide : minuscules sans accents, chiffres, tirets entre les mots */
@@ -59,11 +75,12 @@ class GuideModel extends Model
      * Pages publiées d'une sorte, dans l'ordre choisi puis de la plus récente à la plus ancienne ; vide si la table
      * n'existe pas encore (mise à jour 052), ou, pour le blog et les articles, avant la mise à jour 064
      */
-    function getPublished($kind = "guide")
+    function getPublished($kind = "guide", $lang = null)
     {
         $kind = self::kind($kind);
+        $lang = $lang === null ? Lang::current() : (string) $lang;
         $cache = Cacher::getInstance();
-        $guides = $cache->load(self::cacheKey($kind));
+        $guides = $cache->load(self::cacheKey($kind, $lang));
         if (!is_array($guides)) {
             try {
                 $c = new Criteria();
@@ -73,23 +90,83 @@ class GuideModel extends Model
                 } elseif ($kind !== "guide") {
                     return array();
                 }
+                // Pages de la langue demandée (1.7.0) ; une page d'une langue qui n'est plus active compte pour la
+                // langue par défaut. Une seule langue : toutes les pages.
+                if ($this->hasLanguageColumn() && Lang::isMultilingual()) {
+                    $c->add(Lang::siteLanguageSql($lang));
+                }
                 $c->addOrder("position");
                 $c->addOrder("publishDate DESC");
                 $c->addOrder("guideId DESC");
-                $guides = $this->findAll($c, self::LIST_FIELDS);
+                $guides = $this->findAll($c, $this->listFields());
             } catch (Throwable $e) {
                 return array();
             }
             $guides = is_array($guides) ? $guides : array();
-            $cache->save($guides, self::cacheKey($kind), true, array("guide"));
+            $cache->save($guides, self::cacheKey($kind, $lang), true, array("guide"));
         }
         return $guides;
     }
 
-    /** Au moins une page publiée de cette sorte : sa liste et le lien du pied de page existent */
-    function hasPublished($kind = "guide")
+    /** Au moins une page publiée de cette sorte (dans la langue de la page) : sa liste et le lien du pied de page existent */
+    function hasPublished($kind = "guide", $lang = null)
     {
-        return count($this->getPublished($kind)) > 0;
+        return count($this->getPublished($kind, $lang)) > 0;
+    }
+
+    /** Langues actives qui ont au moins une page publiée de cette sorte (hreflang de la liste, plan du site) */
+    function languagesWithPublished($kind)
+    {
+        $out = array();
+        foreach (Lang::active() as $lang) {
+            if ($this->hasPublished($kind, $lang)) {
+                $out[] = $lang;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Versions publiées d'une page (elle-même comprise) : la page d'origine et ses traductions (translationOf),
+     * une par langue active. langue => adresse complète. Rien d'autre qu'elle-même sans traduction.
+     */
+    function translationsOf($guide)
+    {
+        $get = function ($row, $field) {
+            return is_array($row) ? ($row[$field] ?? null) : ($row->$field ?? null);
+        };
+        $kind = self::kind($get($guide, 'kind') ?: 'guide');
+        $origin = Lang::origin();
+        $out = array(self::languageOf($guide) => $origin . self::pageUrl($kind, $get($guide, 'slug'), self::languageOf($guide)));
+        if (!$this->hasLanguageColumn() || !Lang::isMultilingual()) {
+            return $out;
+        }
+        $root = (int) ($get($guide, 'translationOf') ?: $get($guide, 'guideId'));
+        $c = new Criteria();
+        $c->add("active", 1);
+        $c->add("kind", $kind);
+        $c->add("(guideId = " . $root . " OR translationOf = " . $root . ")");
+        foreach ($this->findAll($c, "guideId, slug, language, translationOf, publishDate") as $row) {
+            $lang = self::languageOf($row);
+            if (!isset($out[$lang])) {
+                $out[$lang] = $origin . self::pageUrl($kind, $row['slug'], $lang);
+            }
+        }
+        return $out;
+    }
+
+    /** La colonne language existe (mise à jour 066 passée) ; lu une fois par requête */
+    function hasLanguageColumn()
+    {
+        static $has = null;
+        if ($has === null) {
+            try {
+                $has = (bool) Database::getInstance()->sqlGetRow("SHOW COLUMNS FROM `" . Config::get("DB_PREFIX") . "guides` WHERE Field = 'language'");
+            } catch (Throwable $e) {
+                $has = false;
+            }
+        }
+        return $has;
     }
 
     /** Page publiée d'après la fin de son adresse et sa sorte ; false si elle n'existe pas ou reste en brouillon */
@@ -142,14 +219,17 @@ class GuideModel extends Model
         $c->addOrder("position");
         $c->addOrder("publishDate DESC");
         $c->addOrder("guideId DESC");
-        return $this->findAll($c, "guideId, kind, title, slug, active, publishDate, updateDate, position, partnerName, internalNote");
+        return $this->findAll($c, "guideId, kind, title, slug, active, publishDate, updateDate, position, partnerName, internalNote"
+            . ($this->hasLanguageColumn() ? ", language, translationOf" : ""));
     }
 
     /** Toute écriture fait sortir la liste du cache, et le plan du site est refait à la prochaine visite */
     protected function afterWrite()
     {
         foreach (self::KINDS as $kind) {
-            Cacher::getInstance()->delete(self::cacheKey($kind));
+            foreach (array_keys(Lang::installed()) as $lang) {
+                Cacher::getInstance()->delete(self::cacheKey($kind, $lang));
+            }
         }
         SeoSitemap::clearCache();
     }

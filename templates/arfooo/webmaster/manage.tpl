@@ -20,7 +20,7 @@
     <h1>{'webmasterManage_h1'|lang}</h1>
     <p class="wm-head-links">{$session.email} · <a href="{'/webmaster/changePassword'|url}">{$passwordLinkKey|t}</a> · <a href="{'/webmaster/logoff'|url}">{'webmasterManage_logout'|lang}</a></p>
 {if $socialProviders}
-    <p class="wm-head-links wm-social-links">{foreach from=$socialProviders value=sp name=socialRows}{if $templatelite.foreach.socialRows.iteration > 1} · {/if}{if $sp.linked}{$sp.name} : {'social_linked'|lang}{else}<a href="{$sp.url}" rel="nofollow">{$sp.labelKey|t}</a>{/if}{/foreach}</p>
+    <p class="wm-head-links wm-social-links">{foreach from=$socialProviders value=sp name=socialRows}{if $templatelite.foreach.socialRows.iteration > 1} · {/if}{if $sp.linked}{$sp.name}{'punct_colon'|lang}{'social_linked'|lang}{else}<a href="{$sp.url}" rel="nofollow">{$sp.labelKey|t}</a>{/if}{/foreach}</p>
 {/if}
   </div>
 {* Sans fiche, le seul bouton est celui du cadre vide, plus bas *}

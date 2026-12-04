@@ -70,6 +70,10 @@ class SiteModel extends Model
     function selectWithNewFlag(Criteria $c, $fields = "*")
     {
         $noveltyPeriod = intval(Config::get("siteNoveltyPeriod"));
+        // Langue de la fiche : ses liens vont directement à son adresse dans sa langue (1.7.0)
+        if ($fields !== "*" && Lang::hasColumns()) {
+            $fields .= ", sites.language";
+        }
         $sites = $this->findAll($c, $fields . ", categoryId, packageId, ADDDATE(creationDate, $noveltyPeriod) > NOW() as isNew,"
             . " (featuredUntil IS NOT NULL AND featuredUntil > NOW()) as isFeatured", true);
 

@@ -83,7 +83,7 @@ class UpdateChecker
         if (!is_array($data) || empty($data['version']) || !preg_match('/^[0-9][0-9a-z.\-]*$/i', $data['version'])) {
             return null;
         }
-        $lang = Config::get('language') === 'en' ? 'en' : 'fr';
+        $lang = Lang::default() === 'en' ? 'en' : 'fr';
         return array(
             'version' => $data['version'],
             'date' => isset($data['date']) ? (string) $data['date'] : '',

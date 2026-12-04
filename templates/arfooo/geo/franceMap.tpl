@@ -2,7 +2,7 @@
    Chaque zone est un vrai lien : la carte marche sans JavaScript, le script n'affiche que le nom survolé. *}
 <div class="france-map france-map--{$franceMap.level}">
   <div class="france-map-figure">
-    <p class="france-map-caption" aria-hidden="true" data-hint="{'franceMap_hint'|lang}">{'franceMap_hint'|lang}</p>
+    <p class="france-map-caption" aria-hidden="true" data-hint="{'franceMap_hint'|lang}" data-sep="{'punct_colon'|lang}">{'franceMap_hint'|lang}</p>
     <svg class="france-map-svg" viewBox="{$franceMap.viewBox}" role="group" aria-label="{'franceMap_label'|lang}">
 {foreach from=$franceMap.insets item=box}
       <rect class="france-map-inset" x="{$box.x}" y="{$box.y}" width="{$box.w}" height="{$box.h}" rx="8" />
@@ -11,7 +11,7 @@
       <g class="france-map-zones">
 {foreach from=$franceMap.areas item=area}
       <a href="{$area.path|url}" class="france-map-area{if $area.count == 0} is-empty{/if}" data-name="{$area.name}" data-count="{$area.countText}">
-        <title>{$area.name} : {$area.countText}</title>
+        <title>{$area.name}{'punct_colon'|lang}{$area.countText}</title>
         <path d="{$area.d}" />
       </a>
 {/foreach}
@@ -39,7 +39,7 @@
     if (!caption || map.getAttribute('data-ready')) { return; }
     map.setAttribute('data-ready', '1');
     function show(area) {
-      caption.textContent = area.getAttribute('data-name') + ' : ' + area.getAttribute('data-count');
+      caption.textContent = area.getAttribute('data-name') + (caption.getAttribute('data-sep') || ' : ') + area.getAttribute('data-count');
       caption.classList.add('is-active');
     }
     function hide() {

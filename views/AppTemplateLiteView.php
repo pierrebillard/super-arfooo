@@ -37,25 +37,31 @@ class AppTemplateLiteView extends TemplateLiteView
                        "domain" => "domain", "strtoascii" => "modifierStrToAscii",
                        "adminmenu" => "modifierAdminMenu", "topmenu" => "modifierTopMenu",
                        "t" => "modifierTranslate", "words" => "modifierWords",
-                       "thumbSrcset" => "thumbSrcset", "pagetitle" => "modifierPageTitle") as $name => $method) {
+                       "thumbSrcset" => "thumbSrcset", "pagetitle" => "modifierPageTitle",
+                       "langdate" => "modifierLangDate") as $name => $method) {
             $tpl->register_modifier($name, array($this, $method));
         }
         foreach (array("displayAd" => "displayAd", "display_time" => "displayTime", "saveReferrer" => "saveReferrer",
-                       "sponsored" => "sponsored", "submitSiteUrl" => "submitSiteUrl") as $tag => $method) {
+                       "sponsored" => "sponsored", "submitSiteUrl" => "submitSiteUrl",
+                       "hreflangTags" => "hreflangTags", "languageSwitcher" => "languageSwitcher") as $tag => $method) {
             $tpl->register_function($tag, array($this, $method));
         }
         $tpl->assign("session", new TemplateSession());
-        $tpl->assign("currentLang", Config::get("language"));
+        $tpl->assign("currentLang", Lang::current());
+        $tpl->assign("ogLocale", Lang::locale());
+        // Accueil dans la langue de la page (liens « accueil » des gabarits ; siteRootUrl reste l'adresse de l'annuaire)
+        Config::set("siteHomeUrl", Lang::homeUrl());
 
         // Adresse canonique par défaut : l'adresse lisible de la page comprise par le routeur, sans paramètres.
         // Elle ne recopie plus l'adresse tapée : /nouveautes.html, /index.php/nouveautes.html et /site/news
         // désignent la même page et annoncent la même adresse.
         // (un contrôleur peut la remplacer par $this->set('canonicalUrl', ...))
-        $root = parse_url((string) Config::get('siteRootUrl'));
-        $origin = (isset($root['scheme']) ? $root['scheme'] : 'https') . '://' . (isset($root['host']) ? $root['host'] : '')
-                . (isset($root['port']) ? ':' . $root['port'] : '');
-        $tpl->assign("canonicalUrl", $origin . self::canonicalPath(isset($root['path']) ? $root['path'] : '/'));
+        $origin = Lang::origin();
+        $home = (string) parse_url(Lang::homeUrl(), PHP_URL_PATH);
+        $tpl->assign("canonicalUrl", $origin . self::canonicalPath($home !== '' ? $home : '/'));
         $tpl->assign("siteOrigin", $origin);
+        // Page qui existe dans chaque langue active (hreflang et sélecteur vers la même page)
+        $tpl->assign("pageInAllLanguages", self::pageInAllLanguages());
 
         $appearance = self::appearance();
         $tpl->assign("appearance", $appearance);
@@ -119,6 +125,165 @@ class AppTemplateLiteView extends TemplateLiteView
     }
 
     /**
+     * Pages publiques qui existent dans chaque langue active (1.7.0) : contrôleur => actions ('*' : toutes).
+     * Une fiche et un guide n'existent que dans leur langue. Une catégorie (adresse libre traduite), une liste de
+     * guides (langues qui en ont) et les pages À propos et Mentions légales (langues où elles sont rédigées)
+     * donnent leurs adresses elles-mêmes (languageAlternates).
+     */
+    const PAGES_IN_ALL_LANGUAGES = array(
+        'main' => array('index'),
+        'site' => array('category', 'news', 'topRank', 'topHits', 'topNotes', 'topReferrers'),
+        'category' => array('showAll'),
+        'geo' => array('index', 'country', 'region', 'city'),
+        'partner' => array('index'),
+        'contact' => array('index'),
+        'info' => array('about', 'legalNotice', 'useCondition'),
+        'webmaster' => array('chooseSiteType', 'submitWebsite'),
+        'advertise' => array('index'),
+        'guide' => array('index', 'blog', 'articles'),
+    );
+
+    /** La page en cours existe-t-elle dans chaque langue active ? (jamais pour une page introuvable) */
+    private static function pageInAllLanguages()
+    {
+        $front = FrontController::getInstance();
+        if (!Lang::isMultilingual() || !method_exists($front, 'getExecuteDir') || $front->getExecuteDir() !== ''
+            || http_response_code() === 404) {
+            return false;
+        }
+        $parts = explode('/', trim($front->getLastUrl(), '/'));
+        $controller = $parts[0] !== '' ? $parts[0] : 'main';
+        $action = isset($parts[1]) && $parts[1] !== '' ? $parts[1] : 'index';
+        return isset(self::PAGES_IN_ALL_LANGUAGES[$controller]) && in_array($action, self::PAGES_IN_ALL_LANGUAGES[$controller], true);
+    }
+
+    /**
+     * Adresse d'une page de l'annuaire dans une autre langue : son préfixe de langue est remplacé (chemins identiques
+     * dans toutes les langues, sauf ceux que le contrôleur donne lui-même : voir alternates()). '' si l'adresse n'est
+     * pas une page de l'annuaire.
+     */
+    public static function urlInLanguage($url, $lang)
+    {
+        $root = Lang::rootUrl();
+        $url = (string) $url;
+        if (strncmp($url, $root, strlen($root)) !== 0) {
+            return '';
+        }
+        $rest = substr($url, strlen($root));
+        $index = '';
+        if (strncmp($rest, 'index.php/', 10) === 0) {
+            $index = 'index.php/';
+            $rest = substr($rest, 10);
+        }
+        $current = ltrim(Lang::prefix(), '/');
+        if ($current !== '' && ($rest === $current || strncmp($rest, $current . '/', strlen($current) + 1) === 0)) {
+            $rest = (string) substr($rest, strlen($current) + 1);
+        }
+        $target = ltrim(Lang::prefix($lang), '/');
+        if ($target === '') {
+            return $root . ($rest !== '' ? $index . $rest : '');
+        }
+        return $root . (Config::get('urlRewriting') ? '' : 'index.php/') . $target . '/' . $rest;
+    }
+
+    /**
+     * Adresses de la page dans chaque langue active : code => adresse (vide si la page n'existe que dans sa langue).
+     * Un contrôleur peut les donner lui-même ($this->set('languageAlternates', array(code => adresse complète))) :
+     * catégorie dont l'adresse libre est traduite, guide et ses traductions, liste qui n'existe que dans certaines
+     * langues. Sinon, pour une page qui existe dans chaque langue, le préfixe de langue de l'adresse canonique change.
+     */
+    private static function alternates($tpl)
+    {
+        if (isset($tpl->_vars['languageAlternates']) && is_array($tpl->_vars['languageAlternates'])) {
+            if (!Lang::isMultilingual() || http_response_code() === 404) {
+                return array();
+            }
+            $list = array();
+            foreach ($tpl->_vars['languageAlternates'] as $lang => $url) {
+                if (Lang::isActive((string) $lang) && (string) $url !== '') {
+                    $list[(string) $lang] = html_entity_decode((string) $url, ENT_QUOTES, 'UTF-8');
+                }
+            }
+            return count($list) > 1 ? $list : array();
+        }
+        if (empty($tpl->_vars['pageInAllLanguages']) || empty($tpl->_vars['canonicalUrl'])) {
+            return array();
+        }
+        $canonical = html_entity_decode((string) $tpl->_vars['canonicalUrl'], ENT_QUOTES, 'UTF-8');
+        $list = array();
+        foreach (Lang::active() as $lang) {
+            $url = self::urlInLanguage($canonical, $lang);
+            if ($url === '') {
+                return array();
+            }
+            $list[$lang] = $url;
+        }
+        return $list;
+    }
+
+    /**
+     * {hreflangTags robots=$robots} : balises <link rel="alternate" hreflang> de la page, avec x-default (langue
+     * par défaut) ; avec og=1, les balises og:locale:alternate des autres langues. Rien avec une seule langue, sur
+     * une page qui n'existe que dans sa langue, ni sur une page exclue de l'index (noindex). Chaque balise finit
+     * par un retour à la ligne : l'appel se place en tête de ligne dans le gabarit.
+     */
+    public static function hreflangTags($params, &$tpl)
+    {
+        if (stripos(isset($params['robots']) ? (string) $params['robots'] : '', 'noindex') !== false) {
+            return '';
+        }
+        $list = self::alternates($tpl);
+        if (!$list) {
+            return '';
+        }
+        $out = '';
+        if (!empty($params['og'])) {
+            foreach (array_keys($list) as $lang) {
+                if ($lang !== Lang::current()) {
+                    $out .= '<meta property="og:locale:alternate" content="' . Lang::locale($lang) . '" />' . "\n";
+                }
+            }
+            return $out;
+        }
+        foreach ($list as $lang => $url) {
+            $out .= '<link rel="alternate" hreflang="' . $lang . '" href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" />' . "\n";
+        }
+        // x-default : la page dans la langue par défaut, quand elle existe (un guide peut n'exister que dans deux autres langues)
+        if (isset($list[Lang::default()])) {
+            $out .= '<link rel="alternate" hreflang="x-default" href="' . htmlspecialchars($list[Lang::default()], ENT_QUOTES, 'UTF-8') . '" />' . "\n";
+        }
+        return $out;
+    }
+
+    /**
+     * {languageSwitcher} : liens vers la même page dans les autres langues actives (vers leur accueil quand la
+     * page n'existe que dans sa langue). Rien avec une seule langue.
+     */
+    public static function languageSwitcher($params, &$tpl)
+    {
+        if (!Lang::isMultilingual()) {
+            return '';
+        }
+        $list = self::alternates($tpl);
+        $e = function ($s) {
+            return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+        };
+        $links = '';
+        foreach (Lang::active() as $lang) {
+            $name = $e(Lang::name($lang));
+            if ($lang === Lang::current()) {
+                $links .= '<li><span class="lang-current" lang="' . $lang . '" aria-current="true">' . $name . '</span></li>';
+                continue;
+            }
+            $url = isset($list[$lang]) ? $list[$lang] : Lang::homeUrl($lang);
+            $links .= '<li><a href="' . $e($url) . '" hreflang="' . $lang . '" lang="' . $lang . '"'
+                    . (isset($list[$lang]) ? ' rel="alternate"' : '') . '>' . $name . '</a></li>';
+        }
+        $label = $e(Translate::getInstance(Lang::current())->getPhrase('includesHeader_languages'));
+        return '<nav class="lang-switch" aria-label="' . $label . '"><ul>' . $links . '</ul></nav>' . "\n";
+    }
+
+    /**
      * Phrase sous le nom de l'annuaire, en pied de page : la description du site réglée par l'administrateur,
      * sinon une phrase neutre (la phrase livrée disait « généraliste » sur tous les annuaires, même spécialisés)
      */
@@ -126,7 +291,7 @@ class AppTemplateLiteView extends TemplateLiteView
     {
         $text = trim(html_entity_decode(strip_tags((string) Config::get("siteDescription")), ENT_QUOTES, 'UTF-8'));
         if ($text === '') {
-            $text = Translate::getInstance(Config::get("language"))->getPhrase("includesFooter_pitch");
+            $text = Translate::getInstance(Lang::current())->getPhrase("includesFooter_pitch");
         }
         return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
     }
@@ -265,6 +430,12 @@ class AppTemplateLiteView extends TemplateLiteView
      * {$cle|t} : texte traduit d'une clé reçue en paramètre par un gabarit inclus. {'clé'|lang} est remplacé à la
      * compilation et ne convient pas là : passé entre guillemets, un texte contenant un guillemet casse l'inclusion.
      */
+    /** {$site.creationDate|langdate} : date dans la langue de la page (voir Lang::date) */
+    public static function modifierLangDate($date)
+    {
+        return Lang::date($date);
+    }
+
     public static function modifierTranslate($key)
     {
         return _t((string) $key);
@@ -498,16 +669,16 @@ class AppTemplateLiteView extends TemplateLiteView
         if (Session::getInstance()->get("role") !== "administrator") {
             return "";
         }
-        $translate = self::$translate ? self::$translate : Translate::getInstance(Config::get("language"));
+        $translate = self::$translate ? self::$translate : Translate::getInstance(Lang::current());
         $seconds = microtime(true) - $GLOBALS['scriptStartTime'];
-        $en = Config::get("language") === "en";
+        list($point) = Lang::numberSeparators();
         // « Requêtes SQL » devient « requêtes SQL » ; « SQL queries » garde son sigle
         $queries = (string) $translate->getPhrase("includesFooter_queries");
         if (preg_match('/^\p{Lu}\p{Ll}/u', $queries)) {
             $queries = mb_strtolower(mb_substr($queries, 0, 1)) . mb_substr($queries, 1);
         }
         return "&nbsp; &nbsp; " . $translate->getPhrase("includesFooter_generatedIn") . " "
-             . number_format($seconds, 3, $en ? "." : ",", "") . " s, "
+             . number_format($seconds, 3, $point, "") . " s, "
              . (int) Display::get("queriesCount", 0) . " " . $queries;
     }
 
@@ -519,7 +690,7 @@ class AppTemplateLiteView extends TemplateLiteView
     /** Compilation d'un gabarit : {'clé'|lang} remplacé par le texte traduit */
     public static function preFilterLang($templateContent)
     {
-        self::$translate = Translate::getInstance(Config::get("language"));
+        self::$translate = Translate::getInstance(Lang::current());
         $templateContent = str_replace('|objurl', '|@objurl', $templateContent);
         return preg_replace_callback('#\{\'([^\']+)\'\|lang\}#', array("AppTemplateLiteView", "preFilterLangMatchCallback"), $templateContent);
     }

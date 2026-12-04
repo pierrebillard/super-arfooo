@@ -253,6 +253,33 @@ body {
   min-width: 0;
 }
 
+/* Sélecteur de langue (annuaire en plusieurs langues) : à droite du menu */
+.lang-switch ul {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lang-switch a,
+.lang-switch .lang-current {
+  display: inline-block;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lang-switch .lang-current {
+  font-weight: 700;
+}
+
+.lang-switch a:hover {
+  background: var(--line);
+}
+
 #menutop2 ul {
   display: flex;
   align-items: center;

@@ -9,6 +9,22 @@ class CustomMessageModel extends Model
 {
     protected $primaryKey = "messageId";
 
+    /**
+     * Message dans une langue (celle de la page par défaut) : titre, texte et note traduits dans Annuaire >
+     * Traductions (1.7.0), sinon leur traduction anglaise, sinon le texte d'origine. $message : tableau ou objet.
+     */
+    public static function translate($messageId, $message, $lang = null)
+    {
+        return ContentTranslation::apply('custommessage', (string) $messageId, $message, array('title', 'description', 'userText'), $lang);
+    }
+
+    /** Message lu dans la base, dans la langue de la page : tableau (title, description...) */
+    private function loadTranslated($messageId)
+    {
+        $record = $this->findByPk($messageId);
+        return self::translate($messageId, $record ? $record->toArray() : array('title' => '', 'description' => ''));
+    }
+
     /** Messages ajoutés par l'administrateur (motifs de refus prêts à l'emploi) */
     function getUserDefinedMessages()
     {
@@ -23,11 +39,10 @@ class CustomMessageModel extends Model
     function getDirectoryCondition()
     {
         $cache = Cacher::getInstance();
-        $message = $cache->load("directoryCondition");
+        $message = $cache->load(Lang::cacheKey("directoryCondition"));
         if (!is_array($message)) {
-            $record = $this->findByPk("directoryCondition");
-            $message = $record ? $record->toArray() : array('title' => '', 'description' => '');
-            $cache->save($message, "directoryCondition", true, array("custommessage"));
+            $message = $this->loadTranslated("directoryCondition");
+            $cache->save($message, Lang::cacheKey("directoryCondition"), true, array("custommessage"));
         }
         if (isset($message['description']) && strpos($message['description'], '[refund policy]') !== false) {
             $policy = SiteModeration::refundOnFinalRefusal() ? _t('terms_refund_yes') : _t('terms_refund_no');
@@ -44,11 +59,10 @@ class CustomMessageModel extends Model
     function getLegalNotice()
     {
         $cache = Cacher::getInstance();
-        $message = $cache->load("legalNotice");
+        $message = $cache->load(Lang::cacheKey("legalNotice"));
         if (!is_array($message)) {
-            $record = $this->findByPk("legalNotice");
-            $message = $record ? $record->toArray() : array('title' => '', 'description' => '');
-            $cache->save($message, "legalNotice", true, array("custommessage"));
+            $message = $this->loadTranslated("legalNotice");
+            $cache->save($message, Lang::cacheKey("legalNotice"), true, array("custommessage"));
         }
         return $message;
     }
@@ -57,11 +71,10 @@ class CustomMessageModel extends Model
     function getAboutPage()
     {
         $cache = Cacher::getInstance();
-        $message = $cache->load("aboutPage");
+        $message = $cache->load(Lang::cacheKey("aboutPage"));
         if (!is_array($message)) {
-            $record = $this->findByPk("aboutPage");
-            $message = $record ? $record->toArray() : array('title' => '', 'description' => '');
-            $cache->save($message, "aboutPage", true, array("custommessage"));
+            $message = $this->loadTranslated("aboutPage");
+            $cache->save($message, Lang::cacheKey("aboutPage"), true, array("custommessage"));
         }
         return $message;
     }
@@ -83,11 +96,10 @@ class CustomMessageModel extends Model
     function getPageTextHtml($messageId)
     {
         $cache = Cacher::getInstance();
-        $message = $cache->load($messageId);
+        $message = $cache->load(Lang::cacheKey($messageId));
         if (!is_array($message)) {
-            $record = $this->findByPk($messageId);
-            $message = $record ? $record->toArray() : array('title' => '', 'description' => '');
-            $cache->save($message, $messageId, true, array("custommessage"));
+            $message = $this->loadTranslated($messageId);
+            $cache->save($message, Lang::cacheKey($messageId), true, array("custommessage"));
         }
         $html = htmlspecialchars_decode((string) ($message['description'] ?? ''));
         if (trim(strip_tags(html_entity_decode($html, ENT_QUOTES, 'UTF-8'))) === '') {

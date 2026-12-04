@@ -5,7 +5,7 @@
    La bannière du haut de page (Apparence) se place au-dessus ou au-dessous de l'en-tête : includes/masthead.tpl.
    La page se termine par includes/footer.tpl. *}
 {if $setting.referrersSavingEnabled}{saveReferrer}{/if}
-{capture assign="pageDescription"}{if isset($metaDescription)}{$metaDescription}{else}{$title}{/if}{/capture}
+{capture assign="pageDescription"}{if isset($metaDescription)}{$metaDescription}{else}{$title}{/if}{/capture}{capture assign="robotsValue"}{if isset($metaRobots)}{$metaRobots}{else}index, follow{/if}{/capture}
 <!DOCTYPE html>
 <html lang="{'includesHeader_language'|lang}">
 <head>
@@ -13,13 +13,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>{$title|pagetitle}</title>
 <meta name="description" content="{$pageDescription}" />
-<meta name="robots" content="{if isset($metaRobots)}{$metaRobots}{else}index, follow{/if}" />
+<meta name="robots" content="{$robotsValue}" />
 <meta name="generator" content="Super Arfooo" />
 <link rel="canonical" href="{$canonicalUrl}" />
-<meta property="og:type" content="{if isset($ogType)}{$ogType}{else}website{/if}" />
+{hreflangTags robots=$robotsValue}<meta property="og:type" content="{if isset($ogType)}{$ogType}{else}website{/if}" />
 <meta property="og:site_name" content="{$brandName}" />
-<meta property="og:locale" content="{if $currentLang == 'en'}en_US{else}fr_FR{/if}" />
-<meta property="og:title" content="{$title|pagetitle}" />
+<meta property="og:locale" content="{$ogLocale}" />
+{hreflangTags robots=$robotsValue og=1}<meta property="og:title" content="{$title|pagetitle}" />
 <meta property="og:description" content="{$pageDescription}" />
 <meta property="og:url" content="{$canonicalUrl}" />
 {* Image de partage : celle de la page (fiche, guide...), sinon le logo réglé dans Apparence *}
@@ -61,7 +61,7 @@
 
 <header id="top1" class="site-header">
 <div class="wrap header-row">
-  <a class="brand" href="{$setting.siteRootUrl}" title="{'includesHeader_home_title'|lang}">
+  <a class="brand" href="{$setting.siteHomeUrl}" title="{'includesHeader_home_title'|lang}">
     {if $appearance.appearanceLogo}<img class="brand-logo" src="{$appearance.appearanceLogo}"{$appearance.appearanceLogoSize} alt="" />{else}<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
       <g transform="translate(20 20)">
         <ellipse rx="6.6" ry="10.5" cy="-8.5" fill="#e23b2e"/>
@@ -79,7 +79,7 @@
 {include file="menu/menuheader/menuheader.tpl"}
   </div>
 
-  <div class="header-tools">
+{languageSwitcher}  <div class="header-tools">
     <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="{'includesHeader_theme'|lang}" title="{'includesHeader_theme'|lang}">
       <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M1.5 12H4M20 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>

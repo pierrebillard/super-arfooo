@@ -26,6 +26,12 @@
 {include file='includes/row.tpl' rowKey="guide_title"}
 {capture assign="rowField"}<span class="guide-slug"><span class="guide-slug-part">{$slugPrefix}</span><input type="text" class="input_text_medium" name="slug" id="guideSlug" value="{$form.slug}" maxlength="70" pattern="[a-z0-9]+(-[a-z0-9]+)*" data-auto="{if $form.slug == ''}1{else}0{/if}" /><span class="guide-slug-part">{$slugSuffix}</span></span><br /><small>{if $guideId}{'guide_slug_help_edit'|lang}{else}{'guide_slug_help'|lang}{/if}</small>{/capture}
 {include file='includes/row.tpl' rowKey="guide_slug"}
+{if $showLanguages}
+{capture assign="rowField"}<select name="language">{foreach from=$guideLanguages key=code value=name}<option value="{$code}"{if $form.language == $code} selected="selected"{/if}>{$name} ({$code})</option>{/foreach}</select><br /><small>{'guide_language_help'|lang}</small>{/capture}
+{include file='includes/row.tpl' rowKey="guide_language"}
+{capture assign="rowField"}<select name="translationOf"><option value="0">{'guide_translation_of_none'|lang}</option>{foreach from=$translationChoices key=id value=label}<option value="{$id}"{if $form.translationOf == $id} selected="selected"{/if}>{$label}</option>{/foreach}</select><br /><small>{'guide_translation_of_help'|lang}</small>{/capture}
+{include file='includes/row.tpl' rowKey="guide_translation_of"}
+{/if}
 {capture assign="rowField"}<textarea class="textarea_large" name="intro" rows="4" cols="50" maxlength="600">{$form.intro}</textarea><br /><small>{'guide_intro_help'|lang}</small>{/capture}
 {include file='includes/row.tpl' rowKey="guide_intro"}
 {capture assign="rowField"}<textarea class="textarea_extra_large" name="content" id="guideContent" cols="50" rows="20">{$form.content}</textarea><br /><small>{'guide_content_help'|lang}</small>{/capture}

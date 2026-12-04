@@ -30,6 +30,7 @@ $prefix = 'zzimage_';
 $marks = array(
     'siteRootUrl' => '{SITE_ROOT_URL}',
     'language' => '{LANGUAGE}',
+    'languages' => '{LANGUAGE}',          // langues actives (1.7.0) : la seule langue choisie à l'installation
     'siteTitle' => '{SITE_TITLE}',
     'siteDescription' => '{SITE_DESCRIPTION}',
     'directoryOpeningDate' => '{OPENING_DATE}',

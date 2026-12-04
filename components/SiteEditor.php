@@ -57,6 +57,10 @@ class SiteEditor
             $error = Model::factoryInstance("siteValidator")->validate($request, $site, $validation + array("package" => $package));
         } else {
             $site = new SiteRecord();
+            // Fiche créée depuis l'administration ou la modération : langue par défaut de l'annuaire
+            if (Lang::hasColumns()) {
+                $site->language = Lang::current();
+            }
             $request->webmasterEmail = $email;
             $error = Model::factoryInstance("siteValidator")->validate($request, null, $validation);
         }

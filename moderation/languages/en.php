@@ -34,6 +34,8 @@ $language = array();
 /* Moderation Texts */
 
 // all
+// Deux-points entre un libellé et sa valeur (espace avant en français, pas en anglais)
+$language['punct_colon'] = ': ';
 $language['Management'] = 'Actions';
 $language['button_save'] = 'Save';
 $language['button_delete'] = 'Delete';

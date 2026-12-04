@@ -17,7 +17,7 @@ class GeoController extends AppController
             return $this->return404();
         }
 
-        $countriesByContinent = $this->geoCountry->getCountriesByContinent(Config::get("language"));
+        $countriesByContinent = $this->geoCountry->getCountriesByContinent(Lang::current());
 
         // Count sites per country
         $prefix = Config::get("DB_PREFIX");
@@ -100,7 +100,7 @@ class GeoController extends AppController
         $this->set("totalSites", $totalSites);
         // Titre et description dans la langue de l'annuaire, avec la bonne préposition : avant, « Sites web en
         // Belgium », « en Monaco », « en Canada » (nom anglais de la table et « en » pour tous les pays)
-        $language = Config::get("language") === "en" ? "en" : "fr";
+        $language = Lang::current() === "en" ? "en" : "fr";
         $where = GeoCountryModel::inPhrase($country->code, $this->geoCountry->localizedName($country, $language), $language);
         $this->set("title", sprintf(_t("geo_country_title_in"), $where));
         $this->set("metaDescription", sprintf(_t("geo_country_meta_in"), $where));

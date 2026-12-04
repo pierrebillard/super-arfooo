@@ -224,7 +224,7 @@ class SiteValidatorModel extends SiteModel
             return _t('country_error_required');
         }
         $names = array();
-        foreach (Model::factoryInstance('geoCountry')->getActiveCountriesLocalized(Config::get('language')) as $country) {
+        foreach (Model::factoryInstance('geoCountry')->getActiveCountriesLocalized(Lang::current()) as $country) {
             if ((int) $country->countryId === $countryId) {
                 return '';
             }

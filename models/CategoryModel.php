@@ -34,12 +34,40 @@ class CategoryModel extends Model
         return $this->categoryParent->getParents($categoryId, $c, "categoryId, name, nameEn, urlName, navigationName");
     }
 
-    /** Nom anglais à la place du nom quand la langue est l'anglais (sous-catégories comprises) */
+    /**
+     * Nom de la catégorie dans la langue $lang à la place du nom (sous-catégories comprises) : Lang::categoryName,
+     * nom anglais en anglais et dans les langues autres que celle par défaut. Le nom d'origine reste dans
+     * « defaultName » : les adresses (AppRouter::getObjectUrl) ne changent pas avec la langue. Dans une langue autre
+     * que celle par défaut, le nom court de navigation (écrit dans la langue par défaut) cède la place au nom traduit.
+     */
     public static function localizeCategories(array &$categories, string $lang): void
     {
         foreach ($categories as &$category) {
-            if ($lang === 'en' && !empty($category['nameEn'])) {
-                $category['name'] = $category['nameEn'];
+            if (isset($category['name'])) {
+                $localized = Lang::categoryName($category, $lang);
+                if ($localized !== $category['name']) {
+                    $category['defaultName'] = $category['name'];
+                    $category['name'] = $localized;
+                    if ($lang !== Lang::default() && !empty($category['navigationName'])) {
+                        $category['navigationName'] = '';
+                    }
+                }
+            }
+            // Autres textes de la catégorie traduits (1.7.0, Annuaire > Traductions ou formulaire de la catégorie) :
+            // titre, textes, description pour les moteurs, nom court de navigation (sa traduction, sinon le nom traduit)
+            if ($lang !== Lang::default() && isset($category['categoryId']) && ContentTranslation::ready()) {
+                $id = (int) $category['categoryId'];
+                foreach (array('title', 'description', 'metaDescription', 'headerDescription') as $field) {
+                    if (isset($category[$field])) {
+                        $category[$field] = ContentTranslation::get('category', $id, $field, $lang, (string) $category[$field]);
+                    }
+                }
+                if (isset($category['navigationName'])) {
+                    $nav = ContentTranslation::get('category', $id, 'navigationName', $lang, '');
+                    if ($nav !== '') {
+                        $category['navigationName'] = $nav;
+                    }
+                }
             }
             if (!empty($category['subcategories'])) {
                 self::localizeCategories($category['subcategories'], $lang);

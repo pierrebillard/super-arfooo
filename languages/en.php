@@ -35,6 +35,8 @@ $language = array();
 
 
 // all
+// Deux-points entre un libellé et sa valeur (espace avant en français, pas en anglais)
+$language['punct_colon'] = ': ';
 $language['show_arbo_directory'] = 'Directory';
 $language['page'] = 'page';
 
@@ -122,6 +124,7 @@ $language['front404_categories'] = 'See all categories';
 //// --> template/templateName/includes/
 // header.tpl
 $language['includesHeader_language'] = 'en';
+$language['includesHeader_languages'] = 'Choose a language';
 
 // footer.tpl
 $language['includesFooter_powered'] = 'Powered by';
@@ -657,7 +660,7 @@ $language['wc_quality_tooltip'] = 'At 1,300 characters you unlock 1 link to an i
 $language['webmasterSubmitWebsite_add_photo'] = 'Photos';
 $language['webmasterSubmitWebsite_add_photo_button'] = 'Add a photo';
 $language['webmasterSubmitWebsite_search_partnership'] = 'Open to partnerships';
-$language['webmasterSubmitWebsite_search_partnership_tooltip'] = 'Tick if you are happy to be contacted about a partnership. A « Contact the webmaster » button appears on your listing, without showing your email address.';
+$language['webmasterSubmitWebsite_search_partnership_tooltip'] = 'Tick if you are happy to be contacted about a partnership. A "Contact the webmaster" button appears on your listing, without showing your email address.';
 $language['webmasterSubmitWebsite_company_info'] = 'Information about your company (address, phone, opening hours): shown on your listing, with a map if the directory has turned it on';
 $language['webmasterSubmitWebsite_adress'] = 'Address';
 $language['webmasterSubmitWebsite_postal_code'] = 'Postcode';
@@ -1010,7 +1013,7 @@ $language['homeMap_title'] = 'Browse the directory by region';
 $language['homeMap_all'] = 'Regions and departments';
 $language['franceMap_label'] = 'Map of France';
 $language['franceMap_hint'] = 'Pick an area on the map';
-$language['franceMap_count_none'] = 'no site';
+$language['franceMap_count_none'] = 'no sites';
 $language['franceMap_count_one'] = '1 site';
 $language['franceMap_count_many'] = '%s sites';
 

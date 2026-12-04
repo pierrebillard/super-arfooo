@@ -71,7 +71,7 @@ class Money
     public static function label($amount, $currency = null, $decimals = 2)
     {
         $amount = (float) $amount;
-        $en = Config::get('language') === 'en';
+        $en = Lang::current() === 'en';
         if ($decimals === 'auto') {
             $text = number_format($amount, $amount == floor($amount) ? 0 : 2, $en ? '.' : ',', $en ? ',' : "\u{202F}");
         } else {
