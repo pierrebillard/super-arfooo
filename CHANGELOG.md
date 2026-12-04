@@ -2,6 +2,13 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.6.1 (4 décembre 2026)
+
+Le fichier llms.txt présente tout l'annuaire.
+
+- Le fichier /llms.txt, celui que lisent les assistants d'IA, liste maintenant vos guides, vos billets de blog et vos articles invités, chacun avec sa description. Jusqu'ici il s'arrêtait aux catégories, aux pages utiles et aux dernières fiches : une page publiée dans ces parties restait invisible pour eux.
+- Les pages utiles du même fichier gagnent le classement par qualité et la page des partenaires, quand elles sont ouvertes et montrent au moins un site.
+
 ## 1.6.0 (3 décembre 2026)
 
 Un blog et des articles invités.

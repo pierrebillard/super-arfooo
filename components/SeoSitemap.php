@@ -127,7 +127,8 @@ class SeoSitemap
     /**
      * /llms.txt (format de llmstxt.org) : présentation de l'annuaire pour les assistants d'IA, en Markdown. Nom,
      * description, puis chaque famille avec ses rubriques indexées (lien et description), les pages utiles et les
-     * dernières fiches. Les catégories hors de Google (vides et sans texte) n'y figurent pas.
+     * guides, billets du blog et articles invités publiés (depuis la 1.6.1), puis les dernières fiches. Les catégories hors
+     * de Google (vides et sans texte) n'y figurent pas.
      */
     public static function llmsTxt()
     {
@@ -179,6 +180,24 @@ class SeoSitemap
             $out[] = '';
         }
 
+        // Guides, blog et articles invités publiés (depuis la 1.6.1 : ils manquaient jusque-là) : un titre par sorte,
+        // le lien de sa liste, puis chaque page avec sa description, dans l'ordre de la liste publique (100 au plus)
+        foreach (GuideModel::KINDS as $kind) {
+            $published = Model::factoryInstance('guide')->getPublished($kind);
+            if (!$published) {
+                continue;
+            }
+            $section = GuideModel::SECTIONS[$kind];
+            $out[] = '## ' . $txt(_t($section['lang'] . 'Section_h1'));
+            $out[] = '';
+            $out[] = $link(_t($section['lang'] . 'Section_h1'), self::url($section['list']));
+            foreach (array_slice($published, 0, 100) as $g) {
+                $desc = $txt($g['metaDescription']) !== '' ? $g['metaDescription'] : $g['intro'];
+                $out[] = $link($g['title'], self::url($section['show'] . $g['slug']), mb_substr($txt($desc), 0, 300, 'UTF-8'));
+            }
+            $out[] = '';
+        }
+
         // Pages utiles
         $pages = array();
         if (Config::get('allCategoriesPageEnabled')) {
@@ -187,10 +206,16 @@ class SeoSitemap
         if (Config::get('newsEnabled') && self::listPageHasSites('/site/news')) {
             $pages[] = $link(_t('llms_news'), self::url('/site/news'));
         }
+        if (Config::get('topRankEnabled') && self::listPageHasSites('/site/topRank')) {
+            $pages[] = $link(_t('llms_top_rank'), self::url('/site/topRank'));
+        }
         if (Config::get('geoEnabled')) {
             $pages[] = $link(_t('llms_geo'), self::url('/geo/index'));
         }
         $pages[] = $link(_t('llms_submit'), self::url('/webmaster/chooseSiteType'));
+        if (PartnerModel::onPage() && Model::factoryInstance('partner')->hasVisible()) {
+            $pages[] = $link(_t('llms_partners'), self::url('/partner'));
+        }
         $messages = Model::factoryInstance('customMessage');
         if ($messages->hasAboutPage()) {
             $pages[] = $link(_t('llms_about'), self::url('/info/about'));
