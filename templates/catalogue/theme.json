@@ -1,0 +1,10 @@
+{
+  "name": "Catalogue",
+  "version": "1.0.0",
+  "author": "Super Webmaster",
+  "parent": "arfooo",
+  "mode": "dark",
+  "description": "Thème catalogue : fond nuit bleutée, grande recherche, fiches en cartes compactes avec leur icône, chiffres en police à chasse fixe. Sombre par défaut.",
+  "accent": "#5145e6",
+  "accentDark": "#8b84ff"
+}

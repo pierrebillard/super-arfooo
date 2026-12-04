@@ -2,6 +2,14 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.7.1 (4 décembre 2026)
+
+Un dixième thème, Catalogue.
+
+- Nouveau thème Catalogue, à choisir dans la page Thèmes de l'administration. Les fiches s'y présentent en cartes compactes, chacune avec une vignette carrée tirée de la capture du site, les catégories en tuiles, et les chiffres (nombre de sites, caractères, dates) dans une police à chasse fixe. Il s'ouvre en mode sombre, garde le mode clair pour qui le choisit, et suit l'accent indigo, sauf si vous choisissez une autre couleur dans Apparence. Ses deux polices (DM Sans, Geist Mono) sont livrées avec lui, sous licence OFL : aucune n'est chargée depuis un autre site.
+- Catalogue ne remplace aucun gabarit : il habille ceux du thème classique et suit donc chaque mise à jour sans retouche.
+- Les e-mails d'un annuaire sous Catalogue prennent ses couleurs (bandeau sombre, boutons et liens indigo).
+
 ## 1.7.0 (4 décembre 2026)
 
 Un annuaire en plusieurs langues.

@@ -1,7 +1,7 @@
 <?php
 /**
  * Super Arfooo - habillage des e-mails : bandeau au nom (ou au logo) de l'annuaire, aux couleurs du thème public choisi
- * (dossier templates/ : arfooo, marche, minuit) et des retouches d'Apparence (thème de couleurs, accent, style
+ * (dossier templates/ : arfooo, marche, minuit, catalogue) et des retouches d'Apparence (thème de couleurs, accent, style
  * d'en-tête) ; titre, bouton principal, encarts en cartes ; pied avec le lien de l'annuaire, la raison de l'envoi
  * et la mention du pied de page public.
  *
@@ -30,6 +30,9 @@ class EmailLayout
         'minuit' => array('header' => 'ink', 'accent' => '#2450d8', 'action' => '#ffc53d', 'onAction' => '#1a1206',
                           'link' => '#1b3fb4', 'ink' => '#0b1220', 'muted' => '#4d5870', 'dark' => '#0b1220',
                           'brandAlt' => '#ffc53d'),
+        'catalogue' => array('header' => 'ink', 'accent' => '#5145e6', 'action' => '#5145e6', 'onAction' => '#ffffff',
+                          'link' => '#4236d4', 'ink' => '#0d1220', 'muted' => '#667085', 'dark' => '#0d1220',
+                          'brandAlt' => '#d9d5ff'),
     );
 
     /** Polices du système : aucune police distante (souvent bloquée par les messageries) */
