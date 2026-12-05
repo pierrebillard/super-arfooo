@@ -4,7 +4,7 @@ Super Arfooo est un script d'annuaire de sites en PHP, pour PHP 8.2 à 8.5. [Sup
 
 Il est gratuit et open source. Vous pouvez l'installer, le modifier et le redistribuer, à condition de citer ses auteurs : c'est la licence Creative Commons BY 4.0, détaillée dans [LICENSE.md](LICENSE.md).
 
-Version actuelle : **1.7.0**, du 4 décembre 2026. Avant une mise à jour, sauvegardez la base (Système > Sauvegarder la base, dans l'administration) et copiez les fichiers de l'annuaire.
+Version actuelle : **1.8.3**, du 5 décembre 2026. Avant une mise à jour, sauvegardez la base (Système > Sauvegarder la base, dans l'administration) et copiez les fichiers de l'annuaire.
 
 ## Ce que fait Super Arfooo
 
@@ -48,7 +48,7 @@ L'assistant d'installation vérifie tout cela et bloque la suite s'il manque PHP
 
 ### Méthode classique
 
-1. Envoyez les fichiers du zip complet chez votre hébergeur, à la racine du site ou dans un sous-dossier.
+1. Téléchargez `super-arfooo-x.y.z.zip`, le zip complet de la [dernière version publiée](https://github.com/pierrebillard/super-arfooo/releases/latest). Envoyez ses fichiers chez votre hébergeur, à la racine du site ou dans un sous-dossier.
 2. Créez une base de données vide, avec un utilisateur qui a tous les droits dessus.
 3. Ouvrez `https://votre-site/install/` et suivez les étapes. L'assistant crée les tables et votre compte administrateur.
 
