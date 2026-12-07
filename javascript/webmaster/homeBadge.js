@@ -38,6 +38,8 @@ window.homeBadgeInit = function ($) {
         $.post(setting.homeBadgeCheckUrl, { url: url }, null, 'json')
             .done(function (r) {
                 var ok = r && r.found;
+                // Accueil refusé au robot par l'hébergeur du site (1.8.4) : le modérateur vérifiera lui-même
+                if (!ok && r && r.blocked && t.blocked) { $result.addClass('is-missing').text(t.blocked); return; }
                 $result.addClass(ok ? 'is-found' : 'is-missing').text(ok ? t.found : t.missing);
             })
             .fail(function () { $result.addClass('is-missing').text(t.missing); })

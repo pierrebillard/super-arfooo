@@ -1191,6 +1191,7 @@ $language['sf_badge_check'] = 'Check my home page';
 $language['sf_badge_checking'] = 'Checking...';
 $language['sf_badge_found'] = 'Badge found on your home page: your listing will be reviewed first.';
 $language['sf_badge_missing'] = 'Badge not found on your home page yet. You can also send the listing without it.';
+$language['sf_badge_blocked'] = 'Your host blocks my verification robot. Keep the badge in place and send your listing: I will check it myself.';
 $language['sf_badge_no_url'] = 'First enter your site\'s address, at the top of the form.';
 $language['webmasterManage_stats'] = 'Statistics and badge';
 $language['webmasterManage_change_password'] = 'Change password';

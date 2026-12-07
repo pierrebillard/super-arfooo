@@ -193,15 +193,53 @@ class SiteModeration
     }
 
     /**
+     * « J'ai vérifié le badge » (1.8.4) : le site refusait le robot de l'annuaire (pare-feu de WordPress.com,
+     * Cloudflare...) et le modérateur a vu lui-même le badge sur son accueil. La fiche gratuite en attente reçoit le
+     * même avantage qu'un badge trouvé par l'annuaire : lien retour noté, place devant les autres fiches gratuites
+     * (SiteListModel::getWaitingSites) et validation automatique plus tôt (scheduleAutoValidation). Elle reste en
+     * attente : le modérateur la valide ensuite, ou la validation automatique s'en charge.
+     */
+    public static function confirmBadge($siteId)
+    {
+        $siteModel = Model::factoryInstance('site');
+        $site = $siteModel->findByPk((int) $siteId, "siteId, status, siteType, url, returnBond, backlinkCheckBlocked");
+        if (empty($site) || $site->status !== 'waiting' || $site->siteType === 'premium') {
+            return false;
+        }
+        $home = trim((string) $site->backlinkCheckBlocked);
+        if ($home === '') {
+            $p = parse_url(trim((string) $site->url));
+            if (empty($p['host']) || empty($p['scheme'])) {
+                return false;
+            }
+            $home = strtolower($p['scheme']) . '://' . $p['host'] . (!empty($p['port']) ? ':' . (int) $p['port'] : '') . '/';
+        }
+        $siteModel->updateByPk(array(
+            'returnBond' => trim((string) $site->returnBond) !== '' ? (string) $site->returnBond : $home,
+            'backlinkExists' => '1',
+            'backlinkCheckBlocked' => null,
+        ), (int) $site->siteId);
+        self::scheduleAutoValidation((int) $site->siteId);
+        return true;
+    }
+
+    /**
      * Décision prise depuis la liste des fiches en attente (administration ou modération).
-     * status : validated | correction | banned. La raison est obligatoire pour correction et banned.
+     * status : validated | correction | banned | badge. La raison est obligatoire pour correction et banned.
+     * badge : « J'ai vérifié le badge » (1.8.4), voir confirmBadge.
      * Retourne le nombre de fiches ignorées faute de raison.
      */
     public static function applyWaitingDecision($request, $moderatorId)
     {
         $status = (string) $request->status;
         $siteIds = self::ids($request->siteIds);
-        if (!$siteIds || !in_array($status, array('validated', 'correction', 'banned'), true)) {
+        if (!$siteIds || !in_array($status, array('validated', 'correction', 'banned', 'badge'), true)) {
+            return 0;
+        }
+        if ($status === 'badge') {
+            foreach ($siteIds as $siteId) {
+                self::confirmBadge($siteId);
+            }
             return 0;
         }
 

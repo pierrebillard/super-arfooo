@@ -514,6 +514,7 @@ return array (
   `refusalReason` mediumtext DEFAULT NULL,
   `autoValidateAt` datetime DEFAULT NULL,
   `autoValidationBlocked` varchar(500) DEFAULT NULL,
+  `backlinkCheckBlocked` varchar(255) DEFAULT NULL,
   `swPageRank` decimal(3,1) DEFAULT NULL,
   `swPageRankCheckedAt` datetime DEFAULT NULL,
   `geocodedAt` datetime DEFAULT NULL,

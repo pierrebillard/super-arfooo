@@ -15,6 +15,18 @@ class HttpClient
     const TIMEOUT = 15;
     const MAX_REDIRECTS = 5;
     const MAX_BYTES = 5242880; // 5 Mo : au-delà, la lecture s'arrête
+    /** Réponses d'un site qui refuse le robot de l'annuaire (pare-feu, limite de débit, défi anti-robots) (1.8.4) */
+    const BLOCKED_CODES = array(0, 401, 403, 406, 429, 503);
+    /** Délai laissé au service de lecture des pages : il ouvre la page dans un vrai navigateur (1.8.4) */
+    const READER_TIMEOUT = 45;
+
+    /**
+     * La dernière page lue par checkBacklinkOnSite ou readPage a-t-elle été refusée par le site lui-même, et restée
+     * illisible même par le service de lecture des pages ? (1.8.4) Une page absente (404) ou un site en panne ne compte pas.
+     */
+    public $lastReadBlocked = false;
+    /** La dernière page lue par readPage est-elle venue du service de lecture des pages ? (1.8.4) */
+    public $lastReadViaService = false;
 
     private static $pageHeaders = array(
         'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -131,9 +143,76 @@ class HttpClient
         }
         $code = $this->read($url, array('body' => false, 'headers' => array()))['code'];
         if (in_array($code, array(0, 403, 405), true)) {
-            $code = $this->read($url, array('headers' => array(), 'max' => 262144))['code'];
+            $r = $this->read($url, array('headers' => array(), 'max' => 262144));
+            $code = $r['code'];
+            // Un site qui refuse le robot de l'annuaire (WordPress.com, Cloudflare...) n'est pas un site en panne :
+            // lu par le service de lecture des pages, il répond (1.8.4)
+            $challenge = $code > 0 && $code < 400 && is_string($r['body']) && self::isChallengePage($r['body']);
+            if ((in_array($code, self::BLOCKED_CODES, true) || $challenge) && $this->readThroughService($url) !== false) {
+                $code = 200;
+            }
         }
         return $code;
+    }
+
+    /**
+     * Page de contrôle anti-robots (Cloudflare, Akamai, DataDome, WordPress.com...) servie à la place de la vraie page
+     */
+    public static function isChallengePage($page)
+    {
+        $page = (string) $page;
+        return (bool) preg_match('#<title[^>]*>\s*(Just a moment|Attention Required|Access Denied|Accès refusé|Vérification de sécurité|'
+            . 'Security check|Un instant|One moment|DDoS-Guard|Please wait|Checking your browser|403 Forbidden|Forbidden|Captcha)#i', $page)
+            || stripos($page, 'cf-challenge') !== false || stripos($page, 'captcha-delivery.com') !== false;
+    }
+
+    /**
+     * Code HTML d'une page, pour y chercher le badge ou le lien retour (1.8.4). Lue directement d'abord ; si le site
+     * refuse le robot de l'annuaire (BLOCKED_CODES ou page de contrôle anti-robots), lue par le service de lecture
+     * des pages (réglage pageReaderUrl), qui l'ouvre dans un vrai navigateur ailleurs. false si la page n'est pas
+     * lisible ; lastReadBlocked dit alors si c'est le site qui bloque, lastReadViaService d'où vient la page.
+     */
+    public function readPage($url)
+    {
+        $this->lastReadBlocked = false;
+        $this->lastReadViaService = false;
+        if (!self::isPublicUrl($url)) {
+            return false;
+        }
+        $r = $this->read($url);
+        $body = $r['body'];
+        $challenge = is_string($body) && $r['code'] > 0 && $r['code'] < 400 && self::isChallengePage($body);
+        if (!in_array($r['code'], self::BLOCKED_CODES, true) && !$challenge) {
+            return $body;
+        }
+        $html = $this->readThroughService($url);
+        if ($html !== false) {
+            $this->lastReadViaService = true;
+            return $html;
+        }
+        $this->lastReadBlocked = true;
+        return false;
+    }
+
+    /**
+     * Page lue par le service de lecture des pages (réglage pageReaderUrl, « [url] » remplacé par l'adresse encodée,
+     * sinon ajoutée à la fin) : son code HTML, ou false si le service n'est pas réglé, ne répond pas ou renvoie une
+     * erreur ou une page de contrôle anti-robots (1.8.4)
+     */
+    private function readThroughService($url)
+    {
+        $service = trim((string) Config::get('pageReaderUrl'));
+        if ($service === '' || !self::isPublicUrl($url)) {
+            return false;
+        }
+        $address = stripos($service, '[url]') !== false
+            ? str_ireplace('[url]', rawurlencode((string) $url), $service)
+            : $service . rawurlencode((string) $url);
+        $r = $this->read($address, array('redirects' => 0, 'timeout' => self::READER_TIMEOUT));
+        if ($r['code'] !== 200 || !is_string($r['body']) || trim($r['body']) === '' || self::isChallengePage($r['body'])) {
+            return false;
+        }
+        return $r['body'];
     }
 
     /**
@@ -147,7 +226,8 @@ class HttpClient
         if (!preg_match('#^https?://.+#i', (string) $url)) {
             return false;
         }
-        $content = $this->getSiteContent($url, false, true, true);
+        // Lue directement, ou par le service de lecture des pages quand le site refuse le robot de l'annuaire (1.8.4)
+        $content = $this->readPage($url);
         if (!$content) {
             return false;
         }
@@ -179,9 +259,7 @@ class HttpClient
             return $resultSet;
         }
         // Page de contrôle anti-robots (Cloudflare, Akamai, DataDome...) servie à la place de l'accueil
-        if (preg_match('#<title[^>]*>\s*(Just a moment|Attention Required|Access Denied|Accès refusé|Vérification de sécurité|'
-            . 'Security check|Un instant|One moment|DDoS-Guard|Please wait|Checking your browser|403 Forbidden|Forbidden|Captcha)#i', $page)
-            || stripos($page, 'cf-challenge') !== false || stripos($page, 'captcha-delivery.com') !== false) {
+        if (self::isChallengePage($page)) {
             return $resultSet;
         }
 

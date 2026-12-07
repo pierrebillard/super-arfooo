@@ -129,6 +129,11 @@ class Admin_SettingController extends AppController
                 $this->request->$max = $this->request->$min;
             }
         }
+        // Service de lecture des pages (1.8.4) : une adresse http(s) complète, sinon rien (jamais un chemin local)
+        if (isset($this->request->pageReaderUrl)) {
+            $reader = trim((string) $this->request->pageReaderUrl);
+            $this->request->pageReaderUrl = preg_match('#^https?://[^\s/]+[^\s]*$#i', $reader) ? $reader : "";
+        }
         $indexNowWasEnabled = IndexNow::enabled();
         $languagesBefore = Lang::default() . "|" . implode(",", Lang::active());
         $activeBefore = Lang::active();

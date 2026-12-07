@@ -54,7 +54,8 @@ $(function () {
         var $card = $(this).closest(".wq-card");
         var status = $(this).data("wq-decide");
         var $reason = $card.find("textarea[name^=reason]");
-        if (status !== "validated" && !$.trim($reason.val())) {
+        // « J'ai vérifié le badge » (1.8.4) ne demande pas de raison, comme « Valider »
+        if (status !== "validated" && status !== "badge" && !$.trim($reason.val())) {
             $card.find("details.wq-reason").prop("open", true);
             $card.find("[data-wq-need]").prop("hidden", false);
             $reason.trigger("focus");

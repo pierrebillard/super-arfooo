@@ -2,6 +2,17 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.8.4 (7 décembre 2026)
+
+Le badge reconnu même quand le site refuse le robot de l'annuaire.
+
+- Certains hébergeurs refusent le robot de vérification de l'annuaire : le pare-feu de WordPress.com, Cloudflare ou une limite de débit. Le badge posé sur l'accueil n'était alors jamais trouvé, et la fiche perdait sa place prioritaire. Nouveau réglage dans Réglages > Général > Inscription des sites : « Service de lecture des pages ». Quand un site refuse le robot, l'annuaire demande la page à ce service, qui l'ouvre ailleurs et renvoie son code HTML. Le badge, le lien retour et la réponse du site sont alors vérifiés comme d'habitude. Vide par défaut : rien ne change.
+- Sans service, ou si le service ne lit pas la page non plus, la fiche reste en attente avec la mention « Vérification bloquée par l'hébergeur du site » dans Sites en attente. Le bouton « J'ai vérifié le badge » donne alors à la fiche le même avantage qu'un badge trouvé par l'annuaire : elle passe devant les fiches gratuites et sa validation automatique arrive plus tôt. Vous la validez ensuite, ou la validation automatique s'en charge.
+- Dans le formulaire d'inscription, le bouton « Vérifier » du badge le dit aussi au webmaster : son hébergeur bloque le robot, il peut laisser le badge en place et envoyer sa fiche.
+- Le contrôle du lien retour des fiches publiées ne note plus un lien comme disparu quand le site refuse seulement le robot : le lien garde son dernier état connu.
+- Un site qui refuse le robot n'est plus pris pour un site en panne quand le service de lecture le lit : sa validation automatique n'est plus bloquée pour un faux code 403.
+- Mise à jour de la base : une étape (069) ajoute le réglage, vide, et une colonne pour la mention.
+
 ## 1.8.3 (5 décembre 2026)
 
 Une image de partage par langue.

@@ -393,10 +393,18 @@ class WebmasterController extends AppController
         // la file du modérateur (SiteListModel::getWaitingSites) et sa validation automatique arrive plus tôt.
         if (!$editing && $site->siteType !== 'premium' && trim((string) $site->returnBond) === '') {
             $home = self::homeOf((string) $site->url);
-            if ($home !== '' && HttpClient::isPublicUrl($home)
-                && (new HttpClient())->checkBacklinkOnSite($home, Config::get("siteRootUrl"))) {
-                $site->returnBond = $home;
-                $site->backlinkExists = 1;
+            $site->backlinkCheckBlocked = null;
+            if ($home !== '' && HttpClient::isPublicUrl($home)) {
+                $badgeClient = new HttpClient();
+                if ($badgeClient->checkBacklinkOnSite($home, Config::get("siteRootUrl"))) {
+                    $site->returnBond = $home;
+                    $site->backlinkExists = 1;
+                } elseif ($badgeClient->lastReadBlocked) {
+                    // Le site refuse le robot de l'annuaire (pare-feu de WordPress.com, Cloudflare...) et le service
+                    // de lecture des pages n'a pas pu le lire non plus : le modérateur voit la mention et peut confirmer
+                    // le badge lui-même, avec le même effet qu'un badge trouvé (1.8.4)
+                    $site->backlinkCheckBlocked = $home;
+                }
             }
         }
         // Description en HTML : filtrée avant d'entrer en base
@@ -545,8 +553,12 @@ class WebmasterController extends AppController
         $this->viewClass = "JsonView";
         $home = self::homeOf((string) ($this->request->url ?? ''));
         $this->set('home', $home);
-        $this->set('found', $home !== '' && HttpClient::isPublicUrl($home)
-            && (bool) (new HttpClient())->checkBacklinkOnSite($home, Config::get('siteRootUrl')));
+        $client = new HttpClient();
+        $found = $home !== '' && HttpClient::isPublicUrl($home)
+            && (bool) $client->checkBacklinkOnSite($home, Config::get('siteRootUrl'));
+        $this->set('found', $found);
+        // Accueil refusé au robot de l'annuaire (pare-feu de l'hébergeur) : le formulaire le dit (1.8.4)
+        $this->set('blocked', !$found && $client->lastReadBlocked);
     }
 
     /** Champs de la fiche repris du formulaire, selon les réglages de l'annuaire */

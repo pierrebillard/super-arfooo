@@ -28,6 +28,7 @@ setting.skipAutoRefresh = true;
   <option value="validated" selected="selected">{'siteWaiting_validate'|lang}</option>
   <option value="correction">{'siteWaiting_correction'|lang}</option>
   <option value="banned">{'siteWaiting_refuse_final'|lang}</option>
+  <option value="badge">{'siteWaiting_badge_confirm'|lang}</option>
   </select>
   <input type="submit" class="button" value="{'siteWaiting_bulk_apply'|lang}" />
 </div>

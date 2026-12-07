@@ -55,6 +55,7 @@
 
     {if $site.autoValidateText}<p class="wq-note">{'siteWaiting_auto_at'|lang} {$site.autoValidateText}</p>{/if}
     {if $site.autoValidationBlocked}<p class="wq-note wq-note--warn"><strong>{'siteWaiting_auto_blocked'|lang}</strong> {$site.autoValidationBlocked}</p>{/if}
+    {if $site.backlinkCheckBlocked && !$site.returnBond}<p class="wq-note wq-note--warn"><strong>{'siteWaiting_badge_blocked'|lang}</strong> {'siteWaiting_badge_blocked_help'|lang} <a href="{$site.backlinkCheckBlocked}" target="_blank" rel="noopener">{$site.backlinkCheckBlocked}</a></p>{/if}
   </div>
 </div>
 
@@ -63,6 +64,7 @@
     <button type="button" class="wq-btn wq-btn--ok" data-wq-decide="validated">{'siteWaiting_validate'|lang}</button>
     <button type="button" class="wq-btn" data-wq-decide="correction">{'siteWaiting_correction'|lang}</button>
     <button type="button" class="wq-btn wq-btn--ko" data-wq-decide="banned">{'siteWaiting_refuse_final'|lang}</button>
+    {if $site.backlinkCheckBlocked && !$site.returnBond}<button type="button" class="wq-btn" data-wq-decide="badge">{'siteWaiting_badge_confirm'|lang}</button>{/if}
     <a class="wq-link" href="{"/admin/site/edit/$site.siteId"|url}">{'siteWaiting_edit_website'|lang}</a>
     <a class="wq-link" href="{$site.url}" target="_blank" rel="noopener">{'siteWaiting_open_site'|lang} ↗</a>
   </div>

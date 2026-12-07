@@ -231,7 +231,7 @@ tinyMCE.execCommand('mceAddControl', false, 'itemDescription');
         le cherche lui-même à l'envoi : trouvé, la fiche passe en tête de la file de validation des fiches gratuites. *}
 {if $siteType == 'basic' && empty($edit)}
 <section class="sf-block sf-badge" id="sfBadge"
-    data-checking="{'sf_badge_checking'|lang}" data-found="{'sf_badge_found'|lang}" data-missing="{'sf_badge_missing'|lang}"
+    data-checking="{'sf_badge_checking'|lang}" data-found="{'sf_badge_found'|lang}" data-missing="{'sf_badge_missing'|lang}" data-blocked="{'sf_badge_blocked'|lang}"
     data-no-url="{'sf_badge_no_url'|lang}" data-copied="{'sf_badge_copied'|lang}">
 <h2 class="sf-title">{'sf_badge_title'|lang} <span class="sf-badge-optional">{'sf_badge_optional'|lang}</span></h2>
 <p class="sf-note">{'sf_badge_lead'|lang}</p>

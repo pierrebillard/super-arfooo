@@ -1208,6 +1208,7 @@ $language['sf_badge_check'] = 'Vérifier mon accueil';
 $language['sf_badge_checking'] = 'Vérification...';
 $language['sf_badge_found'] = 'Badge trouvé sur votre accueil : votre fiche passera en priorité.';
 $language['sf_badge_missing'] = 'Badge pas encore trouvé sur votre accueil. Vous pouvez aussi envoyer la fiche sans lui.';
+$language['sf_badge_blocked'] = 'Votre hébergeur bloque mon robot de vérification. Laissez le badge en place et envoyez votre fiche : je le vérifierai moi-même.';
 $language['sf_badge_no_url'] = 'Indiquez d\'abord l\'adresse de votre site, en haut du formulaire.';
 $language['webmasterManage_stats'] = 'Statistiques et badge';
 $language['webmasterManage_change_password'] = 'Changer le mot de passe';

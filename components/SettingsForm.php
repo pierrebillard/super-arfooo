@@ -101,6 +101,7 @@ class SettingsForm
                 self::row('settingIndex_registration_open_desc', array(self::yesNo('inscriptionsOfSitesEnabled')), array('tip' => 'settingIndex_registration_open_desc')),
                 self::row('settingIndex_validation_auto', array(self::yesNo('automaticSiteValidation'))),
                 self::row('settingIndex_check_code_website', array(self::yesNo('inscriptionCheckHttpResponseCode')), array('tip' => 'settingIndex_check_code_website_desc')),
+                self::row('settingIndex_page_reader_url', array(self::text('pageReaderUrl', 'large')), array('tip' => 'settingIndex_page_reader_url_desc')),
                 self::row('settingIndex_char_availalbe_each_web', array(self::text('siteDescriptionMaxLength'))),
                 self::row('settingIndex_char_mandatory_each_web', array(self::text('minSiteDescriptionLength'))),
                 self::row('settingIndex_backlink_mandatory', array(self::yesNo('backLinkMandatory'))),

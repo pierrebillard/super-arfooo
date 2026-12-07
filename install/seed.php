@@ -72,6 +72,9 @@ return array(
         '064_blog_articles_invites.php',
         '065_annuaire_multilingue.php',
         '066_traductions.php',
+        '067_stripe_tax.php',
+        '068_listes_par_langue.php',
+        '069_lecture_des_pages.php',
     ),
     'rows' => array(
         'adslots' => array(
@@ -1051,10 +1054,10 @@ return array(
             ),
         ),
         'paymentprocessors' => array(
-            'columns' => array('processorId', 'displayName', 'active', 'currency', 'testMode', 'email', 'publicKey', 'secretKey', 'webhookSecret', 'feePercent', 'feeFixed'),
+            'columns' => array('processorId', 'displayName', 'active', 'currency', 'testMode', 'email', 'publicKey', 'secretKey', 'webhookSecret', 'feePercent', 'feeFixed', 'automaticTax', 'managedPayments', 'taxBehavior'),
             'rows' => array(
-                array('PayPal', 'PayPal', '0', 'EUR', '1', '', '', '', '', '2.90', '0.35'),
-                array('Stripe', 'Carte bancaire (Stripe)', '0', 'EUR', '1', '', '', '', '', '1.50', '0.25'),
+                array('PayPal', 'PayPal', '0', 'EUR', '1', '', '', '', '', '2.90', '0.35', '0', '0', 'inclusive'),
+                array('Stripe', 'Carte bancaire (Stripe)', '0', 'EUR', '1', '', '', '', '', '1.50', '0.25', '0', '0', 'inclusive'),
             ),
         ),
         'refusals' => array(
@@ -1267,6 +1270,8 @@ return array(
                 array('facebookAppSecret', ''),
                 array('languages', '{LANGUAGE}'),
                 array('languageNames', ''),
+                array('siteListsByLanguage', '0'),
+                array('pageReaderUrl', ''),
             ),
         ),
     ),
