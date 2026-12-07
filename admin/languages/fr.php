@@ -1470,6 +1470,7 @@ $language['task_status_finish'] = 'terminée';
 $language['siteErrorCode_progress'] = 'Progression';
 $language['siteErrorCode_checked_sites'] = 'Sites contrôlés';
 $language['siteErrorCode_desc1'] = 'Ce contrôle trouve les sites dont la réponse HTTP n\'est pas 200 : redirections (301, 302), pages introuvables (404), erreurs du serveur (500)...';
+$language['siteErrorCode_desc2'] = 'Un site qui refuse seulement le robot de l\'annuaire (pare-feu, contrôle anti-robots) est relu par le service de lecture des pages, quand il est réglé dans Réglages, Inscription des sites : il n\'est alors pas compté en erreur. Les codes affichés datent du dernier contrôle : relancez-le après une mise à jour.';
 $language['siteErrorCode_th_website_name'] = 'Titre du site';
 $language['siteErrorCode_th_http'] = 'Code HTTP';
 

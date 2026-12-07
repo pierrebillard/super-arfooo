@@ -2,6 +2,15 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.8.5 (7 décembre 2026)
+
+Sites en erreur HTTP : seulement les vrais.
+
+- La page Sites en erreur HTTP listait des sites en parfait état qui refusent seulement le robot de l'annuaire : 403, 406, 429 ou 503 d'un pare-feu, ou un 202 sur une vraie page. Toute réponse autre que 200 est maintenant vérifiée par une vraie lecture de la page. Un site qui refuse le robot est relu par le service de lecture des pages (réglage de la 1.8.4) : s'il répond, il n'est plus compté en erreur, ni dans sa note de qualité, ni pour la validation automatique.
+- Une page 202, 203 ou 206 avec un vrai contenu compte comme une page en ligne.
+- Les codes déjà affichés datent du dernier contrôle : relancez-le dans Sites en erreur HTTP après la mise à jour. La page le rappelle.
+- Aucune mise à jour de la base.
+
 ## 1.8.4 (7 décembre 2026)
 
 Le badge reconnu même quand le site refuse le robot de l'annuaire.

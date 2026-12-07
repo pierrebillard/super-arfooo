@@ -1,7 +1,7 @@
 <?php
 // Super Arfooo, par Super Webmaster (https://super-webmaster.com), sous licence Creative Commons BY 4.0
 // D'après Arfooo 2.0.3 de Guillaume Hocine et Adrian Galewski (Creative Commons BY 2.0 France)
-$currentVersion = "1.8.4";
+$currentVersion = "1.8.5";
 $originalVersion = "2.0.3";
 $projectName = "Super Arfooo";
 $maintainer = "Super Webmaster";

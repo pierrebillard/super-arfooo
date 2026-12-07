@@ -10,7 +10,7 @@
 <div class="column_in">
 {include file='includes/taskProgress.tpl' taskCountKey="siteErrorCode_checked_sites" taskBarWidth="100%"}
 <form id="backgroundTaskControlForm">
-{'siteErrorCode_desc1'|lang}<br /><br />
+{'siteErrorCode_desc1'|lang}<br />{'siteErrorCode_desc2'|lang}<br /><br />
 {include file='includes/taskButtons.tpl'}
 </form>
 </div>

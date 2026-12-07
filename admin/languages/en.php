@@ -1466,6 +1466,7 @@ $language['task_status_finish'] = 'finished';
 $language['siteErrorCode_progress'] = 'Progress';
 $language['siteErrorCode_checked_sites'] = 'Sites checked';
 $language['siteErrorCode_desc1'] = 'This check finds the sites whose HTTP response is not 200: redirects (301, 302), pages not found (404), server errors (500)...';
+$language['siteErrorCode_desc2'] = 'A site that only refuses the directory\'s robot (firewall, anti-robot check) is read again by the page reading service, when it is set in Settings, Site submission: it is then not counted as an error. The codes shown come from the last check: run it again after an update.';
 $language['siteErrorCode_th_website_name'] = 'Site title';
 $language['siteErrorCode_th_http'] = 'HTTP code';
 

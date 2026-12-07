@@ -142,13 +142,19 @@ class HttpClient
             return 0;
         }
         $code = $this->read($url, array('body' => false, 'headers' => array()))['code'];
-        if (in_array($code, array(0, 403, 405), true)) {
+        // Toute réponse autre que 200 à la requête légère (HEAD) est vérifiée par une vraie lecture de la page (1.8.5 ;
+        // avant, seuls 0, 403 et 405 l'étaient : un 406, 429 ou 503 d'un pare-feu restait affiché comme une erreur)
+        if ($code !== 200) {
             $r = $this->read($url, array('headers' => array(), 'max' => 262144));
             $code = $r['code'];
-            // Un site qui refuse le robot de l'annuaire (WordPress.com, Cloudflare...) n'est pas un site en panne :
-            // lu par le service de lecture des pages, il répond (1.8.4)
-            $challenge = $code > 0 && $code < 400 && is_string($r['body']) && self::isChallengePage($r['body']);
-            if ((in_array($code, self::BLOCKED_CODES, true) || $challenge) && $this->readThroughService($url) !== false) {
+            $body = is_string($r['body']) ? $r['body'] : '';
+            $challenge = $code > 0 && $code < 400 && $body !== '' && self::isChallengePage($body);
+            if ($code > 200 && $code < 300 && $code !== 204 && trim($body) !== '' && !$challenge) {
+                // 202, 203, 206 avec une vraie page (Coveo répond 202) : le site est en ligne (1.8.5)
+                $code = 200;
+            } elseif ((in_array($code, self::BLOCKED_CODES, true) || $challenge) && $this->readThroughService($url) !== false) {
+                // Un site qui refuse le robot de l'annuaire (WordPress.com, Cloudflare...) n'est pas un site en panne :
+                // lu par le service de lecture des pages, il répond (1.8.4)
                 $code = 200;
             }
         }
