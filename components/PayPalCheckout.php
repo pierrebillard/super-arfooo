@@ -138,7 +138,7 @@ class PayPalCheckout
         }
         $data = json_decode($body, true);
         if ($code >= 400 || empty($data['access_token'])) {
-            throw new RuntimeException('PayPal a refusé les identifiants (HTTP ' . $code . ')');
+            throw new RuntimeException('PayPal a refusé les identifiants (HTTP ' . $code . ')', $code >= 500 ? $code : 401);
         }
         return $data['access_token'];
     }
@@ -169,7 +169,7 @@ class PayPalCheckout
         $data = json_decode($body, true);
         if ($code >= 400 || !is_array($data)) {
             $issue = is_array($data) ? ($data['details'][0]['issue'] ?? ($data['name'] ?? '')) : '';
-            throw new RuntimeException('PayPal a refusé la demande : HTTP ' . $code . ' ' . $issue);
+            throw new RuntimeException('PayPal a refusé la demande : HTTP ' . $code . ' ' . $issue, $code);
         }
         return $data;
     }

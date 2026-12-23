@@ -76,6 +76,7 @@ return array(
         '068_listes_par_langue.php',
         '069_lecture_des_pages.php',
         '070_bouton_paypal.php',
+        '071_journal_paiements.php',
     ),
     'rows' => array(
         'adslots' => array(
@@ -1273,6 +1274,7 @@ return array(
                 array('languageNames', ''),
                 array('siteListsByLanguage', '0'),
                 array('pageReaderUrl', ''),
+                array('paymentLogKey', ''),
             ),
         ),
     ),

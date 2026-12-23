@@ -129,11 +129,11 @@ class StripeCheckout
                 $payPalOnly ? self::API_VERSION_PAYPAL : '');
         } catch (RuntimeException $e) {
             // PayPal désactivé dans le compte Stripe, ou devise que PayPal n'accepte pas : le client garde la page de
-            // Stripe avec les autres moyens de paiement, et le refus reste dans le journal d'erreurs du serveur
+            // Stripe avec les autres moyens de paiement, et le refus reste dans le journal des erreurs de paiement
             if (!$payPalOnly || $e->getCode() !== 400) {
                 throw $e;
             }
-            error_log('Arfooo paiement Stripe, bouton PayPal refusé : ' . $e->getMessage());
+            PaymentLog::add('button', 'Stripe', 'paypal', $e->getMessage(), $payment->paymentId);
             $session = $this->request('POST', 'checkout/sessions', $params);
         }
         if (empty($session['id']) || empty($session['url'])) {

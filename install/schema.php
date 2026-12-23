@@ -324,6 +324,19 @@ return array (
   PRIMARY KEY (`partnerId`),
   KEY `active` (`active`,`position`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
+  'paymentlogs' => 'CREATE TABLE `{PREFIX}paymentlogs` (
+  `logId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `processorId` varchar(32) NOT NULL,
+  `step` varchar(16) NOT NULL,
+  `cause` varchar(16) NOT NULL,
+  `message` varchar(300) NOT NULL DEFAULT \'\',
+  `occurrences` int(10) unsigned NOT NULL DEFAULT 1,
+  `paymentId` int(10) unsigned NOT NULL DEFAULT 0,
+  `firstDate` datetime NOT NULL,
+  `lastDate` datetime NOT NULL,
+  PRIMARY KEY (`logId`),
+  KEY `lastDate` (`lastDate`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
   'paymentprocessors' => 'CREATE TABLE `{PREFIX}paymentprocessors` (
   `processorId` varchar(32) NOT NULL,
   `displayName` varchar(64) NOT NULL,

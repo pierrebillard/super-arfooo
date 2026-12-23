@@ -512,6 +512,36 @@ class Admin_SettingController extends AppController
         $this->set("paymentProcessors", $this->paymentProcessor->findAll($c));
         // Les prix s'affichent dans une seule devise : deux moyens de paiement en devises différentes se signalent
         $this->set("mixedCurrencies", Money::mixedCurrencies());
+
+        // Journal des erreurs : cause et conseil préparés ici, le modificateur |lang ne lit que des clés fixes
+        $errors = PaymentLog::recent();
+        foreach ($errors as &$error) {
+            $error['when'] = date('d/m/Y H:i', strtotime($error['lastDate']));
+            $error['stepText'] = _t('paymentLog_step_' . $error['step']);
+            $error['causeText'] = _t('paymentLog_cause_' . $error['cause']);
+            $error['adviceText'] = _t('paymentLog_advice_' . $error['cause']);
+        }
+        unset($error);
+        $this->set("paymentErrors", $errors);
+        $this->set("hasReadKey", PaymentLog::hasKey());
+        $this->set("readUrl", $this->siteOrigin() . AppRouter::getRewrittedUrl("/payment/journal"));
+        // Montrée une seule fois, juste après sa création
+        $this->set("newReadKey", (string) $this->session->get("paymentLogNewKey"));
+        $this->session->del("paymentLogNewKey");
+        $this->set("token", $this->adminFormToken());
+    }
+
+    /** Clé de lecture du journal des erreurs de paiement : création (remplace l'ancienne) ou suppression */
+    function paymentLogKeyAction()
+    {
+        if ($this->validAdminPost()) {
+            if ((string) $this->request->do === 'remove') {
+                PaymentLog::removeKey();
+            } else {
+                $this->session->set("paymentLogNewKey", PaymentLog::createKey());
+            }
+        }
+        $this->redirect($this->moduleLink("paymentProcessor") . "#suivi");
     }
 
     /** Moyen de paiement géré et présent en base, sinon retour à la liste */

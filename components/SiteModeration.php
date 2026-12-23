@@ -314,6 +314,7 @@ class SiteModeration
         }
         $processor = Model::factoryInstance('paymentProcessor')->findByPk($payment->processorId);
         $ok = false;
+        $failed = false;
         try {
             if ($payment->processorId === 'Stripe') {
                 $ok = (new StripeCheckout($processor))->refundSession($payment->providerRef);
@@ -321,7 +322,11 @@ class SiteModeration
                 $ok = (new PayPalCheckout($processor))->refundOrder($payment->providerRef);
             }
         } catch (RuntimeException $e) {
-            error_log("Arfooo remboursement n°" . $payment->paymentId . " : " . $e->getMessage());
+            $failed = true;
+            PaymentLog::failure('refund', $payment->processorId, $e, $payment->paymentId);
+        }
+        if (!$ok && !$failed) {
+            PaymentLog::add('refund', $payment->processorId, 'refund', '', $payment->paymentId);
         }
         Model::factoryInstance('payment')->updateByPk(array("status" => $ok ? "refunded" : "refund_failed"), $payment->paymentId);
         if (!$ok) {

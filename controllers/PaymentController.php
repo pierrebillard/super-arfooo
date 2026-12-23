@@ -17,6 +17,8 @@ class PaymentController extends AppController
             $this->acl->allow($role, $this->name, "*");
         }
         $this->acl->allow('guest', $this->name, "stripeWebhook");
+        // Lu par un outil de suivi, avec une clé
+        $this->acl->allow('guest', $this->name, "journal");
         // Le retour de Stripe ou de PayPal est une demande venue d'un autre site : l'Acl y traite un
         // administrateur en visiteur. Ces deux actions restent sûres ouvertes : le paiement est vérifié chez
         // le prestataire et doit appartenir au compte de la session (ownPayment).
@@ -189,7 +191,7 @@ class PaymentController extends AppController
                     Appearance::brandName());
             }
         } catch (RuntimeException $e) {
-            error_log("Arfooo accélération " . $processorId . " n°" . $payment->paymentId . " : " . $e->getMessage());
+            PaymentLog::failure('start', $processorId, $e, $payment->paymentId);
             $payment->status = 'denied';
             $payment->save();
             $this->redirect($back . "?error=gateway");
@@ -261,7 +263,7 @@ class PaymentController extends AppController
                     Appearance::brandName());
             }
         } catch (RuntimeException $e) {
-            error_log("Arfooo paiement " . $processorId . " n°" . $payment->paymentId . " : " . $e->getMessage());
+            PaymentLog::failure('start', $processorId, $e, $payment->paymentId);
             $payment->status = 'denied';
             $payment->save();
             $this->redirect($this->moduleLink("selectPaymentOptions") . "?packageId=" . $package->packageId . "&error=gateway");
@@ -284,6 +286,7 @@ class PaymentController extends AppController
 
         if ($payment->status !== 'paid') {
             $paid = false;
+            $failed = false;
             try {
                 $record = $this->paymentProcessor->findByPk($processorId);
                 if ($processorId === 'Stripe') {
@@ -296,10 +299,14 @@ class PaymentController extends AppController
                     $paid = $orderId === (string) $payment->providerRef && $gateway->captureOrder($orderId, $payment);
                 }
             } catch (RuntimeException $e) {
-                error_log("Arfooo retour de paiement " . $processorId . " n°" . $payment->paymentId . " : " . $e->getMessage());
+                $failed = true;
+                PaymentLog::failure('return', $processorId, $e, $payment->paymentId);
             }
 
             if (!$paid) {
+                if (!$failed) {
+                    PaymentLog::add('return', $processorId, 'unconfirmed', '', $payment->paymentId);
+                }
                 if ($this->isSpeedUp($payment)) {
                     $this->leave($this->speedUpPage() . "?error=unconfirmed");
                 }
@@ -363,6 +370,10 @@ class PaymentController extends AppController
         $event = $gateway->parseWebhook($payload, $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '');
 
         if ($event === null) {
+            // Une vraie notification de Stripe porte toujours cette signature ; le reste vient de robots
+            if (preg_match('/^t=\d+,.*v1=[0-9a-f]{64}/', (string) ($_SERVER['HTTP_STRIPE_SIGNATURE'] ?? ''))) {
+                PaymentLog::add('webhook', 'Stripe', 'signature');
+            }
             http_response_code(400);
             return;
         }
@@ -372,12 +383,38 @@ class PaymentController extends AppController
             $payment = $this->payment->findByPk((int) ($session['client_reference_id'] ?? 0));
             if (!empty($payment) && $payment->processorId === 'Stripe'
                 && (string) $payment->providerRef === (string) ($session['id'] ?? '')
-                && StripeCheckout::sessionMatches($session, $payment)
                 && $payment->status !== 'paid') {
-                $this->markPaid($payment);
+                if (StripeCheckout::sessionMatches($session, $payment)) {
+                    $this->markPaid($payment);
+                } elseif (($session['payment_status'] ?? '') === 'paid') {
+                    // Encaissé par Stripe, mais pas au montant ou dans la devise de la commande
+                    PaymentLog::add('webhook', 'Stripe', 'mismatch', '', $payment->paymentId);
+                }
             }
         }
         http_response_code(200);
+    }
+
+    /**
+     * Journal des erreurs de paiement pour un outil de suivi (components/PaymentLog.php), en JSON. La clé, créée dans
+     * Réglages > Moyens de paiement, arrive dans l'en-tête X-Arfooo-Key, jamais dans l'adresse.
+     */
+    public function journalAction()
+    {
+        if (!PaymentLog::keyMatches($_SERVER['HTTP_X_ARFOOO_KEY'] ?? '')) {
+            return $this->return404();
+        }
+        $this->autoRender = false;
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex, nofollow');
+        $errors = array();
+        foreach (PaymentLog::recent(30) as $log) {
+            $errors[] = array('id' => (int) $log['logId'], 'step' => $log['step'], 'processor' => $log['processorId'],
+                'cause' => $log['cause'], 'message' => $log['message'], 'count' => (int) $log['occurrences'],
+                'payment' => (int) $log['paymentId'], 'first' => strtotime($log['firstDate']), 'last' => strtotime($log['lastDate']));
+        }
+        echo json_encode(array('errors' => $errors), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /**

@@ -2,6 +2,15 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.10.0 (23 décembre 2026)
+
+Un journal des erreurs de paiement, avec la cause et la réparation.
+
+- Un paiement qui échoue avant la page de Stripe ou de PayPal ne laisse aucune trace chez eux : le client voyait une erreur, et vous ne le saviez pas. Réglages > Moyens de paiement liste maintenant ces erreurs sur 90 jours, avec leur cause (clé refusée, service en panne, bouton PayPal refusé, montant différent, notification de Stripe rejetée, remboursement impossible) et ce qu'il faut faire.
+- La même erreur répétée dans la journée tient sur une ligne, avec son nombre. Aucune clé ni adresse e-mail n'est gardée dans le journal. Un client qui renonce, ou dont la banque refuse la carte, n'y figure pas.
+- Un outil de suivi peut lire ce journal en JSON, avec une clé que vous créez sur la même page. La lecture est fermée tant qu'aucune clé n'existe.
+- Mise à jour de la base : une étape (071) ajoute la table du journal et le réglage de la clé.
+
 ## 1.9.1 (23 décembre 2026)
 
 Le bouton PayPal ouvre directement la page PayPal de Stripe.
@@ -39,14 +48,14 @@ Le badge reconnu même quand le site refuse le robot de l'annuaire.
 - Un site qui refuse le robot n'est plus pris pour un site en panne quand le service de lecture le lit : sa validation automatique n'est plus bloquée pour un faux code 403.
 - Mise à jour de la base : une étape (069) ajoute le réglage, vide, et une colonne pour la mention.
 
-## 1.8.3 (5 décembre 2026)
+## 1.8.3 (4 décembre 2026)
 
 Une image de partage par langue.
 
 - L'image de partage de Réglages > Général se traduit maintenant comme le titre et la description de l'annuaire. Dans Traductions, partie Réglages, donnez l'adresse d'une autre image pour chaque langue : un lien vers la version anglaise, partagé sur Facebook ou LinkedIn, montre alors une image écrite en anglais. Une langue sans image traduite garde celle de la langue par défaut.
 - Aucune mise à jour de la base.
 
-## 1.8.2 (5 décembre 2026)
+## 1.8.2 (4 décembre 2026)
 
 Un annuaire en deux langues qui ne mélange plus ses fiches, et une validation automatique sur deux mois.
 
@@ -55,7 +64,7 @@ Un annuaire en deux langues qui ne mélange plus ses fiches, et une validation a
 - La validation automatique des fiches gratuites peut maintenant se régler jusqu'à 180 jours, comme le délai annoncé. Pour 50 à 60 jours, saisissez 1 200 et 1 440 h dans Offres et validation. Avant, la fourchette s'arrêtait à 30 jours et un nombre plus grand était remplacé par 24 à 30 h à l'enregistrement.
 - Mise à jour de la base : une étape (068) ajoute le réglage, désactivé.
 
-## 1.8.1 (5 décembre 2026)
+## 1.8.1 (4 décembre 2026)
 
 Un délai gratuit plus long, et le nom de vos offres repris partout.
 
@@ -120,7 +129,7 @@ Un blog et des articles invités.
 - L'adresse proposée d'après le titre ne coupe plus un mot quand le titre dépasse 70 caractères.
 - Votre annuaire a déjà une catégorie dont l'adresse est /blog/ ou /articles/ ? Elle reste en place tant que vous ne publiez rien dans la partie du même nom. Le premier billet ou le premier article publié prend cette adresse : renommez d'abord la catégorie.
 
-## 1.5.1 (2 décembre 2026)
+## 1.5.1 (1er décembre 2026)
 
 Mot de passe des comptes ouverts avec Google ou Facebook.
 
@@ -128,7 +137,7 @@ Mot de passe des comptes ouverts avec Google ou Facebook.
 - Un nouveau mot de passe compte 10 caractères au moins, comme avec « Mot de passe oublié ».
 - « Mes sites » sans aucune fiche : un seul bouton « Inscrire un site », celui du cadre vide.
 
-## 1.5.0 (2 décembre 2026)
+## 1.5.0 (1er décembre 2026)
 
 Connexion avec un compte Google ou Facebook.
 

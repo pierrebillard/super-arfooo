@@ -258,7 +258,7 @@ class AdvertiseController extends AppController
                 $checkout = (new PayPalCheckout($record))->createOrder($payment, $returnUrl, $cancelUrl, $brand);
             }
         } catch (RuntimeException $e) {
-            error_log("Arfooo publicité, paiement " . $processorId . " n°" . $payment->paymentId . " : " . $e->getMessage());
+            PaymentLog::failure('start', $processorId, $e, $payment->paymentId);
             $this->payment->updateByPk(array("status" => "denied"), $payment->paymentId);
             $this->adBooking->updateByPk(array("status" => "cancelled"), $booking->bookingId);
             SponsoredAds::deleteImage($imageSrc);
