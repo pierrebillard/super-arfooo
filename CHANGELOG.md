@@ -2,6 +2,13 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.9.1 (23 décembre 2026)
+
+Le bouton PayPal ouvre directement la page PayPal de Stripe.
+
+- Depuis le 30 septembre 2026, Stripe n'accepte plus l'ancienne façon de demander un seul moyen de paiement. Le bouton PayPal ouvrait donc la page de Stripe avec tous les moyens de paiement, PayPal compris. Il ouvre maintenant une page réservée à PayPal.
+- Aucune mise à jour de la base.
+
 ## 1.9.0 (23 décembre 2026)
 
 Deux vrais boutons pour payer : carte bancaire et PayPal.

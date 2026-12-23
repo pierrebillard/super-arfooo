@@ -10,6 +10,9 @@
 class StripeCheckout
 {
     const API = 'https://api.stripe.com/v1/';
+    // Version de l'API demandée pour le bouton PayPal : allowed_payment_method_types y remplace payment_method_types,
+    // que Stripe refuse désormais. Donnée à chaque demande, elle ne dépend pas de la version par défaut du compte.
+    const API_VERSION_PAYPAL = '2026-09-30.endive';
 
     private $secretKey;
     private $webhookSecret;
@@ -122,7 +125,8 @@ class StripeCheckout
         $payPalOnly = ($details['method'] ?? '') === 'paypal' && $this->paypalButton && !$this->managedPayments;
         try {
             $session = $this->request('POST', 'checkout/sessions',
-                $payPalOnly ? $params + array('payment_method_types[0]' => 'paypal') : $params);
+                $payPalOnly ? $params + array('allowed_payment_method_types[0]' => 'paypal') : $params,
+                $payPalOnly ? self::API_VERSION_PAYPAL : '');
         } catch (RuntimeException $e) {
             // PayPal désactivé dans le compte Stripe, ou devise que PayPal n'accepte pas : le client garde la page de
             // Stripe avec les autres moyens de paiement, et le refus reste dans le journal d'erreurs du serveur
@@ -219,16 +223,21 @@ class StripeCheckout
         return (int) round(((float) $amount) * 100);
     }
 
-    private function request($method, $path, $params = array())
+    private function request($method, $path, $params = array(), $version = '')
     {
+        // Managed Payments demande une version d'API 2025-03-31.basil ou plus récente
+        if ($version === '' && $this->managedPayments) {
+            $version = '2025-03-31.basil';
+        }
+        $headers = array('Authorization: Bearer ' . $this->secretKey);
+        if ($version !== '') {
+            $headers[] = 'Stripe-Version: ' . $version;
+        }
         $ch = curl_init(self::API . $path . ($method === 'GET' && $params ? '?' . http_build_query($params) : ''));
         curl_setopt_array($ch, array(
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 20,
-            // Managed Payments demande une version d'API 2025-03-31.basil ou plus récente
-            CURLOPT_HTTPHEADER => $this->managedPayments
-                ? array('Authorization: Bearer ' . $this->secretKey, 'Stripe-Version: 2025-03-31.basil')
-                : array('Authorization: Bearer ' . $this->secretKey),
+            CURLOPT_HTTPHEADER => $headers,
         ));
         if ($method === 'POST') {
             curl_setopt($ch, CURLOPT_POST, true);
