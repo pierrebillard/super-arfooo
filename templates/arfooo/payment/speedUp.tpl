@@ -2,7 +2,7 @@
    $state : offer (offre à payer), done (fiche passée en offre payante), unavailable (lien expiré, fiche validée ou refusée,
    paiement en ligne fermé). *}
 {assign var="bodyClass" value="page-wide"}{assign var="metaRobots" value="noindex, nofollow"}
-{include file="includes/pageTop.tpl" title="{$speedUpTitle}"}
+{include file="includes/pageTop.tpl" title=$speedUpTitle}
 
 <div class="pay-page">
 
@@ -25,7 +25,7 @@
 <input type="hidden" name="token" value="{$token}">
 
 <fieldset class="pay-step">
-  <legend>{'payment_step_offer'|lang}</legend>
+  <legend>{'payment_summary'|lang}</legend>
   <div class="pay-choices">
     <div class="pay-choice">
       <span class="pay-choice-body">
@@ -36,29 +36,13 @@
   </div>
 </fieldset>
 
-<fieldset class="pay-step">
-  <legend>{'payment_step_method'|lang}</legend>
-  <div class="pay-choices pay-choices-methods">
-  {foreach from=$processors value=pr}
-    <label class="pay-choice">
-      <input type="radio" name="processorId" value="{$pr.processorId}"{if $pr.checked} checked{/if} required>
-      <span class="pay-choice-body">
-        <span class="pay-choice-name">{$pr.label}</span>
-        <span class="pay-choice-desc">{$pr.desc}</span>
-        {if $pr.testMode == '1'}<span class="pay-test">{'payment_test_mode'|lang}</span>{/if}
-      </span>
-    </label>
-  {/foreach}
-  </div>
-</fieldset>
-
 {if !$refundOnFinalRefusal}
 <label class="pay-consent">
   <input type="checkbox" name="noRefundAccepted" value="1" required>
   <span>{'payment_no_refund_consent'|lang}</span>
 </label>
 {/if}
-<button type="submit" class="btn btn-primary pay-submit" data-loading="{'payment_loading_button'|lang}">{'speedUp_go'|lang} {$offerPrice}</button>
+{include file="includes/payButtons.tpl"}
 </form>
 
 {else}

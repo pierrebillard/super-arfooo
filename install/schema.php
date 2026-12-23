@@ -339,6 +339,7 @@ return array (
   `automaticTax` enum(\'0\',\'1\') NOT NULL DEFAULT \'0\',
   `managedPayments` enum(\'0\',\'1\') NOT NULL DEFAULT \'0\',
   `taxBehavior` enum(\'inclusive\',\'exclusive\') NOT NULL DEFAULT \'inclusive\',
+  `paypalButton` enum(\'0\',\'1\') NOT NULL DEFAULT \'0\',
   PRIMARY KEY (`processorId`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci',
   'payments' => 'CREATE TABLE `{PREFIX}payments` (

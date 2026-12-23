@@ -9,17 +9,27 @@
 <script>
 (function () {
   var wait = document.getElementById('payWait');
+  // Les boutons Carte et PayPal gardent leur logo (la feuille de style le cache et montre l'attente) ; l'ancien
+  // bouton .pay-submit change aussi de texte
+  function start(button) {
+    if (!button) { return; }
+    if (button.hasAttribute('data-loading')) {
+      button.setAttribute('data-label', button.textContent);
+      button.textContent = button.getAttribute('data-loading');
+    }
+    button.classList.add('is-loading');
+    button.setAttribute('aria-busy', 'true');
+  }
+  function stop(button) {
+    if (button.hasAttribute('data-label')) { button.textContent = button.getAttribute('data-label'); }
+    button.classList.remove('is-loading');
+    button.removeAttribute('aria-busy');
+  }
   document.querySelectorAll('form.pay-form').forEach(function (form) {
     form.addEventListener('submit', function (event) {
       if (form.getAttribute('data-sent')) { event.preventDefault(); return; }
       form.setAttribute('data-sent', '1');
-      var button = form.querySelector('.pay-submit');
-      if (button) {
-        button.setAttribute('data-label', button.textContent);
-        button.textContent = button.getAttribute('data-loading') || button.textContent;
-        button.classList.add('is-loading');
-        button.setAttribute('aria-busy', 'true');
-      }
+      start(event.submitter || form.querySelector('.pay-submit, .pay-button'));
       if (wait) { wait.hidden = false; }
     });
   });
@@ -28,12 +38,7 @@
     if (wait) { wait.hidden = true; }
     document.querySelectorAll('form.pay-form[data-sent]').forEach(function (form) {
       form.removeAttribute('data-sent');
-      var button = form.querySelector('.pay-submit');
-      if (button) {
-        button.textContent = button.getAttribute('data-label') || button.textContent;
-        button.classList.remove('is-loading');
-        button.removeAttribute('aria-busy');
-      }
+      form.querySelectorAll('.is-loading').forEach(stop);
     });
   });
 }());

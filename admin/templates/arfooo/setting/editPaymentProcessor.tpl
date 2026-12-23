@@ -34,6 +34,9 @@
 	{if $hasWebhookSecret}<br /><label><input type="checkbox" name="clear_webhookSecret" value="1" /> {'pp_admin_clear'|lang}</label>{/if}
 	<br /><small>{'pp_admin_stripe_webhook_help'|lang} <code>{$stripeWebhookUrl}</code></small>{/capture}
 {include file='includes/row.tpl' rowKey="pp_admin_stripe_webhook"}
+{capture assign="rowField"}<input type="radio" name="paypalButton" value="1" {if $paymentProcessor.paypalButton == '1'}checked="checked"{/if} /> {'On'|lang} &nbsp;&nbsp;<input type="radio" name="paypalButton" value="0" {if $paymentProcessor.paypalButton != '1'}checked="checked"{/if} /> {'Off'|lang}
+	<br /><small>{'pp_admin_paypal_button_help'|lang}</small>{/capture}
+{include file='includes/row.tpl' rowKey="pp_admin_paypal_button"}
 {capture assign="rowField"}<label><input type="radio" name="taxMode" value="none" {if $paymentProcessor.managedPayments != '1' && $paymentProcessor.automaticTax != '1'}checked="checked"{/if} /> {'pp_admin_tax_none'|lang}</label>
 	<br /><label><input type="radio" name="taxMode" value="managed" {if $paymentProcessor.managedPayments == '1'}checked="checked"{/if} /> {'pp_admin_tax_managed'|lang}</label>
 	<br /><label><input type="radio" name="taxMode" value="stripe_tax" {if $paymentProcessor.managedPayments != '1' && $paymentProcessor.automaticTax == '1'}checked="checked"{/if} /> {'pp_admin_tax_stripe_tax'|lang}</label>

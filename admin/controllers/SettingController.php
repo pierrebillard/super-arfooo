@@ -551,6 +551,7 @@ class Admin_SettingController extends AppController
             $data['automaticTax'] = $taxMode === 'stripe_tax' ? '1' : '0';
             $data['managedPayments'] = $taxMode === 'managed' ? '1' : '0';
             $data['taxBehavior'] = (string) $this->request->taxBehavior === 'exclusive' ? 'exclusive' : 'inclusive';
+            $data['paypalButton'] = (string) $this->request->paypalButton === '1' ? '1' : '0';
         }
 
         // Clé laissée vide = on garde celle déjà enregistrée

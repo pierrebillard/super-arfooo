@@ -17,6 +17,7 @@ class StripeCheckout
     private $automaticTax;
     private $managedPayments;
     private $taxBehavior;
+    private $paypalButton;
 
     public function __construct($processor)
     {
@@ -29,6 +30,8 @@ class StripeCheckout
         // Il l'emporte sur Stripe Tax : Stripe refuse automatic_tax et tax_id_collection avec Managed Payments.
         $this->managedPayments = (string) ($processor->managedPayments ?? '0') === '1';
         $this->taxBehavior = (string) ($processor->taxBehavior ?? '') === 'exclusive' ? 'exclusive' : 'inclusive';
+        // Bouton PayPal (1.9.0) : colonne absente tant que la migration 070 n'est pas passée
+        $this->paypalButton = (string) ($processor->paypalButton ?? '0') === '1';
     }
 
     /**
@@ -53,6 +56,7 @@ class StripeCheckout
      *   name         nom de l'article affiché (sinon la description du paiement) ;
      *   description  une ou deux phrases sous le nom ;
      *   image        adresse publique d'une image (PaymentVisual::url) ;
+     *   method       'paypal' : le client a cliqué sur le bouton PayPal, la page de Stripe ne propose que PayPal ;
      *   metadata     repères pour retrouver la vente dans Stripe (type d'achat, emplacement, durée...).
      */
     public function createSession($payment, $package, $successUrl, $cancelUrl, $customerEmail = '', array $details = array())
@@ -115,7 +119,19 @@ class StripeCheckout
             $params['tax_id_collection[enabled]'] = 'true';
         }
 
-        $session = $this->request('POST', 'checkout/sessions', $params);
+        $payPalOnly = ($details['method'] ?? '') === 'paypal' && $this->paypalButton && !$this->managedPayments;
+        try {
+            $session = $this->request('POST', 'checkout/sessions',
+                $payPalOnly ? $params + array('payment_method_types[0]' => 'paypal') : $params);
+        } catch (RuntimeException $e) {
+            // PayPal désactivé dans le compte Stripe, ou devise que PayPal n'accepte pas : le client garde la page de
+            // Stripe avec les autres moyens de paiement, et le refus reste dans le journal d'erreurs du serveur
+            if (!$payPalOnly || $e->getCode() !== 400) {
+                throw $e;
+            }
+            error_log('Arfooo paiement Stripe, bouton PayPal refusé : ' . $e->getMessage());
+            $session = $this->request('POST', 'checkout/sessions', $params);
+        }
         if (empty($session['id']) || empty($session['url'])) {
             throw new RuntimeException('Stripe : réponse inattendue à la création du paiement');
         }
@@ -228,7 +244,7 @@ class StripeCheckout
         $data = json_decode($body, true);
         if ($code >= 400 || !is_array($data)) {
             $msg = is_array($data) && isset($data['error']['message']) ? $data['error']['message'] : 'HTTP ' . $code;
-            throw new RuntimeException('Stripe a refusé la demande : ' . $msg);
+            throw new RuntimeException('Stripe a refusé la demande : ' . $msg, $code);
         }
         return $data;
     }

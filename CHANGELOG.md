@@ -2,6 +2,16 @@
 
 Les numéros suivent la règle habituelle : le dernier chiffre change pour une correction, celui du milieu pour un ajout, le premier quand une mise à jour demande une intervention de votre part.
 
+## 1.9.0 (23 décembre 2026)
+
+Deux vrais boutons pour payer : carte bancaire et PayPal.
+
+- L'écran de paiement montre maintenant la commande à côté des offres : le prix, ce que l'offre apporte, puis un bouton Carte bancaire et un bouton PayPal. Un clic sur l'un des deux ouvre la page de paiement ; il n'y a plus de moyen de paiement à cocher avant. L'accélération d'un site en attente et la commande d'une publicité ont les mêmes boutons.
+- Nouveau réglage dans Réglages > Moyens de paiement > Stripe : « Bouton PayPal ». Le client paie avec PayPal, l'argent arrive sur votre compte Stripe. PayPal doit être activé dans votre compte Stripe. Le réglage est désactivé à l'installation, et sans effet avec Managed Payments.
+- Si Stripe refuse PayPal, le client arrive sur la page de Stripe habituelle au lieu d'une erreur, et le refus est noté dans le journal du serveur.
+- La page d'accélération affichait deux caractères parasites au-dessus de son titre : corrigé.
+- Mise à jour de la base : une étape (070) ajoute le réglage.
+
 ## 1.8.5 (7 décembre 2026)
 
 Sites en erreur HTTP : seulement les vrais.

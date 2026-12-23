@@ -33,6 +33,28 @@ class OfferText
     }
 
     /**
+     * Ce que l'offre payante apporte de plus qu'une fiche gratuite, pour le récapitulatif avant paiement.
+     * Mêmes règles que la page des offres (WebmasterController::chooseSiteTypeAction) ; jamais un lien.
+     */
+    public static function highlights($package)
+    {
+        $lines = array(self::validation((int) $package['validationHours']));
+        if (in_array($package['code'], array('privilege', 'vip', 'pro'), true)) {
+            $lines[] = _t('offer_row_priority');
+            $lines[] = _t('offer_row_proofreading');
+        }
+        if ((int) $package['featuredDays'] > 0) {
+            $lines[] = sprintf(_t('offer_row_featured'), (int) $package['featuredDays']);
+        }
+        if ((string) $package['sensitiveThemesAllowed'] === '1' && (string) Config::get('freeSensitiveThemesAllowed', '0') !== '1') {
+            $lines[] = _t('offer_row_sensitive');
+        }
+        $lines[] = _t('offer_row_lifetime');
+
+        return $lines;
+    }
+
+    /**
      * Délai de validation affiché : « Validation sous 48 h », ou en jours quand il fait 3 jours ronds ou plus
      * (« Validation sous 60 jours » plutôt que « 1440 h »)
      */

@@ -133,6 +133,7 @@ class AdvertiseController extends AppController
         $this->set("isSponsor", $code === 'categorySponsor');
         $this->set("categoryList", $categoryList);
         $this->set("processors", $processors);
+        $this->set("payButtons", PaymentMethods::buttons($processors));
         $this->set("draft", $draft);
         $this->set("error", $error);
         $this->set("errorText", $error ? _t('advertise_error_' . $error) : "");
@@ -158,13 +159,13 @@ class AdvertiseController extends AppController
         $text = $format === 'text' ? trim(preg_replace('/\s+/u', ' ', (string) $r->text)) : '';
         $url = trim((string) $r->url);
         $categoryId = $code === 'categorySponsor' ? (int) $r->categoryId : 0;
-        $processorId = (string) $r->processorId;
 
         $this->session->set("adOrderDraft", array('code' => $code, 'days' => $days, 'format' => $format, 'title' => $title,
             'text' => $text, 'url' => $url, 'categoryId' => $categoryId));
 
         $prices = SponsoredAds::prices($slots[$code]);
         $processors = SponsoredAds::usableProcessors();
+        list($processorId, $method) = PaymentMethods::chosen($r, $processors);
         if (!isset($prices[$days]) || !isset($processors[$processorId])) {
             $this->fail($code, "choice", $categoryId);
         }
@@ -248,6 +249,7 @@ class AdvertiseController extends AppController
                         'description' => _t('advertise_payment_desc'),
                         'image' => PaymentVisual::slot($code),
                         'expiresInMinutes' => SponsoredAds::CHECKOUT_MINUTES,
+                        'method' => $method,
                         'metadata' => array('kind' => 'ad', 'slot' => $code, 'days' => $days, 'format' => $format,
                             'bookingId' => $booking->bookingId, 'categoryId' => $categoryId ?: '',
                             'promo' => SponsoredAds::promo() ? SponsoredAds::promo()['percent'] : ''),

@@ -54,6 +54,7 @@ class PaymentController extends AppController
             // Dans la devise encaissée (Money), plus en euros écrits en dur
             $p['priceLabel'] = Money::label($p['amount']);
             $p['checked'] = (int) $p['packageId'] === $selected;
+            $p['highlights'] = OfferText::highlights($p);
         }
         unset($p);
         $first = true;
@@ -70,6 +71,7 @@ class PaymentController extends AppController
 
         $this->set("packages", $packages);
         $this->set("processors", $processors);
+        $this->set("payButtons", PaymentMethods::buttons($processors));
         $this->set("unusedPayment", $this->payment->getUnusedPaidOneByUserId($this->userId));
         $this->set("error", $error);
         $this->set("errorText", $error ? _t('payment_error_' . $error) : "");
@@ -118,6 +120,7 @@ class PaymentController extends AppController
         $this->set("speedUpTitle", sprintf(_t('speedUp_h1'), $offer ? (int) $offer->validationHours : 0));
         $this->set("doneText", sprintf(_t('speedUp_done'), $doneHours));
         $this->set("processors", $state === 'offer' ? $processors : array());
+        $this->set("payButtons", $state === 'offer' ? PaymentMethods::buttons($processors) : array());
         $this->set("error", $error);
         $this->set("errorText", $error ? _t('payment_error_' . $error) : "");
         $this->set("refundOnFinalRefusal", SiteModeration::refundOnFinalRefusal());
@@ -134,7 +137,7 @@ class PaymentController extends AppController
         $site = SpeedUp::siteFromToken($token);
         $package = SpeedUp::offer();
         $processors = SpeedUp::processors();
-        $processorId = (string) $this->request->processorId;
+        list($processorId, $method) = PaymentMethods::chosen($this->request, $processors);
         if (!SpeedUp::eligible($site) || empty($package) || !isset($processors[$processorId])) {
             $this->redirect($back . "?error=choice");
         }
@@ -176,6 +179,7 @@ class PaymentController extends AppController
                         'name' => sprintf(_t('payment_item_title'), $package->name),
                         'description' => OfferText::pitch((string) $package->code, $package),
                         'image' => PaymentVisual::offer(),
+                        'method' => $method,
                         'metadata' => array('kind' => 'speedup', 'offer' => $package->code, 'packageId' => $package->packageId,
                                             'siteId' => $site->siteId),
                     ));
@@ -206,7 +210,7 @@ class PaymentController extends AppController
 
         $package = $this->package->findByPk((int) $this->request->packageId);
         $processors = $this->usableProcessors();
-        $processorId = (string) $this->request->processorId;
+        list($processorId, $method) = PaymentMethods::chosen($this->request, $processors);
 
         if (empty($package) || $package->code === '' || !isset($processors[$processorId])) {
             $this->redirect($this->moduleLink("selectPaymentOptions") . "?error=choice");
@@ -248,6 +252,7 @@ class PaymentController extends AppController
                         // Phrase de présentation de l'offre, quand elle existe (offres livrées avec le script)
                         'description' => OfferText::pitch((string) $package->code, $package),
                         'image' => PaymentVisual::offer(),
+                        'method' => $method,
                         'metadata' => array('kind' => 'listing', 'offer' => $package->code, 'packageId' => $package->packageId),
                     ));
             } else {

@@ -5640,6 +5640,42 @@ a.hero-meta-tag:hover {
 .pay-test { grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--paper-3); font-size: 12px; font-weight: 700; color: var(--ink-2); }
 .pay-help { margin: 8px 0 0; font-size: 14px; color: var(--color-text-muted); }
 .pay-submit { justify-self: start; }
+/* Offre à gauche, commande et boutons à droite ; une seule colonne sur un petit écran */
+.pay-page-wide { max-width: 1080px; }
+.pay-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 36px; align-items: start; }
+.pay-summary { padding: 24px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--paper); }
+.pay-summary h2 { margin: 0 0 14px; padding: 0; border: 0; background: none; font-size: 1.1rem; font-weight: 750; color: var(--ink); }
+.pay-summary-line { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; font-size: 1.05rem; color: var(--ink); }
+.pay-summary-line strong { font-size: 1.75rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pay-summary-once { margin: 2px 0 0; font-size: 14px; color: var(--color-text-muted); }
+.pay-summary-list { display: grid; gap: 8px; margin: 16px 0 20px; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none; font-size: 15px; color: var(--ink-2); }
+.pay-summary-list li { position: relative; margin: 0; padding: 0 0 0 26px; list-style: none; }
+.pay-summary-list li::before { content: ""; position: absolute; left: 0; top: 0.2em; width: 17px; height: 17px; background: var(--valid); -webkit-mask: var(--pay-check) center / contain no-repeat; mask: var(--pay-check) center / contain no-repeat; --pay-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.pay-summary .pay-consent { float: none; width: auto; font-size: 13.5px; }
+
+/* Boutons Carte bancaire et PayPal : couleurs fixes, les mêmes dans tous les thèmes */
+.pay-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.pay-summary .pay-buttons { margin-top: 18px; }
+.pay-button { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; margin: 0; padding: 10px 18px; border: 1px solid transparent; border-radius: 12px; font: 700 17px/1.2 var(--font-family); cursor: pointer; transition: background-color var(--transition), box-shadow var(--transition), transform var(--transition); }
+.pay-button:hover { box-shadow: 0 6px 16px rgba(15, 20, 35, 0.2); }
+.pay-button:active { transform: translateY(1px); box-shadow: none; }
+.pay-button:focus-visible { outline: 3px solid var(--accent-link); outline-offset: 3px; }
+.pay-button-card { background: #12151d; color: #fff; }
+.pay-button-card:hover { background: #262b38; }
+.pay-button-paypal { background: #ffc439; color: #111318; }
+.pay-button-paypal:hover { background: #f5b81f; }
+[data-theme="dark"] .pay-button-card { background: #fff; color: #12151d; }
+[data-theme="dark"] .pay-button-card:hover { background: #e6eaf2; }
+.pay-icon-card { width: 24px; height: 24px; flex: none; }
+.pay-logo-paypal { width: 98px; height: 24px; flex: none; }
+.pay-marks { display: inline-flex; gap: 5px; margin-left: 4px; }
+.pay-marks svg { width: 38px; height: 24px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #d5dae4; }
+.pay-secure { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; font-size: 14px; color: var(--ink-2); }
+.pay-secure svg { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--valid); }
+.pay-form > .pay-secure { margin-top: -10px; }
+.pay-button.is-loading { pointer-events: none; }
+.pay-button.is-loading > * { visibility: hidden; }
+.pay-button.is-loading::before { content: ""; position: absolute; inset: 0; width: 22px; height: 22px; margin: auto; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: pay-spin 0.7s linear infinite; }
 
 /* =====================================================================
    À la une, avis vérifiés
@@ -5656,6 +5692,7 @@ a.hero-meta-tag:hover {
 
 @media (max-width: 1024px) {
   .offers-grid, .offers-grid.offers-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pay-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
 @media (max-width: 640px) {
   .offers-grid, .offers-grid.offers-2, .offers-grid.offers-3 { grid-template-columns: 1fr; }
@@ -6387,6 +6424,7 @@ a.spot-link:hover .spot-title {
 
 @media (prefers-reduced-motion: reduce) {
   .pay-wait-ring,
+  .pay-button.is-loading::before,
   .pay-submit.is-loading::before {
     animation-duration: 2.4s;
   }

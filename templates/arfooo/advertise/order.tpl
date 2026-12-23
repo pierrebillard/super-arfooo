@@ -56,28 +56,12 @@
 
 {include file="advertise/fields.tpl"}
 
-<fieldset class="pay-step">
-  <legend>{'advertise_step_method'|lang}</legend>
-  <div class="pay-choices pay-choices-methods">
-{foreach from=$processors value=pr}
-    <label class="pay-choice">
-      <input type="radio" name="processorId" value="{$pr.processorId}"{if $pr.checked} checked{/if} required>
-      <span class="pay-choice-body">
-        <span class="pay-choice-name">{$pr.label}</span>
-        <span class="pay-choice-desc">{$pr.desc}</span>
-        {if $pr.testMode}<span class="pay-test">{'payment_test_mode'|lang}</span>{/if}
-      </span>
-    </label>
-{/foreach}
-  </div>
-</fieldset>
-
 <label class="pay-consent">
   <input type="checkbox" name="bookingConsent" value="1" required>
   <span>{'advertise_consent'|lang}</span>
 </label>
 <p class="pay-help">{'advertise_after'|lang}</p>
-<button type="submit" class="btn btn-primary pay-submit" data-loading="{'payment_loading_button'|lang}">{'payment_go'|lang}</button>
+{include file="includes/payButtons.tpl"}
 </form>
 {/if}
 
